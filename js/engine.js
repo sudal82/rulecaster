@@ -200,6 +200,10 @@ const Engine = (() => {
       // 희생번트·희생플라이·병살도 타자(주자) 아웃이 있어야 성립 (4차 시험: 다음 타자 투구 중 "번트를 성공시키는 장면" 회고 → 희생번트 중복)
       if (opts.sacOut !== false)
         for (const id of ["sac_bunt", "sac_fly", "double_play"]) if (cand[id] && !cand[id].ocr.length && !outRecorded) delete cand[id];
+      // 희생번트·희생플라이는 규칙상 '2아웃 전 + 진루할 주자'가 있어야 성립 (7차 시험: 2사 주자 없는 번트 아웃,
+      // '삼자범퇴'를 '3자 번트'로 받아쓴 이닝 정리가 공수교대 스텝에서 희생번트로)
+      if (opts.sacPre !== false)
+        for (const id of ["sac_bunt", "sac_fly"]) if (cand[id] && !cand[id].ocr.length && !(prev.outs < 2 && runnerCount(prev) > 0)) delete cand[id];
       // 폭투·도루·보크는 정의상 주자가 진루해야 성립 ("공이 뒤로 빠졌는데…"만 있고 주자 변화가 없으면 그냥 볼)
       const runnerMoved = !sameBases(prev, cur) || runs(cur) !== runs(prev);
       for (const id of ["wild_pitch", "stolen_base", "balk"]) if (cand[id] && !cand[id].ocr.length && !runnerMoved) delete cand[id];
@@ -209,7 +213,10 @@ const Engine = (() => {
     // 같은 플레이의 늦은 그래픽 갱신 (2차 시험: 밀어내기 볼넷 → 리플레이 23초 → 점수판 +1이 따로 반영되어 볼넷 두 번)
     // 직전 이벤트 직후 상태(카운트 0-0)에서 바로 이어진 변화면 같은 규칙을 다시 내지 않음
     const last = opts.last;
-    if (opts.dedup !== false && last && cand[last.type] && countReset(prev) && JSON.stringify(prev) === JSON.stringify(last.state)) delete cand[last.type];
+    // 단, 공수교대가 또 보이면 그건 다음 반 이닝 (7차 시험: 2회말 → 편집 → 3회초가 연달아 와서 두 번째 공수교대가 지워짐)
+    const newHalf = cur.inning !== prev.inning || cur.half !== prev.half;
+    if (opts.dedup !== false && last && cand[last.type] && countReset(prev) && JSON.stringify(prev) === JSON.stringify(last.state) && !(last.type === "inning_end" && newHalf))
+      delete cand[last.type];
     // 반대 근거: 스코어보드 모양만으로 나온 후보인데 해설이 다른 플레이를 말하면 낮춤
     // (정확한 일치만 사용 — 발음 유사까지 쓰면 반대 근거 자체가 오탐이 됨)
     if (opts.against !== false && stt) {
