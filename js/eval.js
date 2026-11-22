@@ -61,6 +61,17 @@ const Eval = (() => {
         [259, "walk"], [289, "inning_end"], [296, "strikeout"],
       ],
     },
+    test3: {
+      name: "3차 시험용 held-out (15~20분, v3 개선 중 열어보지 않음)",
+      video: "videos/ks4_15to20min.mp4",
+      srt: null,
+      roi: "tving",
+      // eval_results/test3_ground_truth.json — v3 커밋 후, 시스템 결과를 보기 전에 작성
+      truth: [
+        [4, "strikeout"], [34, "inning_end"], [42, "hbp"], [72, "walk"], [79, "walk"], [119, "inning_end"],
+        [129, "strikeout"], [165, "inning_end"], [229, "inning_end"], [258, "inning_end"], [281, "strikeout"],
+      ],
+    },
   };
 
   /* ---------- 데이터 준비: 백엔드에서 스코어보드 스텝 + 해설 받기 ---------- */
