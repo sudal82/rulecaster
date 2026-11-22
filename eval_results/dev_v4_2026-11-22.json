@@ -18,6 +18,13 @@
     {"idea": "해설 전용 스텝이 문장을 소비하지 않음", "result": "실제 4구간 변화 없음, 합성 1.00 → 0.92"}
   ],
   "v4_modes": {"A": 0.769, "K": 0.886, "F": 0.94, "synthetic_F": 1.0},
+  "same_data_v3_vs_v4": {
+    "how": "eval_legacy.html — git 태그 v3의 rules/engine/feed.js를 같은 캐시(v4 스코어보드 판독값)로 실행",
+    "stt_sample0": {"v3": {"A": 0.769, "K": 0.761, "F": 0.8}, "v4": {"A": 0.769, "K": 0.886, "F": 0.94}},
+    "stt_sample1": {"v3": {"A": 0.769, "K": 0.747, "F": 0.787}, "v4": {"A": 0.769, "K": 0.875, "F": 0.929}},
+    "note": "표본1은 받아쓰기를 새로 한 것 — 개발용 1·2·3은 표본0과 같았고 3차 시험 구간만 달라짐. 표본1 결과를 보고 '개수 세기 제외'를 추가함(그 전 v4 표본1 F 0.905)"
+  },
+  "speed": {"before_sec_per_5min": [139.5, 147.0], "after_sec_per_5min": [47.3, 45.7], "ocr_calls": "930→290, 981→272", "readings_identical": true},
   "v4_per_dataset_F": {"real(dev1)": 0.86, "heldout(dev2)": 1.0, "test2(dev3)": 1.0, "test3(dev4)": 0.8},
   "ablation_F": {"full": 0.94, "-반대 근거": 0.907, "-스코어보드 일치 확인": 0.835, "-중복 방지": 0.929, "-세 가지 모두": 0.784},
   "remaining_errors_F": [
