@@ -1,0 +1,115 @@
+"""
+해설 음성 → 텍스트.
+
+우선순위
+  1) 영상과 함께 올린 자막 파일(.srt) — 방송 자막이나 직접 받아쓴 대본 (실험 재현성 ↑)
+  2) faster-whisper (설치 시) — 영상 파일에서 바로 오디오를 디코딩해 한국어 인식
+  3) 없음 — 스코어보드만으로 동작
+"""
+from __future__ import annotations
+
+import logging
+import re
+from pathlib import Path
+from typing import Callable, Iterator
+
+log = logging.getLogger(__name__)
+
+Segment = dict  # {"start": float, "end": float, "text": str}
+
+# 음성 인식이 야구 용어를 소리 나는 대로 적는 경우 교정 (실제 중계 테스트에서 발견한 것들)
+_FIXES = [
+    (re.compile(r"(?<![가-힣])일루"), "1루"),
+    (re.compile(r"(?<![가-힣])이루(?![어었])"), "2루"),
+    (re.compile(r"(?<![가-힣])삼루"), "3루"),
+    (re.compile(r"바운트|번틀"), "번트"),
+    (re.compile(r"(?<![가-힣])포볼"), "볼넷"),
+]
+
+
+def normalize(text: str) -> str:
+    for pat, rep in _FIXES:
+        text = pat.sub(rep, text)
+    return text
+
+
+def whisper_available() -> bool:
+    try:
+        import faster_whisper  # noqa: F401  # type: ignore
+
+        return True
+    except Exception:
+        return False
+
+
+def _decode_audio(video: Path):
+    """ffmpeg로 16kHz 모노 PCM을 직접 뽑아 numpy 배열로 (PyAV 버전 충돌 회피).
+    ffmpeg는 imageio-ffmpeg 패키지에 들어 있는 실행 파일을 사용."""
+    import subprocess
+
+    import imageio_ffmpeg  # type: ignore
+    import numpy as np
+
+    cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-nostdin", "-i", str(video), "-vn", "-ac", "1", "-ar", "16000", "-f", "s16le", "-"]
+    raw = subprocess.run(cmd, capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
+
+
+def _load_model(WhisperModel, name: str):
+    """GPU(CUDA) 먼저 시도, 안 되면 CPU.
+    모델 로드는 성공해도 실제 인식 때 cuBLAS DLL이 없으면 실패하므로 DLL 존재를 먼저 확인."""
+    import ctypes
+    import sys
+
+    try:
+        if sys.platform == "win32":
+            ctypes.CDLL("cublas64_12.dll")
+        return WhisperModel(name, device="cuda", compute_type="float16")
+    except Exception as e:
+        log.info("Whisper GPU 사용 불가 → CPU로 실행 (%s)", e)
+        return WhisperModel(name, device="cpu", compute_type="int8")
+
+
+def _ts(s: str) -> float:
+    h, m, rest = s.strip().replace(",", ".").split(":")
+    return int(h) * 3600 + int(m) * 60 + float(rest)
+
+
+def parse_srt(text: str) -> list[Segment]:
+    segs = []
+    for block in re.split(r"\r?\n\s*\r?\n", text.strip()):
+        lines = [l for l in block.splitlines() if l.strip()]
+        for i, line in enumerate(lines):
+            if "-->" in line:
+                a, b = line.split("-->")
+                body = " ".join(lines[i + 1 :]).strip()
+                if body:
+                    segs.append({"start": _ts(a), "end": _ts(b), "text": body})
+                break
+    return segs
+
+
+def transcribe(video: Path, srt: Path | None, model_name: str, on_segment: Callable[[Segment], None]) -> str:
+    """세그먼트가 나올 때마다 on_segment 호출. 사용한 소스 이름을 반환."""
+    if srt and srt.exists():
+        for seg in parse_srt(srt.read_text(encoding="utf-8-sig")):
+            on_segment(seg)
+        return "srt"
+
+    if not whisper_available():
+        return "none"
+
+    from faster_whisper import WhisperModel  # type: ignore
+
+    model = _load_model(WhisperModel, model_name)
+    segments: Iterator
+    segments, _info = model.transcribe(
+        _decode_audio(video),
+        language="ko",
+        vad_filter=True,
+        # 야구 용어 인식률을 높이기 위한 힌트
+        initial_prompt="야구 중계. 1루, 2루, 3루, 스트라이크, 볼넷, 번트, 낫아웃, 인필드플라이, 보크, 태그업, 희생플라이, 폭투, 포스아웃, 피치클락, ABS.",
+    )
+    for s in segments:  # 제너레이터 — 인식되는 대로 흘려보냄
+        on_segment({"start": float(s.start), "end": float(s.end), "text": normalize(s.text.strip())})
+    return "whisper"

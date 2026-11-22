@@ -1,0 +1,11 @@
+# 필수
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+numpy>=1.26
+opencv-python-headless>=4.9
+anthropic>=0.70
+
+# 선택 (없으면 해당 기능만 꺼짐) — 필요할 때 따로 설치하세요
+# rapidocr-onnxruntime   # 스코어보드 숫자(점수·이닝) OCR
+# faster-whisper         # 해설 음성 STT

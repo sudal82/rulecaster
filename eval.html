@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RuleCaster 평가</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 16px 20px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 6px; font-size: 18px; }
+    .card p { color: var(--muted); margin: 0 0 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; }
+    td.num { font-variant-numeric: tabular-nums; text-align: right; }
+    .TP { color: var(--green); font-weight: 700; } .FP { color: var(--red); font-weight: 700; } .FN { color: var(--accent); font-weight: 700; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    #log { white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); max-height: 160px; overflow: auto; }
+    .scroll { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">⚾</span><span class="brand-name">RuleCaster</span><span class="brand-sub">평가 실험</span></div>
+    <div class="top-controls"><a class="btn ghost" href="/">← 메인으로</a></div>
+  </header>
+  <main class="wrap">
+    <section class="card">
+      <h2>실험 1 · 이벤트 감지와 소거 실험</h2>
+      <p>A = 스코어보드만, K = + 해설 정확 키워드, F = + 발음 유사 키워드, B = F + LLM 해설 분류기, C = B + VLM. 정답 규칙이 ±5초 안에 대표 자막으로 나오면 정답.</p>
+      <div class="row">
+        <button class="btn primary" id="run1">실험 1 실행</button>
+        <label><input type="checkbox" id="withVlm" checked /> C(VLM) 포함</label>
+        <span style="color:var(--muted)">데이터:</span>
+        <label><input type="checkbox" class="ds" value="synthetic" checked /> 합성</label>
+        <label><input type="checkbox" class="ds" value="real" checked /> 실제(개발용)</label>
+        <label><input type="checkbox" class="ds" value="heldout" checked /> 개발용 2</label>
+        <label><input type="checkbox" class="ds" value="test2" /> 2차 시험용</label>
+      </div>
+      <div id="out1"></div>
+    </section>
+
+    <section class="card">
+      <h2>실험 2 · AI 자막 방식 비교</h2>
+      <p>실험 1의 B 설정으로 감지된 자막마다 free / judge / compose 세 방식으로 입문자 자막을 만들고, 화면에 실제로 나가는 문장을 비교합니다.</p>
+      <div class="row"><button class="btn primary" id="run2">실험 2 실행</button></div>
+      <div id="out2" class="scroll"></div>
+    </section>
+
+    <section class="card"><h2>진행 기록</h2><div id="log"></div></section>
+  </main>
+
+  <script src="js/rules.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/feed.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/eval.js"></script>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const fmt = (t) => `${String(Math.floor(t / 60)).padStart(2, "0")}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+    const pct = (x) => (x * 100).toFixed(0) + "%";
+    const log = (m) => { $("#log").textContent += m + "\n"; $("#log").scrollTop = 1e9; };
+    const name = (id) => (RULES[id] ? RULES[id].name : id);
+    window.EVAL_RESULTS = {};
+    const feeds = {};
+
+    async function getFeed(key) {
+      if (!feeds[key]) {
+        log(`[${key}] 영상 분석 시작`);
+        feeds[key] = await Eval.loadFeed(Eval.DATASETS[key], (m) => (m.includes("분석 중") ? null : log(m)));
+        log(`[${key}] 분석 완료 ${feeds[key].analysisSec.toFixed(0)}초 · 스텝 ${feeds[key].steps.length} · 해설 ${feeds[key].segments.length}`);
+      }
+      return feeds[key];
+    }
+
+    $("#run1").onclick = async () => {
+      await Api.init();
+      const modes = $("#withVlm").checked ? ["A", "K", "F", "B", "C"] : ["A", "K", "F", "B"];
+      const res = {};
+      for (const key of [...document.querySelectorAll(".ds:checked")].map((x) => x.value)) {
+        const ds = Eval.DATASETS[key];
+        const feed = await getFeed(key);
+        res[key] = { analysisSec: feed.analysisSec, modes: {} };
+        for (const m of modes) {
+          log(`[${key}] 모드 ${m} 감지`);
+          const vlmLog = [];
+          const t0 = performance.now();
+          const { events, vlmCalls, classifyCalls, classifyLog } = await Eval.detectAll(feed, m, vlmLog);
+          const sc = Eval.score(ds.truth, events);
+          res[key].modes[m] = { ...sc, vlmCalls, vlmLog, classifyCalls, classifyLog, sec: (performance.now() - t0) / 1000, events: events.map((e) => ({ t: e.t, type: e.type, conf: +e.conf.toFixed(2) })) };
+        }
+      }
+      window.EVAL_RESULTS.exp1 = res;
+      render1(res, modes);
+      log("실험 1 완료");
+    };
+
+    function render1(res, modes) {
+      let h = `<table><tr><th>데이터</th><th>설정</th><th class="num">정답 수</th><th class="num">감지 수</th><th class="num">TP</th><th class="num">FP</th><th class="num">FN</th><th class="num">정밀도</th><th class="num">재현율</th><th class="num">F1</th><th class="num">VLM 호출</th></tr>`;
+      for (const [key, r] of Object.entries(res)) for (const m of modes) {
+        const s = r.modes[m];
+        h += `<tr><td>${esc(Eval.DATASETS[key].name)}</td><td>${m}</td><td class="num">${s.tp + s.fn}</td><td class="num">${s.tp + s.fp}</td><td class="num">${s.tp}</td><td class="num">${s.fp}</td><td class="num">${s.fn}</td><td class="num">${pct(s.p)}</td><td class="num">${pct(s.r)}</td><td class="num"><b>${s.f1.toFixed(2)}</b></td><td class="num">${s.vlmCalls}</td></tr>`;
+      }
+      h += `</table>`;
+      for (const [key, r] of Object.entries(res)) {
+        h += `<h3 style="margin:14px 0 4px;font-size:14px">${esc(Eval.DATASETS[key].name)} — 항목별</h3><table><tr><th>시각</th><th>정답/감지 규칙</th>${modes.map((m) => `<th>${m}</th>`).join("")}</tr>`;
+        const keys = new Map();
+        for (const m of modes) for (const row of r.modes[m].rows) keys.set(`${row.result === "FP" ? "FP" : "GT"}|${row.t}|${row.type}`, row);
+        for (const [k, row] of [...keys].sort((a, b) => a[1].t - b[1].t)) {
+          const cells = modes.map((m) => {
+            const hit = r.modes[m].rows.find((x) => x.t === row.t && x.type === row.type);
+            if (!hit) return `<td>–</td>`;
+            const extra = hit.result === "FN" && hit.got ? ` (→${esc(name(hit.got.type))})` : "";
+            return `<td class="${hit.result}">${hit.result}${extra}</td>`;
+          });
+          h += `<tr><td>${fmt(row.t)}</td><td>${esc(name(row.type))}${k.startsWith("FP") ? " <span style='color:var(--muted)'>(오감지)</span>" : ""}</td>${cells.join("")}</tr>`;
+        }
+        h += `</table>`;
+        const vl = (r.modes.C || {}).vlmLog || [];
+        if (vl.length) h += `<div style="margin-top:6px;color:var(--muted);font-size:12px">VLM 판단: ${vl.map((v) => `${fmt(v.t)} [${v.cands.map(name).join("/")}] → ${esc(name(v.answer))}`).join(" · ")}</div>`;
+      }
+      $("#out1").innerHTML = h;
+    }
+
+    $("#run2").onclick = async () => {
+      await Api.init();
+      const feed = await getFeed("synthetic");
+      const { events } = await Eval.detectAll(feed, "B", []);
+      const rows = [];
+      for (const ev of events) {
+        const row = { t: ev.t, type: ev.type };
+        for (const mode of ["free", "judge", "compose"]) {
+          log(`자막 ${fmt(ev.t)} ${name(ev.type)} · ${mode}`);
+          row[mode] = await Eval.captionRun(ev, mode);
+        }
+        rows.push(row);
+        render2(rows);
+      }
+      window.EVAL_RESULTS.exp2 = rows;
+      log("실험 2 완료");
+    };
+
+    function render2(rows) {
+      const cell = (c) => c.error ? `<td style="color:var(--red)">오류: ${esc(c.error)}</td>` :
+        `<td>${esc(c.shown)}<div style="color:var(--muted);font-size:11px">${c.verified === false ? `탈락 → 기본 자막 (${esc((c.reject || "").slice(0, 60))})` : "AI 사용"} · ${c.sec.toFixed(1)}초${c.raw_lead && c.verified === false ? ` · 원문: ${esc(c.raw_lead)}` : ""}</div></td>`;
+      let h = `<table><tr><th>시각</th><th>규칙</th><th>free (자유 생성)</th><th>judge (생성+검증)</th><th>compose (한마디+룰카드)</th></tr>`;
+      for (const r of rows) h += `<tr><td>${fmt(r.t)}</td><td>${esc(name(r.type))}</td>${cell(r.free)}${cell(r.judge)}${cell(r.compose)}</tr>`;
+      $("#out2").innerHTML = h + "</table>";
+    }
+  </script>
+</body>
+</html>

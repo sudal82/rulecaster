@@ -1,0 +1,180 @@
+"""
+스코어보드 인식 — 중계 화면 구석의 스코어버그에서 GameState를 읽어냅니다.
+
+방송사마다 스코어보드 위치/모양이 다르므로 ROI 설정(JSON)을 따로 둡니다.
+  - 불 들어오는 요소(B/S/O 점, 주자 다이아몬드, 초/말 화살표): 픽셀 밝기·채도로 판별 → OCR 불필요, 빠르고 정확
+  - 숫자(점수, 이닝): OCR (rapidocr 설치 시). 없으면 이전 값 유지
+
+ROI 형식 (좌표는 화면 대비 0~1 비율):
+{
+  "name": "demo",
+  "teams": {"away": "BLU", "home": "RED"},
+  "regions": {
+    "ball1": {"box": [x, y, w, h], "mode": "color"},     # 색이 있는 불빛
+    "half_top": {"box": [...], "mode": "bright"},         # 흰색 불빛
+    "away_score": {"box": [...], "mode": "digits"},       # 숫자 OCR
+    ...
+  }
+}
+"""
+from __future__ import annotations
+
+import json
+import logging
+import re
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+log = logging.getLogger(__name__)
+
+LIT_KEYS = ["ball1", "ball2", "ball3", "strike1", "strike2", "out1", "out2", "base1", "base2", "base3", "half_top", "half_bottom"]
+DIGIT_KEYS = ["away_score", "home_score", "inning"]
+
+# ---------- 선택 의존성: OCR ----------
+_ocr = None
+_ocr_checked = False
+
+
+def ocr_available() -> bool:
+    global _ocr, _ocr_checked
+    if not _ocr_checked:
+        _ocr_checked = True
+        for mod in ("rapidocr_onnxruntime", "rapidocr"):  # 구버전 / 신버전 패키지 모두 지원
+            try:
+                _ocr = __import__(mod, fromlist=["RapidOCR"]).RapidOCR()
+                break
+            except Exception as e:  # 설치 안 됨 / 로드 실패
+                log.info("OCR 패키지 %s 사용 불가: %s", mod, e)
+        if _ocr is None:
+            log.info("OCR 비활성화 — 점수·이닝 숫자는 읽지 않습니다")
+    return _ocr is not None
+
+
+def _ocr_text(img: np.ndarray) -> str:
+    if not ocr_available() or img.size == 0:
+        return ""
+    # 작은 글자는 키우고 여백을 줘서 인식률 개선
+    h = img.shape[0]
+    if h < 48:
+        scale = 48 / max(h, 1)
+        img = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
+    img = cv2.copyMakeBorder(img, 12, 12, 12, 12, cv2.BORDER_REPLICATE)
+    out = _ocr(img)
+    if isinstance(out, tuple):  # rapidocr_onnxruntime: ([[box, text, score], ...], elapse)
+        return "".join(r[1] for r in (out[0] or []))
+    return "".join(getattr(out, "txts", None) or [])  # rapidocr (신버전)
+
+
+def _read_digits(img: np.ndarray) -> int | None:
+    m = re.search(r"\d+", _ocr_text(img))
+    return int(m.group()) if m else None
+
+
+def _read_count(img: np.ndarray) -> tuple[int, int] | None:
+    """'2-1' 같은 볼-스트라이크 숫자 표기 읽기. 형식이 안 맞으면 None (스코어보드 없는 화면으로 간주)."""
+    digits = re.findall(r"\d", _ocr_text(img))
+    if len(digits) != 2:
+        return None
+    b, s = int(digits[0]), int(digits[1])
+    return (b, s) if b <= 3 and s <= 2 else None
+
+
+def _arrow_half(img: np.ndarray) -> str | None:
+    """▲/▼ 한 칸짜리 화살표: 색 있는 픽셀이 아래쪽에 몰려 있으면 ▲(초), 위쪽이면 ▼(말)."""
+    if img.size == 0:
+        return None
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    mask = (hsv[..., 1] > 90) & (hsv[..., 2] > 100)
+    if mask.mean() < 0.05:
+        return None
+    h = mask.shape[0] // 2
+    return "top" if mask[h:].sum() > mask[:h].sum() else "bottom"
+
+
+# ---------- ROI ----------
+def load_roi(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _crop(frame: np.ndarray, box) -> np.ndarray:
+    H, W = frame.shape[:2]
+    x, y, w, h = box
+    x0, y0 = max(int(x * W), 0), max(int(y * H), 0)
+    x1, y1 = min(int((x + w) * W), W), min(int((y + h) * H), H)
+    return frame[y0:y1, x0:x1]
+
+
+def _is_lit(img: np.ndarray, mode: str, cfg: dict) -> bool:
+    if img.size == 0:
+        return False
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    s, v = hsv[..., 1], hsv[..., 2]
+    if mode == "bright":
+        mask = v > cfg.get("min_v", 170)
+    else:  # color
+        mask = (v > cfg.get("min_v", 120)) & (s > cfg.get("min_s", 90))
+    return float(mask.mean()) > cfg.get("ratio", 0.25)
+
+
+class ScoreboardReader:
+    """프레임 → GameState. 숫자 OCR은 비싸므로 매 프레임이 아니라 일정 간격으로만 수행."""
+
+    def __init__(self, roi: dict, ocr_every: int = 4):
+        self.roi = roi
+        self.ocr_every = ocr_every
+        self._n = 0
+        self._digits = {"away_score": 0, "home_score": 0, "inning": 1}
+
+    def read(self, frame: np.ndarray) -> dict | None:
+        """GameState를 반환. 스코어보드가 없는 화면(그래픽·리플레이 등)이면 None."""
+        regions = self.roi["regions"]
+
+        # 카운트가 숫자로 표시되는 방송(예: TVING): 매 프레임 OCR, 못 읽으면 스코어보드 없는 화면
+        count = None
+        if "count" in regions:
+            count = _read_count(_crop(frame, regions["count"]["box"]))
+            if count is None:
+                return None
+        arrow = _arrow_half(_crop(frame, regions["half_arrow"]["box"])) if "half_arrow" in regions else None
+        if "half_arrow" in regions and arrow is None:
+            return None
+
+        lit = {}
+        for key in LIT_KEYS:
+            r = regions.get(key)
+            lit[key] = bool(r) and _is_lit(_crop(frame, r["box"]), r.get("mode", "color"), r)
+
+        # 숫자 OCR은 비싸므로: 불빛 패턴이 바뀐 순간(득점·이닝 변화가 같이 일어날 가능성 큼) + 주기적으로만
+        pattern = (tuple(lit.values()), count, arrow)
+        changed = pattern != getattr(self, "_last_pattern", None)
+        self._last_pattern = pattern
+        if changed or self._n % self.ocr_every == 0:
+            for key in DIGIT_KEYS:
+                r = regions.get(key)
+                if r:
+                    val = _read_digits(_crop(frame, r["box"]))
+                    if val is not None:
+                        self._digits[key] = val
+        self._n += 1
+
+        half = arrow or ("bottom" if lit["half_bottom"] and not lit["half_top"] else "top")
+        balls, strikes = count if count else (
+            sum(lit[k] for k in ("ball1", "ball2", "ball3")),
+            sum(lit[k] for k in ("strike1", "strike2")),
+        )
+        return {
+            "inning": self._digits["inning"],
+            "half": half,
+            "balls": balls,
+            "strikes": strikes,
+            "outs": sum(lit[k] for k in ("out1", "out2")),
+            "bases": [lit["base1"], lit["base2"], lit["base3"]],
+            "score": {"away": self._digits["away_score"], "home": self._digits["home_score"]},
+            "teams": self.roi.get("teams", {"away": "AWAY", "home": "HOME"}),
+        }
+
+
+def state_key(s: dict) -> tuple:
+    return (s["inning"], s["half"], s["balls"], s["strikes"], s["outs"], tuple(s["bases"]), s["score"]["away"], s["score"]["home"])

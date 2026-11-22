@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+.env
+backend/data/uploads/
+tools/out/
+videos/

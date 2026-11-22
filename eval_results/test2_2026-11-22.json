@@ -1,0 +1,38 @@
+{
+  "dataset": "videos/ks4_10to15min.mp4 (2차 시험용, 개선 작업 중 열어보지 않음)",
+  "ground_truth": "test2_ground_truth.json (코드 고정 후, 시스템 실행 전 작성)",
+  "code_frozen": "라벨링 전후 해시 동일 (engine.js AA2C1C039742 등)",
+  "analysisSec": 216, "steps": 26, "stt_segments": 113,
+  "results": {
+    "A_scoreboard": {"tp": 5, "fp": 3, "fn": 10, "f1": 0.43},
+    "K_exact_keywords": {"tp": 7, "fp": 2, "fn": 8, "f1": 0.58},
+    "F_plus_pronunciation_match": {"tp": 8, "fp": 2, "fn": 7, "f1": 0.64},
+    "B_plus_llm_classifier": {"tp": 8, "fp": 2, "fn": 7, "f1": 0.64, "note": "분류기가 19번 호출 모두 빈 목록 반환"},
+    "C_plus_vlm": {"tp": 8, "fp": 4, "fn": 7, "f1": 0.59, "vlmCalls": 7,
+                   "vlm": [[90.09, ["dropped_third_strike"], "dropped_third_strike", "오답"],
+                           [102.67, ["wild_pitch", "dropped_third_strike"], "dropped_third_strike", "오답"],
+                           [107.11, ["wild_pitch", "stolen_base"], "none", "오답(실제 폭투)"],
+                           [116.62, ["dropped_third_strike", "walk", "hbp"], "dropped_third_strike", "오답(실제 볼넷)"],
+                           [140.14, ["sac_fly", "tag_up"], "sac_fly", "오답(실제 1루 땅볼 사이 득점)"],
+                           [206.71, ["infield_fly", "strikeout"], "strikeout", "정답"],
+                           [251.75, ["sac_bunt", "strikeout", "foul_two_strike"], "sac_bunt", "정답"]]}
+  },
+  "per_event_F": [
+    {"t": 21, "truth": "infield_fly", "F": "TP", "note": "A는 삼진으로 오인, 해설 '인필드 플라이 선언'으로 해결"},
+    {"t": 83, "truth": "inning_end", "F": "TP"},
+    {"t": 98, "truth": "walk", "F": "FN(→폭투)", "cause": "안타(92초)·볼넷(98초)이 한 스텝으로 합쳐져 3볼 조건 사라짐 + 다음 장면 해설 '공이 뒤쪽으로'가 섞임"},
+    {"t": 107, "truth": "wild_pitch", "F": "TP"},
+    {"t": 117, "truth": "walk", "F": "FN", "cause": "3-2 카운트 변화와 볼넷 결과가 합쳐져 직전 상태가 2-0으로 비교됨"},
+    {"t": 140, "truth": "(규칙 아님: 땅볼 사이 득점)", "F": "FP 희생플라이", "cause": "스코어보드상 희생플라이와 구분 불가, 해설 '1루에 뿌렸습니다'를 반대 근거로 쓰지 못함"},
+    {"t": 145, "truth": "walk", "F": "TP"},
+    {"t": 158, "truth": "walk", "F": "FN", "cause": "볼넷(0-0)과 8초 뒤 점수 반영(다음 타자 3-2)이 합쳐짐"},
+    {"t": 173, "truth": "walk", "F": "FN", "cause": "볼넷(0-0)과 리플레이 뒤 점수 반영(1-2)이 '보이는 시간' 기준으로 합쳐짐"},
+    {"t": 207, "truth": "strikeout", "F": "FN", "cause": "아웃·카운트가 리플레이 뒤 다음 타자 1-1로 바뀌어 2스트라이크 조건 소실, 해설 '스윙 3진'은 스텝 해설 범위 밖 (C에서만 VLM으로 정답)"},
+    {"t": 233, "truth": "inning_end", "F": "TP"},
+    {"t": 238, "truth": "walk", "F": "TP"},
+    {"t": 252, "truth": "sac_bunt", "F": "TP", "note": "K는 놓침 — 발음 유사 매칭('범트'→번트)으로 해결"},
+    {"t": 259, "truth": "walk", "F": "TP"},
+    {"t": 289, "truth": "inning_end", "F": "FN(시각 295.8로 6.8초 늦음 → FP)", "cause": "이닝 시작 직후 화면을 스코어보드로 못 읽어 첫 스텝이 늦게 잡힘"},
+    {"t": 296, "truth": "strikeout", "F": "FN", "cause": "공수교대 스텝과 합쳐짐"}
+  ]
+}

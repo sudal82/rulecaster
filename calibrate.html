@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RuleCaster ROI 보정</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .cal { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; padding: 16px 20px; max-width: 1400px; margin: 0 auto; }
+    @media (max-width: 980px) { .cal { grid-template-columns: 1fr; padding: 12px 16px; } }
+    .canvas-wrap { position: relative; background: #000; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    #cv { width: 100%; display: block; cursor: crosshair; }
+    .side-box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 10px; align-content: start; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row input[type=text] { flex: 1; min-width: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+    .regions { display: grid; gap: 4px; max-height: 420px; overflow: auto; }
+    .reg { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; font-size: 13px; }
+    .reg.sel { border-color: var(--accent); background: rgba(255,204,51,.08); }
+    .reg .k { flex: 1; }
+    .reg .m { color: var(--muted); font-size: 11px; }
+    .lamp { font-size: 11px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+    .lamp.on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+    .help { color: var(--muted); font-size: 12px; }
+    .controls input[type=range] { flex: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">⚾</span><span class="brand-name">RuleCaster</span><span class="brand-sub">스코어보드 ROI 보정</span></div>
+    <div class="top-controls">
+      <a class="btn ghost" href="/">← 메인으로</a>
+      <label class="btn primary file-btn">🎬 영상 열기<input type="file" id="file" accept="video/*" hidden /></label>
+    </div>
+  </header>
+
+  <main class="cal">
+    <section>
+      <div class="canvas-wrap"><canvas id="cv" width="1280" height="720"></canvas></div>
+      <div class="controls">
+        <span class="time" id="tl">00:00</span>
+        <input type="range" id="seek" min="0" max="1" step="0.1" value="0" />
+      </div>
+      <p class="help">
+        ① 스코어보드가 잘 보이는 장면으로 이동 → ② 오른쪽에서 항목 선택 → ③ 화면에서 해당 영역을 드래그.<br />
+        불 들어오는 요소(B·S·O 점, 주자, 초/말 화살표)는 <b>켜진 장면</b>에서 ON 표시가 맞게 뜨는지 확인하세요.
+        안 맞으면 모드를 바꾸세요 — 색 있는 불빛은 <b>color</b>, 흰 불빛은 <b>bright</b>.
+      </p>
+    </section>
+
+    <aside class="side-box">
+      <div class="row"><span>이름</span><input type="text" id="name" value="my_broadcast" /></div>
+      <div class="row"><span>원정</span><input type="text" id="away" value="AWAY" /><span>홈</span><input type="text" id="home" value="HOME" /></div>
+      <div class="row"><select id="load" class="roi-select" style="flex:1"><option value="">기존 ROI 불러오기…</option></select></div>
+      <div class="regions" id="regions"></div>
+      <div class="row">
+        <button class="btn primary" id="save" style="flex:1">저장</button>
+        <button class="btn ghost" id="copy">JSON 복사</button>
+      </div>
+      <div class="help" id="msg"></div>
+    </aside>
+  </main>
+
+  <video id="v" muted playsinline hidden></video>
+
+  <script>
+    const KEYS = [
+      ["away_score", "digits", "원정 점수"], ["home_score", "digits", "홈 점수"], ["inning", "digits", "이닝 숫자"],
+      ["half_top", "bright", "초(▲) 표시"], ["half_bottom", "bright", "말(▼) 표시"],
+      ["ball1", "color", "볼 1"], ["ball2", "color", "볼 2"], ["ball3", "color", "볼 3"],
+      ["strike1", "color", "스트라이크 1"], ["strike2", "color", "스트라이크 2"],
+      ["out1", "color", "아웃 1"], ["out2", "color", "아웃 2"],
+      ["base1", "color", "1루 주자"], ["base2", "color", "2루 주자"], ["base3", "color", "3루 주자"],
+    ];
+    const $ = (s) => document.querySelector(s);
+    const cv = $("#cv"), ctx = cv.getContext("2d", { willReadFrequently: true }), v = $("#v");
+    let regions = {}, sel = "ball1", drag = null, hasFrame = false;
+
+    function lit(box, mode) {
+      const [x, y, w, h] = box.map((n, i) => Math.round(n * (i % 2 ? cv.height : cv.width)));
+      if (w < 1 || h < 1) return false;
+      const d = ctx.getImageData(x, y, w, h).data;
+      let on = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+        const s = mx ? ((mx - mn) / mx) * 255 : 0;
+        if (mode === "bright" ? mx > 170 : mx > 120 && s > 90) on++;
+      }
+      return on / (d.length / 4) > 0.25;
+    }
+
+    function draw() {
+      if (hasFrame) ctx.drawImage(v, 0, 0, cv.width, cv.height);
+      else { ctx.fillStyle = "#111"; ctx.fillRect(0, 0, cv.width, cv.height); ctx.fillStyle = "#888"; ctx.font = "28px sans-serif"; ctx.fillText("오른쪽 위 '영상 열기'로 중계 영상을 불러오세요", 330, 360); }
+      const states = {};
+      for (const [k, r] of Object.entries(regions)) if (r.mode !== "digits") states[k] = hasFrame && lit(r.box, r.mode);
+      for (const [k, r] of Object.entries(regions)) {
+        const [x, y, w, h] = [r.box[0] * cv.width, r.box[1] * cv.height, r.box[2] * cv.width, r.box[3] * cv.height];
+        ctx.strokeStyle = k === sel ? "#ffcc33" : states[k] ? "#3ddc84" : "#5aa9ff";
+        ctx.lineWidth = k === sel ? 3 : 2;
+        ctx.strokeRect(x, y, w, h);
+        ctx.fillStyle = ctx.strokeStyle; ctx.font = "14px sans-serif"; ctx.fillText(k, x, y - 4);
+      }
+      if (drag) { ctx.strokeStyle = "#ffcc33"; ctx.setLineDash([6, 4]); ctx.strokeRect(drag.x0, drag.y0, drag.x1 - drag.x0, drag.y1 - drag.y0); ctx.setLineDash([]); }
+      renderList(states);
+    }
+
+    function renderList(states = {}) {
+      $("#regions").innerHTML = KEYS.map(([k, defMode, label]) => {
+        const r = regions[k];
+        const mode = r ? r.mode : defMode;
+        const lamp = mode === "digits" ? "" : `<span class="lamp ${states[k] ? "on" : ""}">${r ? (states[k] ? "ON" : "OFF") : "-"}</span>`;
+        const modeSel = mode === "digits" ? `<span class="m">digits</span>` :
+          `<select data-mode="${k}" class="m" style="background:transparent;border:0">${["color", "bright"].map((m) => `<option ${m === mode ? "selected" : ""}>${m}</option>`).join("")}</select>`;
+        return `<div class="reg ${k === sel ? "sel" : ""}" data-k="${k}"><span class="k">${label}${r ? "" : " <span class='m'>(미지정)</span>"}</span>${modeSel}${lamp}</div>`;
+      }).join("");
+    }
+
+    $("#regions").onclick = (e) => { const row = e.target.closest(".reg"); if (row && !e.target.matches("select")) { sel = row.dataset.k; draw(); } };
+    $("#regions").onchange = (e) => { const k = e.target.dataset.mode; if (regions[k]) regions[k].mode = e.target.value; else regions[k] = { box: [0, 0, 0, 0], mode: e.target.value }; draw(); };
+
+    const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    cv.onpointerdown = (e) => { const [x, y] = pt(e); drag = { x0: x, y0: y, x1: x, y1: y }; cv.setPointerCapture(e.pointerId); };
+    cv.onpointermove = (e) => { if (!drag) return; [drag.x1, drag.y1] = pt(e); draw(); };
+    cv.onpointerup = () => {
+      if (!drag) return;
+      const x = Math.min(drag.x0, drag.x1), y = Math.min(drag.y0, drag.y1), w = Math.abs(drag.x1 - drag.x0), h = Math.abs(drag.y1 - drag.y0);
+      if (w > 3 && h > 3) {
+        const defMode = KEYS.find(([k]) => k === sel)[1];
+        regions[sel] = { box: [x / cv.width, y / cv.height, w / cv.width, h / cv.height].map((n) => +n.toFixed(4)), mode: regions[sel]?.mode || defMode };
+        const i = KEYS.findIndex(([k]) => k === sel);
+        const next = KEYS.slice(i + 1).find(([k]) => !regions[k]);
+        if (next) sel = next[0];
+      }
+      drag = null; draw();
+    };
+
+    $("#file").onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      v.src = URL.createObjectURL(f);
+      v.onloadedmetadata = () => { cv.width = v.videoWidth || 1280; cv.height = v.videoHeight || 720; $("#seek").max = v.duration; v.currentTime = Math.min(1, v.duration / 2); };
+    };
+    v.onseeked = () => { hasFrame = true; draw(); };
+    $("#seek").oninput = (e) => { v.currentTime = +e.target.value; const t = +e.target.value; $("#tl").textContent = `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(Math.floor(t % 60)).padStart(2, "0")}`; };
+
+    const roiJson = () => ({ name: $("#name").value.trim(), teams: { away: $("#away").value.trim(), home: $("#home").value.trim() }, regions });
+    $("#copy").onclick = async () => { await navigator.clipboard.writeText(JSON.stringify(roiJson(), null, 2)); $("#msg").textContent = "클립보드에 복사했어요."; };
+    $("#save").onclick = async () => {
+      const roi = roiJson();
+      const missing = KEYS.filter(([k]) => !regions[k]).map(([, , l]) => l);
+      try {
+        const r = await fetch(`/api/roi/${encodeURIComponent(roi.name)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(roi) });
+        if (!r.ok) throw new Error((await r.json()).detail || r.statusText);
+        $("#msg").textContent = `저장됨: ${roi.name}${missing.length ? ` (미지정: ${missing.join(", ")})` : ""}`;
+      } catch (err) { $("#msg").textContent = `저장 실패: ${err.message} — 백엔드가 켜져 있는지 확인하세요. 'JSON 복사' 후 backend/data/roi/에 직접 저장해도 됩니다.`; }
+    };
+
+    fetch("/api/roi").then((r) => r.json()).then((names) => {
+      $("#load").innerHTML += names.map((n) => `<option>${n}</option>`).join("");
+    }).catch(() => {});
+    $("#load").onchange = async (e) => {
+      if (!e.target.value) return;
+      const roi = await (await fetch(`/api/roi/${e.target.value}`)).json();
+      regions = roi.regions; $("#name").value = roi.name; $("#away").value = roi.teams?.away || ""; $("#home").value = roi.teams?.home || "";
+      draw();
+    };
+
+    draw();
+  </script>
+</body>
+</html>

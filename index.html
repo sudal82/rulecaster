@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RuleCaster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">⚾</span>
+      <span class="brand-name">RuleCaster</span>
+      <span class="brand-sub">실시간 야구 룰 해설 자막</span>
+    </div>
+    <div class="top-controls">
+      <span class="backend off" id="backendStatus">연결 확인 중…</span>
+      <select id="roiSelect" class="roi-select" hidden aria-label="스코어보드 ROI"></select>
+      <a class="btn ghost" href="calibrate.html" title="방송사별 스코어보드 위치 지정">ROI 보정</a>
+      <div class="seg" id="levelSeg" role="group" aria-label="해설 수준">
+        <button data-level="beginner" class="on">입문</button>
+        <button data-level="intermediate">중급</button>
+      </div>
+      <label class="btn ghost file-btn" title="영상과 함께 해설 자막(.srt)을 같이 선택할 수 있어요">
+        🎬 영상 불러오기
+        <input type="file" id="videoInput" accept="video/*,.srt" multiple hidden />
+      </label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 왼쪽: 중계 화면 -->
+    <section class="stage-col">
+      <div class="stage" id="stage">
+        <video id="video" playsinline></video>
+
+        <!-- 영상이 없을 때 보여주는 데모 필드 -->
+        <svg class="field" id="field" viewBox="0 0 400 260" aria-label="데모 경기장">
+          <defs>
+            <radialGradient id="grass" cx="50%" cy="100%" r="90%">
+              <stop offset="0%" stop-color="#3f8f4a" />
+              <stop offset="100%" stop-color="#1f5a2b" />
+            </radialGradient>
+          </defs>
+          <rect width="400" height="260" fill="url(#grass)" />
+          <path d="M200 238 L40 78 A226 226 0 0 1 360 78 Z" fill="#2e7a3a" opacity=".55" />
+          <polygon points="200,232 296,140 200,48 104,140" fill="#b78452" />
+          <polygon points="200,208 272,140 200,72 128,140" fill="#3f8f4a" />
+          <circle cx="200" cy="142" r="11" fill="#b78452" />
+          <g class="bases">
+            <rect id="base1" class="base" x="288" y="132" width="16" height="16" transform="rotate(45 296 140)" />
+            <rect id="base2" class="base" x="192" y="40" width="16" height="16" transform="rotate(45 200 48)" />
+            <rect id="base3" class="base" x="96" y="132" width="16" height="16" transform="rotate(45 104 140)" />
+            <polygon class="home" points="192,228 208,228 208,236 200,242 192,236" />
+          </g>
+          <g id="runners">
+            <circle id="runner1" class="runner" cx="296" cy="122" r="9" />
+            <circle id="runner2" class="runner" cx="200" cy="30" r="9" />
+            <circle id="runner3" class="runner" cx="104" cy="122" r="9" />
+          </g>
+          <text x="200" y="255" text-anchor="middle" class="field-label">DEMO FEED · 가상 경기</text>
+        </svg>
+
+        <!-- 스코어보드 (OCR 결과를 다시 그린 것) -->
+        <div class="scorebug" id="scorebug"></div>
+
+        <!-- 예고 자막 -->
+        <div class="hint" id="hint" hidden>
+          <span class="hint-tag">💡 예고</span>
+          <span id="hintText"></span>
+        </div>
+
+        <!-- 메인 자막 -->
+        <button class="caption" id="caption" hidden>
+          <span class="cap-title" id="capTitle"></span>
+          <span class="cap-text" id="capText"></span>
+          <span class="cap-meta" id="capMeta"></span>
+        </button>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary" id="playBtn">▶ 재생</button>
+        <button class="btn ghost" id="resetBtn" title="처음으로">⟲</button>
+        <span class="time" id="timeLabel">00:00</span>
+        <input type="range" id="seek" min="0" step="0.1" value="0" aria-label="재생 위치" />
+        <select id="speed" aria-label="재생 속도">
+          <option value="1">1×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2×</option>
+        </select>
+      </div>
+      <div class="progress" id="progress"></div>
+
+      <!-- 파이프라인 상태 -->
+      <div class="pipeline">
+        <div class="node" id="nodeOcr">
+          <div class="node-head"><span class="dot"></span>스코어보드 OCR</div>
+          <div class="node-body" id="ocrOut">대기</div>
+        </div>
+        <div class="node" id="nodeStt">
+          <div class="node-head"><span class="dot"></span>해설 STT</div>
+          <div class="node-body" id="sttOut">대기</div>
+        </div>
+        <div class="node" id="nodeVlm">
+          <div class="node-head"><span class="dot"></span>VLM (필요 시)</div>
+          <div class="node-body" id="vlmOut">대기</div>
+        </div>
+        <div class="node" id="nodeLlm">
+          <div class="node-head"><span class="dot"></span>규칙 검색 + 자막 생성</div>
+          <div class="node-body" id="llmOut">대기</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 오른쪽: 패널 -->
+    <aside class="side">
+      <nav class="tabs" role="tablist">
+        <button class="tab on" data-tab="log">자막 로그</button>
+        <button class="tab" data-tab="card">룰카드</button>
+        <button class="tab" data-tab="chat">질문하기</button>
+      </nav>
+
+      <div class="panel on" id="panel-log">
+        <ul class="log" id="logList"></ul>
+        <p class="empty" id="logEmpty">재생을 누르면 감지된 규칙 자막이 여기에 쌓여요.</p>
+      </div>
+
+      <div class="panel" id="panel-card">
+        <div id="cardView" class="card-view">
+          <p class="empty">자막이나 로그 항목을 누르면 규칙 설명이 열려요.</p>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-chat">
+        <div class="chat" id="chatList">
+          <div class="msg bot">궁금한 규칙을 물어보세요. 예: “인필드플라이가 뭐예요?”, “보크는 왜 진루해요?”</div>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" placeholder="규칙에 대해 질문하기" autocomplete="off" />
+          <button class="btn primary">전송</button>
+        </form>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    데모 피드는 가상 경기 데이터입니다 · 규칙 조항 번호는 KBO 공식 야구규칙으로 검증이 필요합니다
+  </footer>
+
+  <script src="js/rules.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/feed.js"></script>
+  <script src="js/mockFeed.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

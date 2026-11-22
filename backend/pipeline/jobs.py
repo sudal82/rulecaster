@@ -1,0 +1,215 @@
+"""
+영상 처리 작업 — 업로드된 영상을 백그라운드에서 분석해 WebSocket 구독자에게 흘려보냅니다.
+
+메시지 종류
+  {"type": "meta", "duration": 120.0, "fps": 30, "roi": "demo"}
+  {"type": "step", "t": 12.5, "state": {...GameState}}     # 스코어보드 상태가 바뀐 순간만
+  {"type": "stt", "start": 11.2, "end": 13.0, "text": "..."}
+  {"type": "progress", "t": 40.0}
+  {"type": "source", "stt": "srt" | "whisper" | "none", "ocr": true|false}
+  {"type": "done"} / {"type": "error", "message": "..."}
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+import threading
+import uuid
+from pathlib import Path
+
+import cv2
+
+from config import MERGE_WINDOW, ROI_DIR, SAMPLE_FPS, STABLE_FRAMES, WHISPER_MODEL
+from pipeline import stt as stt_mod
+from pipeline.scoreboard import ScoreboardReader, load_roi, ocr_available, state_key
+
+log = logging.getLogger(__name__)
+
+
+class Job:
+    def __init__(self, video: Path, srt: Path | None, roi_name: str, loop: asyncio.AbstractEventLoop):
+        self.id = uuid.uuid4().hex[:10]
+        self.video, self.srt, self.roi_name, self.loop = video, srt, roi_name, loop
+        self.messages: list[dict] = []
+        self.subs: set[asyncio.Queue] = set()
+        self.done = False
+
+    # ---- pub/sub (이벤트 루프 스레드에서 실행) ----
+    def _publish(self, msg: dict):
+        self.messages.append(msg)
+        for q in list(self.subs):
+            q.put_nowait(msg)
+
+    def publish(self, msg: dict):
+        self.loop.call_soon_threadsafe(self._publish, msg)
+
+    def subscribe(self) -> tuple[list[dict], asyncio.Queue]:
+        q: asyncio.Queue = asyncio.Queue()
+        self.subs.add(q)
+        return list(self.messages), q
+
+    # ---- 처리 ----
+    def start(self):
+        roi = load_roi(ROI_DIR / f"{self.roi_name}.json")
+        t_frames = threading.Thread(target=self._run_frames, args=(roi,), daemon=True)
+        t_stt = threading.Thread(target=self._run_stt, daemon=True)
+        t_frames.start()
+        t_stt.start()
+
+        def waiter():
+            t_frames.join()
+            t_stt.join()
+            self.done = True
+            self.publish({"type": "done"})
+
+        threading.Thread(target=waiter, daemon=True).start()
+
+    def _run_frames(self, roi: dict):
+        try:
+            cap = cv2.VideoCapture(str(self.video))
+            if not cap.isOpened():
+                raise RuntimeError("영상을 열 수 없습니다 (코덱 미지원?)")
+            fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+            n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+            self.publish({"type": "meta", "duration": n / fps if n else None, "fps": fps, "roi": self.roi_name})
+            self.publish({"type": "source", "ocr": ocr_available()})
+
+            reader = ScoreboardReader(roi)
+            every = max(1, round(fps / SAMPLE_FPS))
+            idx = 0
+            cand_key, cand_t, cand_n, last_key = None, 0.0, 0, None
+            # 방송사 그래픽 애니메이션(주자 이동 시 다이아몬드가 잠깐 비는 등)을 거르기 위해 ROI별로 조정 가능
+            stable = int(roi.get("stable_frames", STABLE_FRAMES))
+            prev_seen_t = 0.0
+            merger = StepMerger(float(roi.get("merge_window", MERGE_WINDOW)), lambda st: self.publish({"type": "step", **st}))
+            next_progress = 0.0
+
+            def progress(t):
+                nonlocal next_progress
+                if t >= next_progress:
+                    # 합치기 대기 중인 스텝보다 앞서 '분석 완료' 시각을 알리면 안 됨 (프론트의 해설 전용 이벤트 판단용)
+                    # 스코어보드가 안 보이는 동안(리플레이)에는 다음 스텝이 그 이전 해설까지 가져갈 수 있으므로
+                    # '직전 상태가 마지막으로 보인 시각 - 5초' 이상으로 알리지 않음
+                    self.publish({"type": "progress", "t": round(max(0.0, min(merger.safe_time(t), prev_seen_t - 5)), 1)})
+                    next_progress = t + 2
+
+            while cap.grab():
+                if idx % every == 0:
+                    ok, frame = cap.retrieve()
+                    if ok:
+                        t = idx / fps
+                        s = reader.read(frame)
+                        # 합치기 시간은 '스코어보드가 보이는 시간'만 셈 (리플레이 공백은 한 플레이 안으로 봄)
+                        merger.tick(every / fps, visible=s is not None)
+                        if s is None:  # 스코어보드 없는 화면(그래픽·리플레이 등) → 건너뜀
+                            cand_key, cand_n = None, 0
+                            progress(t)
+                            idx += 1
+                            continue
+                        k = state_key(s)
+                        if k == last_key:
+                            prev_seen_t = t  # 확정된 직전 상태가 마지막으로 화면에 보인 시각
+                        if k == cand_key:
+                            cand_n += 1
+                        else:
+                            cand_key, cand_t, cand_n = k, t, 1
+                        # 깜빡임·전환 효과로 인한 오인식을 막기 위해 N프레임 연속 같을 때만 확정
+                        if cand_n == stable and k != last_key:
+                            last_key = k
+                            # since: 리플레이 등으로 스코어보드가 사라졌다 돌아온 경우, 실제 플레이는 since 무렵에 일어남
+                            merger.add(round(cand_t, 2), s, since=round(prev_seen_t, 2))
+                            prev_seen_t = t
+                        progress(t)
+                idx += 1
+            merger.flush()
+            cap.release()
+        except Exception as e:
+            log.exception("frame processing failed")
+            self.publish({"type": "error", "message": f"영상 분석 실패: {e}"})
+
+    def _run_stt(self):
+        try:
+            src = stt_mod.transcribe(
+                self.video, self.srt, WHISPER_MODEL, lambda seg: self.publish({"type": "stt", **seg})
+            )
+            self.publish({"type": "source", "stt": src})
+        except Exception as e:
+            log.exception("stt failed")
+            self.publish({"type": "source", "stt": "none"})
+            self.publish({"type": "error", "message": f"음성 인식 실패: {e}"})
+
+
+class StepMerger:
+    """짧은 시간 안에 연달아 바뀐 스코어보드 상태를 하나의 스텝으로 합침.
+
+    방송 그래픽은 한 플레이의 결과를 여러 칸에 1~2초 차이로 따로 반영한다
+    (예: 희생번트 → 아웃 수가 먼저 바뀌고, 주자 위치가 1~2초 뒤에 바뀜).
+    그대로 두면 '아웃 +1'과 '주자 진루'가 서로 다른 스텝으로 쪼개져 규칙 감지가 실패하므로,
+    마지막 변화 후 window초 동안 추가 변화가 없을 때 최종 상태 하나만 내보낸다.
+    중간에 원래 상태로 되돌아오면(그래픽 깜빡임) 아무것도 내보내지 않는다.
+
+    window는 '스코어보드가 보이는 시간'만 센다 (held-out 평가 반영):
+    몸에 맞는 공 → 그래픽이 주자만 먼저 옮김 → 리플레이 20초 → 타자 1루 표시 처럼
+    한 플레이의 결과가 리플레이를 사이에 두고 나뉘어 나오는 경우를 하나로 묶기 위함.
+    """
+
+    def __init__(self, window: float, emit):
+        self.window, self.emit = window, emit
+        self.pending = None  # {"t": 첫 변화 시각, "state": 최신 상태, "since": ...}
+        self.visible_since_change = 0.0  # 마지막 변화 확정 이후 스코어보드가 보인 누적 시간
+        self.emitted_key = None
+
+    @staticmethod
+    def _pitch_only(pending: dict, new: dict) -> bool:
+        """아웃·주자·점수·이닝은 그대로이고 볼카운트만 바뀜 → 다음 투구 = 별개의 스텝.
+        합치기는 '플레이 결과'(아웃·주자·점수)가 칸별로 나뉘어 반영될 때만 필요하고,
+        투구마다의 카운트 변화까지 합치면 파울·볼넷 같은 카운트 기반 규칙을 놓침
+        (합성 영상: 4초 간격 투구 3개가 한 스텝으로 합쳐져 파울을 놓친 회귀)."""
+        return all(pending[k] == new[k] for k in ("inning", "half", "outs", "bases", "score"))
+
+    def add(self, t: float, state: dict, since: float | None = None):
+        if self.pending and self.visible_since_change <= self.window and not self._pitch_only(self.pending["state"], state):
+            self.pending.update(state=state)  # 첫 변화 시각·since는 유지
+        else:
+            self.flush()
+            self.pending = {"t": t, "state": state, "since": since if since is not None else t}
+        self.visible_since_change = 0.0
+
+    def tick(self, dt: float, visible: bool = True):
+        if not self.pending:
+            return
+        if visible:
+            self.visible_since_change += dt
+        if self.visible_since_change > self.window:
+            self.flush()
+
+    def flush(self):
+        if not self.pending:
+            return
+        key = state_key(self.pending["state"])
+        if key != self.emitted_key:
+            self.emitted_key = key
+            self.emit({"t": self.pending["t"], "since": self.pending["since"], "state": self.pending["state"]})
+        self.pending = None
+
+    def safe_time(self, now: float) -> float:
+        return min(now, self.pending["t"] - 0.01) if self.pending else now
+
+
+def grab_frames(video: Path, times: list[float], width: int = 768) -> list[bytes]:
+    """VLM에 보낼 키프레임 추출 (JPEG)."""
+    cap = cv2.VideoCapture(str(video))
+    out = []
+    for t in times:
+        cap.set(cv2.CAP_PROP_POS_MSEC, max(t, 0) * 1000)
+        ok, frame = cap.read()
+        if not ok:
+            continue
+        h, w = frame.shape[:2]
+        if w > width:
+            frame = cv2.resize(frame, (width, int(h * width / w)))
+        ok, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 80])
+        if ok:
+            out.append(buf.tobytes())
+    cap.release()
+    return out

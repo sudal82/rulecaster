@@ -1,0 +1,30 @@
+{
+  "dataset": "videos/ks4_5to10min.mp4 (개발에 사용하지 않은 시험용 구간)",
+  "ground_truth": "heldout_ground_truth.json (시스템 실행 전에 작성)",
+  "code_frozen": "라벨링 전후 시스템 코드 해시 동일 (engine.js 2BE6F7681B95 등)",
+  "analysisSec": 281,
+  "steps": 24,
+  "stt_segments": 93,
+  "results": {
+    "A_scoreboard": {"tp": 8, "fp": 0, "fn": 4, "precision": 1.0, "recall": 0.667, "f1": 0.8},
+    "B_plus_stt": {"tp": 8, "fp": 0, "fn": 4, "precision": 1.0, "recall": 0.667, "f1": 0.8},
+    "C_plus_vlm": {"tp": 8, "fp": 2, "fn": 4, "precision": 0.8, "recall": 0.667, "f1": 0.727, "vlmCalls": 2,
+                   "vlm": [{"t": 182.2, "cands": ["balk"], "answer": "balk", "truth": "몸에 맞는 공 처리 중 그래픽이 주자만 먼저 옮긴 것"},
+                           {"t": 243.7, "cands": ["balk"], "answer": "balk", "truth": "폭투(또는 포일)로 주자 3루 진루"}]}
+  },
+  "per_event": [
+    {"t": 18, "truth": "walk", "A": "TP", "B": "TP", "C": "TP"},
+    {"t": 43, "truth": "hbp", "A": "FN", "B": "FN", "C": "FN", "cause": "STT '몸에 맞는 볼'→'못 맞는 본', 밀어내기(만루 득점·만루 유지) 감지 규칙 없음"},
+    {"t": 104, "truth": "inning_end", "A": "TP", "B": "TP", "C": "TP"},
+    {"t": 122, "truth": "strikeout", "A": "FN", "B": "FN", "C": "FN", "cause": "STT '삼진'→'선진', 편집으로 아웃 0→2 (규칙은 +1 가정)"},
+    {"t": 135, "truth": "inning_end", "A": "TP", "B": "TP", "C": "TP"},
+    {"t": 165, "truth": "inning_end", "A": "TP", "B": "TP", "C": "TP"},
+    {"t": 172, "truth": "walk", "A": "TP", "B": "TP", "C": "TP"},
+    {"t": 203, "truth": "hbp", "A": "FN", "B": "FN", "C": "FN", "cause": "그래픽이 주자 이동(182초)과 타자 출루(203초)를 20초 간격으로 따로 표시 + STT '몸에 맞는'→'못 맞는'"},
+    {"t": 244, "truth": "wild_pitch", "A": "FN", "B": "FN", "C": "FN(→balk)", "cause": "볼 카운트 변화가 앞 스텝에 먼저 반영되어 '카운트 불변 + 진루'로 보임, 해설 '공을 뒤쪽으로 빠트리는'은 키워드에 없음"},
+    {"t": 251, "truth": "walk", "A": "TP", "B": "TP", "C": "TP"},
+    {"t": 288, "truth": "inning_end", "A": "TP", "B": "TP", "C": "TP"},
+    {"t": 296, "truth": "walk", "A": "TP", "B": "TP", "C": "TP"},
+    {"t": 237, "truth": "double_play (룰카드 없음, 채점 제외)", "A": "미감지", "B": "미감지", "C": "미감지"}
+  ]
+}
