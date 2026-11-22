@@ -322,6 +322,11 @@ def eval_legacy_v4_page():
     return _html_with_version("eval_legacy_v4.html")  # v4 감지 코드 비교 페이지 (5차 시험: v4 vs v5)
 
 
+@app.get("/eval_legacy_v5.html")
+def eval_legacy_v5_page():
+    return _html_with_version("eval_legacy_v5.html")  # v5 감지 코드 비교 페이지 (6차 시험: v5 vs v6)
+
+
 @app.get("/calibrate.html")
 def calibrate():
     return _html_with_version("calibrate.html")
