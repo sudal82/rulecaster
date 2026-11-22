@@ -10,7 +10,7 @@
  */
 const Eval = (() => {
   const TOL = 5; // 초
-  const LAG = FeedLogic.LAG;
+  const LAG = FeedLogic.LAG ?? 2.5; // (v3 비교 페이지의 옛 feed.js에는 LAG가 없음)
 
   const DATASETS = {
     synthetic: {
@@ -75,11 +75,12 @@ const Eval = (() => {
   };
 
   /* ---------- 데이터 준비: 백엔드에서 스코어보드 스텝 + 해설 받기 ---------- */
-  async function loadFeed(ds, log) {
+  async function loadFeed(ds, log, sttSample = 0) {
     const r = await fetch("/api/videos/local", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ video: ds.video, srt: ds.srt, roi: ds.roi, cache: true }), // 판독값·음성 인식 원문 캐시 (재현성·속도)
+      // 판독값·음성 인식 원문 캐시 (재현성·속도). sttSample: 받아쓰기를 새로 한 별도 표본
+      body: JSON.stringify({ video: ds.video, srt: ds.srt, roi: ds.roi, cache: true, stt_sample: sttSample }),
     });
     if (!r.ok) throw new Error((await r.json()).detail);
     const { id } = await r.json();

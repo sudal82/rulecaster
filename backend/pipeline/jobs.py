@@ -29,8 +29,9 @@ log = logging.getLogger(__name__)
 
 
 class Job:
-    def __init__(self, video: Path, srt: Path | None, roi_name: str, loop: asyncio.AbstractEventLoop, cache: bool = False):
+    def __init__(self, video: Path, srt: Path | None, roi_name: str, loop: asyncio.AbstractEventLoop, cache: bool = False, stt_sample: int = 0):
         self.id = uuid.uuid4().hex[:10]
+        self.stt_sample = stt_sample
         self.video, self.srt, self.roi_name, self.loop, self.cache = video, srt, roi_name, loop, cache
         self.messages: list[dict] = []
         self.subs: set[asyncio.Queue] = set()
@@ -155,7 +156,9 @@ class Job:
 
     def _run_stt(self):
         try:
-            path = self._cache_path("stt", stt_mod.cache_tag(WHISPER_MODEL)) if self.cache and not self.srt else None
+            # stt_sample > 0: 같은 설정으로 받아쓰기를 새로 한 번 더 (Whisper 결과가 실행마다 달라지는 것에 대한 강건성 확인용)
+            tag = stt_mod.cache_tag(WHISPER_MODEL) + (f"|sample{self.stt_sample}" if self.stt_sample else "")
+            path = self._cache_path("stt", tag) if self.cache and not self.srt else None
             if path and path.exists():
                 # 원문(교정 전)을 저장해 두므로 교정 규칙(normalize)을 바꾸면 바로 반영됨
                 for seg in json.loads(path.read_text(encoding="utf-8")):

@@ -135,6 +135,8 @@ const Engine = (() => {
     const out = [];
     // '4사구'·'사사구'(볼넷+사구 합계 기록)는 몸에 맞는 공 키워드 '사구'와 겹침 (3차 시험: 기록 언급이 사구로 오감지)
     stt = stt.replace(/4\s?사구|사사구/g, " ");
+    // "삼진 두 개와 …", "볼넷 2개" 같은 개수 세기는 이닝 정리·기록 언급 (음성 인식 표본 2에서 공수교대를 삼진으로 오감지)
+    stt = stt.replace(/(삼진|볼넷|사구|번트|도루|폭투)\s?(\d+|한|두|세|네|다섯|여섯)\s?(개|번|차례)/g, " ");
     const tj = fuzzy ? jamo(stt) : "";
     for (const [id, rule] of Object.entries(RULES)) {
       const hit = rule.keywords.find((k) => stt.includes(k));
