@@ -158,17 +158,29 @@ class StepMerger:
         self.pending = None  # {"t": 첫 변화 시각, "state": 최신 상태, "since": ...}
         self.visible_since_change = 0.0  # 마지막 변화 확정 이후 스코어보드가 보인 누적 시간
         self.emitted_key = None
+        self.emitted_state = None
 
     @staticmethod
-    def _pitch_only(pending: dict, new: dict) -> bool:
-        """아웃·주자·점수·이닝은 그대로이고 볼카운트만 바뀜 → 다음 투구 = 별개의 스텝.
-        합치기는 '플레이 결과'(아웃·주자·점수)가 칸별로 나뉘어 반영될 때만 필요하고,
-        투구마다의 카운트 변화까지 합치면 파울·볼넷 같은 카운트 기반 규칙을 놓침
-        (합성 영상: 4초 간격 투구 3개가 한 스텝으로 합쳐져 파울을 놓친 회귀)."""
-        return all(pending[k] == new[k] for k in ("inning", "half", "outs", "bases", "score"))
+    def _is_result(a: dict | None, b: dict) -> bool:
+        """아웃·주자·점수·이닝 중 하나라도 바뀜 = '플레이 결과' 변화 (카운트만 바뀐 건 투구)"""
+        return a is None or any(a[k] != b[k] for k in ("inning", "half", "outs", "bases", "score"))
+
+    def _should_merge(self, new: dict) -> bool:
+        """시간이 아니라 야구 구조로 플레이 경계를 정함 (2차 시험에서 시간 기준 합치기가 볼넷 4개를 놓침):
+          - 카운트만 바뀐 변화(투구)는 절대 합치지 않음 → 결과 직전의 카운트(예: 3볼)가 보존됨
+          - 결과 변화끼리만 합침 (그래픽이 주자·타자를 리플레이 사이에 따로 갱신하는 경우)
+          - 단, 앞 결과에서 카운트가 0-0(타석 종료)이고 새 상태에 카운트가 다시 생겼으면 다음 타자 → 별개
+        """
+        if not self.pending or self.visible_since_change > self.window or self.emitted_state is None:
+            return False  # 첫 상태(기준점)는 항상 단독 스텝
+        p = self.pending["state"]
+        if not self._is_result(self.emitted_state, p) or not self._is_result(p, new):
+            return False
+        pa_ended = p["balls"] == 0 and p["strikes"] == 0 and (new["balls"] or new["strikes"])
+        return not pa_ended
 
     def add(self, t: float, state: dict, since: float | None = None):
-        if self.pending and self.visible_since_change <= self.window and not self._pitch_only(self.pending["state"], state):
+        if self._should_merge(state):
             self.pending.update(state=state)  # 첫 변화 시각·since는 유지
         else:
             self.flush()
@@ -189,6 +201,7 @@ class StepMerger:
         key = state_key(self.pending["state"])
         if key != self.emitted_key:
             self.emitted_key = key
+            self.emitted_state = self.pending["state"]
             self.emit({"t": self.pending["t"], "since": self.pending["since"], "state": self.pending["state"]})
         self.pending = None
 

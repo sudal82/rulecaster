@@ -32,6 +32,7 @@
       <p>A = 스코어보드만, K = + 해설 정확 키워드, F = + 발음 유사 키워드, B = F + LLM 해설 분류기, C = B + VLM. 정답 규칙이 ±5초 안에 대표 자막으로 나오면 정답.</p>
       <div class="row">
         <button class="btn primary" id="run1">실험 1 실행</button>
+        <label><input type="checkbox" id="withB" checked /> B(LLM 분류기) 포함</label>
         <label><input type="checkbox" id="withVlm" checked /> C(VLM) 포함</label>
         <span style="color:var(--muted)">데이터:</span>
         <label><input type="checkbox" class="ds" value="synthetic" checked /> 합성</label>
@@ -78,7 +79,7 @@
 
     $("#run1").onclick = async () => {
       await Api.init();
-      const modes = $("#withVlm").checked ? ["A", "K", "F", "B", "C"] : ["A", "K", "F", "B"];
+      const modes = ["A", "K", "F", ...($("#withB").checked ? ["B"] : []), ...($("#withVlm").checked ? ["C"] : [])];
       const res = {};
       for (const key of [...document.querySelectorAll(".ds:checked")].map((x) => x.value)) {
         const ds = Eval.DATASETS[key];

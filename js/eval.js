@@ -50,7 +50,7 @@ const Eval = (() => {
       ], // 1차 held-out 때 룰카드가 없어 제외했던 병살(237초)은 카드를 추가했으므로 정답에 포함
     },
     test2: {
-      name: "2차 시험용 held-out (10~15분, 개선 중 열어보지 않음)",
+      name: "개발용 3 (10~15분, 2차 시험으로 쓴 뒤 v3 개선에 사용)",
       video: "videos/ks4_10to15min.mp4",
       srt: null,
       roi: "tving",

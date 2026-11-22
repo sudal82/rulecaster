@@ -74,10 +74,16 @@ def _read_digits(img: np.ndarray) -> int | None:
 
 def _read_count(img: np.ndarray) -> tuple[int, int] | None:
     """'2-1' 같은 볼-스트라이크 숫자 표기 읽기. 형식이 안 맞으면 None (스코어보드 없는 화면으로 간주)."""
-    digits = re.findall(r"\d", _ocr_text(img))
-    if len(digits) != 2:
-        return None
-    b, s = int(digits[0]), int(digits[1])
+    text = _ocr_text(img)
+    # 'digit-digit' 형태를 우선 (그래픽 테두리가 글자로 읽혀 '0-2-2'처럼 나오는 경우가 있었음)
+    m = re.search(r"(\d)\s*[-–—~]\s*(\d)", text)
+    if m:
+        b, s = int(m.group(1)), int(m.group(2))
+    else:
+        digits = re.findall(r"\d", text)
+        if len(digits) != 2:
+            return None
+        b, s = int(digits[0]), int(digits[1])
     return (b, s) if b <= 3 and s <= 2 else None
 
 
@@ -86,7 +92,9 @@ def _arrow_half(img: np.ndarray) -> str | None:
     if img.size == 0:
         return None
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    mask = (hsv[..., 1] > 90) & (hsv[..., 2] > 100)
+    hue = hsv[..., 0]
+    red = (hue < 10) | (hue > 170)  # ▲▼는 빨간색 — 같은 자리에 뜨는 '2K' 등 다른 색 그래픽을 화살표로 오인하지 않게
+    mask = red & (hsv[..., 1] > 90) & (hsv[..., 2] > 100)
     if mask.mean() < 0.05:
         return None
     h = mask.shape[0] // 2
