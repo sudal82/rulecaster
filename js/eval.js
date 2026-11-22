@@ -72,6 +72,17 @@ const Eval = (() => {
         [129, "strikeout"], [165, "inning_end"], [229, "inning_end"], [258, "inning_end"], [281, "strikeout"],
       ],
     },
+    test4: {
+      name: "4차 시험 (다른 경기: KS 5차전 앞 5분, 새 스코어보드 디자인 — 시험 후 v5 개선에 사용)",
+      video: "videos/ks5_first5min.mp4",
+      srt: null,
+      roi: "tving_ks5",
+      // eval_results/test4_ground_truth.json — v4 커밋 후, 시스템 결과를 보기 전에 작성
+      truth: [
+        [146, "strikeout"], [151, "strikeout"], [160, "inning_end"], [206, "strikeout"], [218, "inning_end"],
+        [265, "sac_bunt"], [282, "sac_fly"],
+      ],
+    },
   };
 
   /* ---------- 데이터 준비: 백엔드에서 스코어보드 스텝 + 해설 받기 ---------- */
@@ -124,12 +135,13 @@ const Eval = (() => {
       const prev = state;
       if (!prev && it.kind === "seg") continue;
       const stt = !useStt ? "" : step.stt != null ? step.stt : FeedLogic.sttFor(feed.segments, step, prev ? prevT : null, LAG);
-      state = step.state;
-      prevT = step.t; // (해설 전용 스텝이 문장을 소비하지 않게 하는 안은 합성 영상 1.00 → 0.92로 떨어져 기각)
-      if (!prev) continue;
-
       // 해설 전용 이벤트(스코어보드 변화 없음)는 서비스와 같이 정확한 키워드로만 판단 → LLM 분류는 스코어보드 스텝에만
       const opts = { fuzzy: mode !== "K", ...extra }; // extra: 기능별 소거용 (예: {against: false})
+      state = step.state;
+      // (해설 전용 스텝이 '항상' 문장을 소비하지 않게 하는 안은 합성 영상 1.00 → 0.92로 기각 → 자막이 나올 때만 소비)
+      // (v3 비교 페이지의 옛 feed.js에는 consumes가 없음 → 예전처럼 항상 소비)
+      if (it.kind === "step" || !FeedLogic.consumes || FeedLogic.consumes(state, stt, opts)) prevT = step.t;
+      if (!prev) continue;
       const classifyFn = (mode === "B" || mode === "C") && it.kind === "step"
         ? async (text) => {
             classifyCalls++;
@@ -151,6 +163,9 @@ const Eval = (() => {
       const res = await Engine.detectAsync(prev, step.state, stt, vlmFn, classifyFn, opts);
       if (res.event) lastEv = { type: res.event.type, state: step.state };
       if (res.event) out.push({ t: step.t, type: res.event.type, conf: res.event.conf, stt, step, prev, related: res.event.related });
+      // 같은 스텝의 두 번째 자막 (예: 이닝 끝 삼진 + 공수교대) — 서비스 화면도 이어서 표시
+      if (res.event && extra.also !== false)
+        for (const type of res.event.also || []) out.push({ t: step.t, type, conf: res.event.conf, stt, step, prev, related: [] });
     }
     return { events: out, vlmCalls, classifyCalls, classifyLog };
   }

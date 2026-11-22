@@ -5,6 +5,7 @@
  */
 const FeedLogic = (() => {
   const LAG = 2.5; // 스코어보드 변화 뒤 몇 초까지의 해설을 그 스텝의 근거로 볼지 (app.js·eval.js 공통)
+  const LONG = 6; // 이보다 긴 음성 인식 구간은 시작 시각을 믿지 않음
   /**
    * 스텝 판단에 쓸 해설의 시작 시각.
    * 보통은 스코어보드 변화 6초 전부터. 리플레이 등으로 스코어보드가 한동안 안 보였다면(since가 한참 전)
@@ -17,9 +18,13 @@ const FeedLogic = (() => {
 
   /** 직전 스텝 이후에 '시작된' 해설만 모아 판단 근거로 사용 (앞 장면 해설이 섞이지 않게) */
   function sttFor(segments, step, prevT, lag) {
-    const from = Math.max(prevT == null ? -Infinity : prevT, sttWindowStart(step));
+    const lo = prevT == null ? -Infinity : prevT;
+    const from = Math.max(lo, sttWindowStart(step));
+    // 음성 인식이 여러 문장을 한 구간(예: 164.6~182.6초)으로 묶으면 시작 시각이 실제 발화보다 한참 앞섬
+    // → 긴 구간(LONG초 초과)은 '끝'이 판단 범위에 걸치면 포함 (4차 시험: 1루 땅볼 해설이 앞 투구 스텝에만 붙어 삼진 오감지)
+    const inWindow = (s) => s.start > from || (s.end - s.start > LONG && s.start > lo && s.end > from);
     return segments
-      .filter((s) => s.start > from && s.start <= step.t + lag)
+      .filter((s) => inWindow(s) && s.start <= step.t + lag)
       .map((s) => s.text)
       .join(" ");
   }
@@ -42,5 +47,12 @@ const FeedLogic = (() => {
   /** 해설 전용 이벤트로 처리할 문장인지 */
   const isSttOnlyEvent = (steps, seg) => !claimedByStep(steps, seg) && Engine.hasRuleKeyword(seg.text);
 
-  return { LAG, sttWindowStart, sttFor, claimedByStep, isSttOnlyEvent };
+  /**
+   * 해설 전용 스텝이 그 문장을 '소비'할지 (= 다음 스코어보드 스텝의 해설 범위 시작을 이 시각으로 당길지)
+   * 자막이 나오지 않는 문장(스코어보드 일치 확인에서 탈락)은 소비하지 않음
+   * (4차 시험: "희생번트를 성공" 문장이 해설 전용으로 탈락하고도 소비되어, 3초 뒤 번트 결과 스텝이 '번트' 근거를 잃음)
+   */
+  const consumes = (state, text, opts = {}) => opts.consume === false || !!Engine.detect(state, state, text, null, false, opts).event;
+
+  return { LAG, sttWindowStart, sttFor, claimedByStep, isSttOnlyEvent, consumes };
 })();

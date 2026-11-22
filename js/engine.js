@@ -184,9 +184,14 @@ const Engine = (() => {
       // 삼진도 반드시 아웃이 늘거나 공수교대가 보임 ("삼진 잡기 위해서 변화구를…" 같은 언급만으로는 내지 않음)
       const outRecorded = cur.outs > prev.outs || cur.inning !== prev.inning || cur.half !== prev.half;
       if (cand.strikeout && !cand.strikeout.ocr.length && !outRecorded) delete cand.strikeout;
+      // 희생번트·희생플라이·병살도 타자(주자) 아웃이 있어야 성립 (4차 시험: 다음 타자 투구 중 "번트를 성공시키는 장면" 회고 → 희생번트 중복)
+      if (opts.sacOut !== false)
+        for (const id of ["sac_bunt", "sac_fly", "double_play"]) if (cand[id] && !cand[id].ocr.length && !outRecorded) delete cand[id];
       // 폭투·도루·보크는 정의상 주자가 진루해야 성립 ("공이 뒤로 빠졌는데…"만 있고 주자 변화가 없으면 그냥 볼)
       const runnerMoved = !sameBases(prev, cur) || runs(cur) !== runs(prev);
       for (const id of ["wild_pitch", "stolen_base", "balk"]) if (cand[id] && !cand[id].ocr.length && !runnerMoved) delete cand[id];
+      // 파울은 아웃·공수교대를 만들지 않음 (4차 시험: "파울 지역에서 잡아내면서 3아웃" → 공수교대가 '파울'로)
+      for (const id of ["foul", "foul_two_strike"]) if (cand[id] && !cand[id].ocr.length && outRecorded) delete cand[id];
     }
     // 같은 플레이의 늦은 그래픽 갱신 (2차 시험: 밀어내기 볼넷 → 리플레이 23초 → 점수판 +1이 따로 반영되어 볼넷 두 번)
     // 직전 이벤트 직후 상태(카운트 0-0)에서 바로 이어진 변화면 같은 규칙을 다시 내지 않음
@@ -231,7 +236,11 @@ const Engine = (() => {
     }
     if (!top || top.conf < SHOW_THRESHOLD) return { event: null, candidates: sorted, vlm };
     const related = sorted.slice(1).filter((c) => c.conf >= 0.5).map((c) => c.type).slice(0, 2);
-    return { event: { ...top, related }, candidates: sorted, vlm };
+    // 3아웃째 플레이(삼진 등)와 공수교대가 한 스텝에 같이 보이면 공수교대도 따로 알림
+    // (4차 시험: 이닝 끝 삼진 → 화면 전환 → 다음 이닝 스코어보드. 자막이 '삼진' 하나뿐이라 공수교대를 놓침)
+    const inn = sorted.find((c) => c.type === "inning_end" && c.ocr.length && c.conf >= SHOW_THRESHOLD);
+    const also = inn && top.type !== "inning_end" ? ["inning_end"] : [];
+    return { event: { ...top, related: related.filter((id) => !also.includes(id)), also }, candidates: sorted, vlm };
   }
 
   /** 동기 감지 — VLM 결과(frame)를 이미 갖고 있을 때 (데모 피드, 되감기 재생) */

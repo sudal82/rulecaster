@@ -204,7 +204,7 @@
     const feed = app.feed;
     let result;
     // 직전 자막 이벤트 — 리플레이 뒤 늦게 반영된 같은 플레이를 또 감지하지 않게 (평가 페이지와 같은 규칙)
-    const lastLog = app.logs[app.logs.length - 1];
+    const lastLog = app.logs.filter((e) => !e.secondary).pop(); // 두 번째 자막(공수교대 등)은 제외 — 평가와 같은 기준
     const opts = { last: lastLog ? { type: lastLog.event.type, state: lastLog.state } : null };
     if (feed.kind === "live" && !silent) {
       setNode("#nodeVlm", false);
@@ -246,6 +246,13 @@
     if (!silent) {
       showCaption(entry);
       if (Api.llmUsable) upgradeWithLlm(entry, gen); // 템플릿 먼저 → AI 자막으로 교체 (2단계 응답)
+    }
+    // 같은 스텝의 두 번째 자막 (예: 이닝 끝 삼진 → 공수교대): 첫 자막을 절반쯤 보여준 뒤 이어서 표시
+    for (const type of result.event.also || []) {
+      const c = result.candidates.find((x) => x.type === type);
+      const extra = { t: step.t, event: { ...c, related: [], also: [] }, vlm: { called: false }, state: cur, prev, stt, secondary: true };
+      app.logs.push(extra);
+      if (!silent) setTimeout(() => gen === app.gen && showCaption(extra), CAPTION_MS / 2 / app.speed);
     }
     renderLog();
   }
@@ -315,7 +322,8 @@
     const prev = app.state;
     applyState(step, prev);
     const stt = step.stt != null ? step.stt : app.feed.sttFor(step, prev ? app.prevStepT : null);
-    app.prevStepT = step.t;
+    // 해설 전용 스텝은 자막이 나올 때만 그 문장을 소비 (평가 페이지와 같은 규칙, feed.js)
+    if (!step.sttOnly || FeedLogic.consumes(prev, stt)) app.prevStepT = step.t;
     if (app.feed.kind === "demo") {
       el.stt.textContent = `“${stt}”`;
       setNode("#nodeStt", true);
@@ -359,7 +367,7 @@
         processStep(step, silent && t - (step.t + lag) > 1.5);
       } else {
         feed.segIdx++;
-        if (seg.useful) processStep({ t: seg.start, state: app.state, stt: seg.text }, silent && t - (seg.start + lag) > 1.5);
+        if (seg.useful) processStep({ t: seg.start, state: app.state, stt: seg.text, sttOnly: true }, silent && t - (seg.start + lag) > 1.5);
       }
     }
     if (feed.kind === "live") renderLiveStt(t);
