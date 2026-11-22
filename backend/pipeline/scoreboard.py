@@ -67,6 +67,25 @@ def _ocr_text(img: np.ndarray) -> str:
     return "".join(getattr(out, "txts", None) or [])  # rapidocr (신버전)
 
 
+class _OcrMemo:
+    """같은 자리의 잘라낸 이미지가 직전과 거의 같으면 OCR을 다시 하지 않고 직전 결과를 씀.
+    OCR 1회 약 0.14초 × 매 프레임 카운트 판독이 분석 시간의 대부분이었음 (5분 영상 OCR 930회, 140초)."""
+
+    def __init__(self, tol: float = 3.0):
+        self.tol, self.last = tol, {}
+
+    def get(self, key: str, img: np.ndarray, fn):
+        if img.size == 0:
+            return fn(img)
+        small = cv2.resize(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (48, 16), interpolation=cv2.INTER_AREA).astype(np.int16)
+        prev = self.last.get(key)
+        if prev is not None and prev[0].shape == small.shape and float(np.abs(prev[0] - small).mean()) < self.tol:
+            return prev[1]
+        val = fn(img)
+        self.last[key] = (small, val)
+        return val
+
+
 def _read_digits(img: np.ndarray) -> int | None:
     m = re.search(r"\d+", _ocr_text(img))
     return int(m.group()) if m else None
@@ -134,6 +153,7 @@ class ScoreboardReader:
         self.ocr_every = ocr_every
         self._n = 0
         self._digits = {"away_score": 0, "home_score": 0, "inning": 1}
+        self._memo = _OcrMemo(float(roi.get("ocr_memo_tol", 3.0)))  # 0이면 끔
 
     def read(self, frame: np.ndarray) -> dict | None:
         """GameState를 반환. 스코어보드가 없는 화면(그래픽·리플레이 등)이면 None."""
@@ -142,7 +162,7 @@ class ScoreboardReader:
         # 카운트가 숫자로 표시되는 방송(예: TVING): 매 프레임 OCR, 못 읽으면 스코어보드 없는 화면
         count = None
         if "count" in regions:
-            count = _read_count(_crop(frame, regions["count"]["box"]))
+            count = self._memo.get("count", _crop(frame, regions["count"]["box"]), _read_count)
             if count is None:
                 return None
         arrow = _arrow_half(_crop(frame, regions["half_arrow"]["box"])) if "half_arrow" in regions else None
@@ -169,7 +189,7 @@ class ScoreboardReader:
             for key in DIGIT_KEYS:
                 r = regions.get(key)
                 if r:
-                    val = _read_digits(_crop(frame, r["box"]))
+                    val = self._memo.get(key, _crop(frame, r["box"]), _read_digits)
                     if val is not None:
                         self._digits[key] = val
         self._n += 1
