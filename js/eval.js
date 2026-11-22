@@ -83,6 +83,14 @@ const Eval = (() => {
         [265, "sac_bunt"], [282, "sac_fly"],
       ],
     },
+    test5: {
+      name: "5차 시험 (다른 경기: KS 3차전 앞 5분, 세 번째 스코어보드 디자인 — 시험 후 v6 개선에 사용)",
+      video: "videos/ks3_first5min.mp4",
+      srt: null,
+      roi: "tving_ks3",
+      // eval_results/test5_ground_truth.json — v5 커밋 후, 시스템 결과를 보기 전에 작성
+      truth: [[233, "strikeout"], [239, "inning_end"], [270, "walk"]],
+    },
   };
 
   /* ---------- 데이터 준비: 백엔드에서 스코어보드 스텝 + 해설 받기 ---------- */

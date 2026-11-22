@@ -21,7 +21,13 @@ const Engine = (() => {
   const countReset = (s) => s.balls === 0 && s.strikes === 0;
 
   /** 상태 변화 규칙: 스코어보드만으로 추정 가능한 이벤트 */
-  function diffRules(p, c, stt) {
+  /** 볼넷·사구 때 밀려나는 주자 위치가 c에 다 있는지 (밀어내기 득점은 그래픽이 늦게 반영될 수 있어 득점 수는 보지 않음) */
+  function forcedOk(p, c) {
+    const need = [true, p.bases[0], p.bases[0] && p.bases[1]];
+    return need.every((v, i) => !v || c.bases[i]);
+  }
+
+  function diffRules(p, c, stt, opts = {}) {
     // 실제 중계 스코어보드는 3아웃 직후 바로 다음 반 이닝으로 넘어감
     if (c.inning !== p.inning || c.half !== p.half) {
       return p.outs < 3 ? [["inning_end", 0.62, "이닝/초말 변경"]] : [];
@@ -48,7 +54,10 @@ const Engine = (() => {
       out.push(["double_play", 0.6, "아웃 +2 & 주자 감소"]);
     if (p.strikes === 2 && countReset(c) && outsSame && c.bases[0] && !p.bases[0])
       out.push(["dropped_third_strike", 0.5, "2S → 리셋, 아웃 불변, 타자 1루 출루"]);
-    if (p.balls === 3 && countReset(c) && outsSame && c.bases[0]) {
+    // 볼넷·사구는 '밀려나는' 주자가 반드시 한 베이스씩 감 (1·2루에서 볼넷이면 만루) — 안 그러면 안타·그래픽 지연 등 다른 플레이
+    // (5차 시험: 1·2루 3-1에서 안타, 주자 표시가 그대로인 채 카운트만 0-0 → 볼넷 오감지)
+    const forced = opts.forced === false || forcedOk(p, c);
+    if (p.balls === 3 && countReset(c) && outsSame && c.bases[0] && forced) {
       out.push(["walk", 0.7, "3B → 리셋, 타자 1루 출루"]);
       // 3볼에서 몸에 맞는 공도 같은 모양 (3차 시험 3-2 사구) → 해설 근거가 있을 때만 이기도록 낮게
       out.push(["hbp", 0.3, "3B → 리셋, 타자 출루 (사구도 같은 모양)"]);
@@ -167,7 +176,7 @@ const Engine = (() => {
       c.conf = c.conf ? combine(c.conf, conf) : conf;
       c[src].push(why);
     };
-    diffRules(prev, cur, stt).forEach(add("ocr"));
+    diffRules(prev, cur, stt, opts).forEach(add("ocr"));
     const kw = keywordRules(stt, opts.fuzzy !== false);
     kw.forEach(add("stt"));
     for (const { id, quote } of llmIds) {
@@ -179,7 +188,8 @@ const Engine = (() => {
     if (opts.consistency !== false) {
       // 투구만 바뀐 스텝(0-0 → 3-2 등)은 타석 결과가 아님 → 카운트 초기화, 주자·점수 변화 중 하나가 있어야 함
       const result = !sameBases(prev, cur) || runs(cur) !== runs(prev) || (countReset(cur) && !countReset(prev));
-      const reached = result && cur.inning === prev.inning && cur.half === prev.half && cur.outs === prev.outs && cur.bases[0];
+      const reached = result && cur.inning === prev.inning && cur.half === prev.half && cur.outs === prev.outs && cur.bases[0] &&
+        (opts.forced === false || forcedOk(prev, cur));
       for (const id of ["walk", "hbp"]) if (cand[id] && !cand[id].ocr.length && !reached) delete cand[id];
       // 삼진도 반드시 아웃이 늘거나 공수교대가 보임 ("삼진 잡기 위해서 변화구를…" 같은 언급만으로는 내지 않음)
       const outRecorded = cur.outs > prev.outs || cur.inning !== prev.inning || cur.half !== prev.half;

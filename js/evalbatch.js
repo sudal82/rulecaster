@@ -1,7 +1,7 @@
 /**
  * 개발용 일괄 평가 (eval.html 콘솔에서 사용): 캐시된 피드로 여러 데이터·모드를 한 번에 채점
- *   await EvalBatch.report(["A","K","F"])                 // 실제 중계 5구간 합산 + 합성
- *   (기능 끄기 옵션: against, consistency, dedup, sacOut, consume, also)
+ *   await EvalBatch.report(["A","K","F"])                 // 실제 중계 6구간(3경기) 합산 + 합성
+ *   (기능 끄기 옵션: against, consistency, dedup, sacOut, consume, also, forced)
  *   await EvalBatch.report(["F"], {against: false})        // 기능 하나 끄고 비교 (소거 실험)
  *   await EvalBatch.report(["F"], {}, keys, 1)             // 음성 인식 다른 표본(받아쓰기를 새로 한 것)으로
  */
@@ -32,7 +32,7 @@ const EvalBatch = (() => {
     return out;
   }
   /** 실제 중계 구간 합산 + 합성: 모드별 총 F1, 데이터별 F1, (첫 모드의) 오류 목록 */
-  async function report(modes = ["F"], opts = {}, keys = ["real", "heldout", "test2", "test3", "test4"], sample = 0) {
+  async function report(modes = ["F"], opts = {}, keys = ["real", "heldout", "test2", "test3", "test4", "test5"], sample = 0) {
     await Api.init();
     const r = await run(keys, modes, opts, sample);
     const syn = await run(["synthetic"], ["F"], opts);
