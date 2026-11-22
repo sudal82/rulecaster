@@ -113,6 +113,14 @@ const Eval = (() => {
         [215, "inning_end"], [222, "walk"], [232, "sac_bunt"], [256, "walk"], [268, "walk"],
       ],
     },
+    test8: {
+      name: "8차 시험 (다른 시리즈: PO 1차전 KIA vs 삼성 5~10분, 하단 스코어바 — 시험 후 v9 개선에 사용)",
+      video: "videos/po1_5to10min.mp4",
+      srt: null,
+      roi: "tving",
+      // eval_results/test8_ground_truth.json — v8 커밋 후, 시스템 결과를 보기 전에 작성
+      truth: [[11, "inning_end"], [41, "strikeout"], [45, "strikeout"], [45, "inning_end"], [138, "inning_end"], [191, "inning_end"], [234, "inning_end"]],
+    },
   };
 
   /* ---------- 데이터 준비: 백엔드에서 스코어보드 스텝 + 해설 받기 ---------- */

@@ -46,6 +46,11 @@ const Engine = (() => {
       out.push(["foul_two_strike", 0.9, "2S 유지 & 해설 '파울'"]);
     if (p.strikes === 2 && countReset(c) && outsUp && sameBases(p, c))
       out.push(["strikeout", 0.7, "2S → 카운트 리셋, 아웃 +1"]);
+    // 리플레이 뒤 다음 타자의 카운트가 이미 진행된 채 보이는 경우: 카운트가 '뒤로' 가면 새 타석 (8차 시험: 2-2 → 1-2, 아웃 +1)
+    // 0-0 확인보다 약하게 — 해설 근거와 합쳐져야 확실히 표시됨
+    const countBack = !countReset(c) && (c.balls < p.balls || c.strikes < p.strikes);
+    if (opts.countBack !== false && p.strikes === 2 && countBack && outsUp && sameBases(p, c))
+      out.push(["strikeout", 0.5, "2S → 다음 타자 카운트, 아웃 +1 (리플레이 뒤)"]);
     // 하이라이트 편집으로 다음 아웃까지 한 번에 반영되는 경우 (held-out에서 아웃 0→2로 바뀐 삼진)
     if (p.strikes === 2 && countReset(c) && outsGain === 2 && sameBases(p, c))
       out.push(["strikeout", 0.5, "2S → 리셋, 아웃 +2 (편집으로 합쳐짐)"]);
