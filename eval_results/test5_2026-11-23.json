@@ -1,0 +1,12 @@
+{
+  "note": "5차 시험 — 또 다른 경기(KS 3차전) 앞 5분. 정답(test5_ground_truth.json, 커밋 c41f130)을 실행 전에 작성. 감지 코드는 v3·v4(태그 v4-test4)·v5(태그 v5) 그대로",
+  "metric": "F1, ±5초, 정답 3개 (경기 장면이 1회초~1회말 약 110초뿐이라 표본이 매우 작음)",
+  "run1_existing_rois": {"tving": 0, "tving_ks5": 0, "why": "세 번째 스코어버그 디자인(B/S/O 불빛). 기존 두 ROI 모두 스텝 0개 → 자막 0개, 오감지 0개"},
+  "run2_new_roi": {
+    "how": "새 ROI tving_ks3.json (이 시험 영상 프레임에서 측정). 판독 코드·감지 코드 변경 없음 — 불빛 방식 B/S/O는 원래 지원",
+    "v3": {"A": 0.667, "K": 0.286, "F": 0.571, "errors_F": ["FN 233 strikeout", "FP 250 sac_bunt", "FP 288 walk"]},
+    "v4": {"A": 0.667, "K": 0.286, "F": 0.571, "errors_F": ["FN 233 strikeout", "FP 250 sac_bunt", "FP 288 walk"]},
+    "v5": {"A": 0.667, "K": 0.571, "F": 0.667, "tp": 2, "fp": 1, "fn": 1, "errors_F": ["FN 233 strikeout", "FP 288 walk"]},
+    "v5_vs_v4": "희생번트 오감지 제거 (해설 '번트 자세' 단독 — v5의 '희생·병살은 아웃 증가가 보여야' 규칙)"
+  }
+}

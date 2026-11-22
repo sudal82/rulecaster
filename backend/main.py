@@ -317,6 +317,11 @@ def eval_legacy_page():
     return _html_with_version("eval_legacy.html")  # v3 감지 코드로 같은 데이터를 채점하는 비교 페이지
 
 
+@app.get("/eval_legacy_v4.html")
+def eval_legacy_v4_page():
+    return _html_with_version("eval_legacy_v4.html")  # v4 감지 코드 비교 페이지 (5차 시험: v4 vs v5)
+
+
 @app.get("/calibrate.html")
 def calibrate():
     return _html_with_version("calibrate.html")
