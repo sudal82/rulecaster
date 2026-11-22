@@ -48,8 +48,11 @@ const Engine = (() => {
       out.push(["double_play", 0.6, "아웃 +2 & 주자 감소"]);
     if (p.strikes === 2 && countReset(c) && outsSame && c.bases[0] && !p.bases[0])
       out.push(["dropped_third_strike", 0.5, "2S → 리셋, 아웃 불변, 타자 1루 출루"]);
-    if (p.balls === 3 && countReset(c) && outsSame && c.bases[0])
+    if (p.balls === 3 && countReset(c) && outsSame && c.bases[0]) {
       out.push(["walk", 0.7, "3B → 리셋, 타자 1루 출루"]);
+      // 3볼에서 몸에 맞는 공도 같은 모양 (3차 시험 3-2 사구) → 해설 근거가 있을 때만 이기도록 낮게
+      out.push(["hbp", 0.3, "3B → 리셋, 타자 출루 (사구도 같은 모양)"]);
+    }
     // 카운트 초기화는 요구하지 않음: 하이라이트 영상은 편집으로 다음 타자의 투구가 이미 진행된 뒤에 스코어보드가 다시 보임
     if (outsUp && sameBases(p, c) && p.outs < 2 && p.bases[0] && p.bases[1])
       out.push(["infield_fly", 0.5, "1·2루 & 2아웃 전, 주자 불변 아웃"]);
@@ -130,6 +133,8 @@ const Engine = (() => {
    */
   function keywordRules(stt, fuzzy = false) {
     const out = [];
+    // '4사구'·'사사구'(볼넷+사구 합계 기록)는 몸에 맞는 공 키워드 '사구'와 겹침 (3차 시험: 기록 언급이 사구로 오감지)
+    stt = stt.replace(/4\s?사구|사사구/g, " ");
     const tj = fuzzy ? jamo(stt) : "";
     for (const [id, rule] of Object.entries(RULES)) {
       const hit = rule.keywords.find((k) => stt.includes(k));
@@ -166,6 +171,35 @@ const Engine = (() => {
     for (const { id, quote } of llmIds) {
       if (!RULES[id] || kw.some(([k]) => k === id)) continue;
       add("stt")([id, 0.6, `LLM 분류 '${quote}'`]);
+    }
+    // 스코어보드와 모순되는 해설 후보 제거: 볼넷·사구는 반드시 '아웃 그대로 + 타자 1루 + 상태 변화'가 보여야 함
+    // (해설은 "볼넷 두 개와 몸에 맞는 볼 하나"처럼 이닝 정리·기록 언급이 많음 → 공수교대·해설 전용 이벤트에서 오감지)
+    if (opts.consistency !== false) {
+      // 투구만 바뀐 스텝(0-0 → 3-2 등)은 타석 결과가 아님 → 카운트 초기화, 주자·점수 변화 중 하나가 있어야 함
+      const result = !sameBases(prev, cur) || runs(cur) !== runs(prev) || (countReset(cur) && !countReset(prev));
+      const reached = result && cur.inning === prev.inning && cur.half === prev.half && cur.outs === prev.outs && cur.bases[0];
+      for (const id of ["walk", "hbp"]) if (cand[id] && !cand[id].ocr.length && !reached) delete cand[id];
+      // 삼진도 반드시 아웃이 늘거나 공수교대가 보임 ("삼진 잡기 위해서 변화구를…" 같은 언급만으로는 내지 않음)
+      const outRecorded = cur.outs > prev.outs || cur.inning !== prev.inning || cur.half !== prev.half;
+      if (cand.strikeout && !cand.strikeout.ocr.length && !outRecorded) delete cand.strikeout;
+      // 폭투·도루·보크는 정의상 주자가 진루해야 성립 ("공이 뒤로 빠졌는데…"만 있고 주자 변화가 없으면 그냥 볼)
+      const runnerMoved = !sameBases(prev, cur) || runs(cur) !== runs(prev);
+      for (const id of ["wild_pitch", "stolen_base", "balk"]) if (cand[id] && !cand[id].ocr.length && !runnerMoved) delete cand[id];
+    }
+    // 같은 플레이의 늦은 그래픽 갱신 (2차 시험: 밀어내기 볼넷 → 리플레이 23초 → 점수판 +1이 따로 반영되어 볼넷 두 번)
+    // 직전 이벤트 직후 상태(카운트 0-0)에서 바로 이어진 변화면 같은 규칙을 다시 내지 않음
+    const last = opts.last;
+    if (opts.dedup !== false && last && cand[last.type] && countReset(prev) && JSON.stringify(prev) === JSON.stringify(last.state)) delete cand[last.type];
+    // 반대 근거: 스코어보드 모양만으로 나온 후보인데 해설이 다른 플레이를 말하면 낮춤
+    // (정확한 일치만 사용 — 발음 유사까지 쓰면 반대 근거 자체가 오탐이 됨)
+    if (opts.against !== false && stt) {
+      for (const c of Object.values(cand)) {
+        const neg = (RULES[c.type].against || []).find((w) => stt.includes(w));
+        if (neg && !c.stt.length) {
+          c.conf *= 0.6;
+          c.against = neg;
+        }
+      }
     }
     // 공수교대는 다른 규칙과 겹치면 보조 정보로 밀어냄
     const rank = (c) => c.conf - (c.type === "inning_end" ? 0.1 : 0);

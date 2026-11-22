@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import re
 from pathlib import Path
 from typing import Callable, Iterator
@@ -24,7 +25,20 @@ _FIXES = [
     (re.compile(r"(?<![가-힣])삼루"), "3루"),
     (re.compile(r"바운트|번틀"), "번트"),
     (re.compile(r"(?<![가-힣])포볼"), "볼넷"),
+    (re.compile(r"볼렛"), "볼넷"),  # 캐시 재생 실험에서 발견 (같은 영상도 실행마다 받아쓰기가 달라짐)
+    # '삼진'을 '선진'으로 받아쓰는 경우가 개발 구간 2곳·여러 실행에서 반복 (중계 해설에서 '선진'은 거의 안 쓰임)
+    (re.compile(r"선진|3진"), "삼진"),
 ]
+
+
+# 야구 용어 인식률을 높이기 위한 힌트 (RULECASTER_WHISPER_PROMPT로 실험 가능)
+DEFAULT_PROMPT = "야구 중계. 1루, 2루, 3루, 스트라이크, 볼넷, 번트, 낫아웃, 인필드플라이, 보크, 태그업, 희생플라이, 폭투, 포스아웃, 피치클락, ABS."
+PROMPT = os.getenv("RULECASTER_WHISPER_PROMPT", DEFAULT_PROMPT)
+
+
+def cache_tag(model_name: str) -> str:
+    """음성 인식 캐시 구분값: 모델 + (기본값이 아니면) 힌트 문장"""
+    return model_name if PROMPT == DEFAULT_PROMPT else f"{model_name}|{PROMPT}"
 
 
 def normalize(text: str) -> str:
@@ -107,9 +121,8 @@ def transcribe(video: Path, srt: Path | None, model_name: str, on_segment: Calla
         _decode_audio(video),
         language="ko",
         vad_filter=True,
-        # 야구 용어 인식률을 높이기 위한 힌트
-        initial_prompt="야구 중계. 1루, 2루, 3루, 스트라이크, 볼넷, 번트, 낫아웃, 인필드플라이, 보크, 태그업, 희생플라이, 폭투, 포스아웃, 피치클락, ABS.",
+        initial_prompt=PROMPT,
     )
     for s in segments:  # 제너레이터 — 인식되는 대로 흘려보냄
-        on_segment({"start": float(s.start), "end": float(s.end), "text": normalize(s.text.strip())})
+        on_segment({"start": float(s.start), "end": float(s.end), "text": s.text.strip()})  # 교정(normalize)은 호출하는 쪽에서
     return "whisper"

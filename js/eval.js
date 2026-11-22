@@ -10,7 +10,7 @@
  */
 const Eval = (() => {
   const TOL = 5; // 초
-  const LAG = 2.5;
+  const LAG = FeedLogic.LAG;
 
   const DATASETS = {
     synthetic: {
@@ -79,7 +79,7 @@ const Eval = (() => {
     const r = await fetch("/api/videos/local", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ video: ds.video, srt: ds.srt, roi: ds.roi }),
+      body: JSON.stringify({ video: ds.video, srt: ds.srt, roi: ds.roi, cache: true }), // 판독값·음성 인식 원문 캐시 (재현성·속도)
     });
     if (!r.ok) throw new Error((await r.json()).detail);
     const { id } = await r.json();
@@ -104,7 +104,7 @@ const Eval = (() => {
   }
 
   /* ---------- 감지 실행 (서비스와 같은 순서: 스텝과 해설 전용 이벤트를 시간순으로) ---------- */
-  async function detectAll(feed, mode, vlmLog) {
+  async function detectAll(feed, mode, vlmLog, extra = {}) {
     const useStt = mode !== "A";
     const items = [
       ...feed.steps.map((s) => ({ kind: "step", t: s.t, step: s })),
@@ -116,6 +116,7 @@ const Eval = (() => {
     let prevT = null;
     let vlmCalls = 0;
     let classifyCalls = 0;
+    let lastEv = null; // 직전에 낸 이벤트 (같은 플레이 중복 방지)
     const classifyLog = [];
     for (const it of items) {
       const step = it.kind === "step" ? it.step : { t: it.seg.start, state, stt: it.seg.text };
@@ -123,11 +124,11 @@ const Eval = (() => {
       if (!prev && it.kind === "seg") continue;
       const stt = !useStt ? "" : step.stt != null ? step.stt : FeedLogic.sttFor(feed.segments, step, prev ? prevT : null, LAG);
       state = step.state;
-      prevT = step.t;
+      prevT = step.t; // (해설 전용 스텝이 문장을 소비하지 않게 하는 안은 합성 영상 1.00 → 0.92로 떨어져 기각)
       if (!prev) continue;
 
       // 해설 전용 이벤트(스코어보드 변화 없음)는 서비스와 같이 정확한 키워드로만 판단 → LLM 분류는 스코어보드 스텝에만
-      const opts = { fuzzy: mode !== "K" };
+      const opts = { fuzzy: mode !== "K", ...extra }; // extra: 기능별 소거용 (예: {against: false})
       const classifyFn = (mode === "B" || mode === "C") && it.kind === "step"
         ? async (text) => {
             classifyCalls++;
@@ -145,7 +146,9 @@ const Eval = (() => {
             return v;
           }
         : null;
+      opts.last = lastEv;
       const res = await Engine.detectAsync(prev, step.state, stt, vlmFn, classifyFn, opts);
+      if (res.event) lastEv = { type: res.event.type, state: step.state };
       if (res.event) out.push({ t: step.t, type: res.event.type, conf: res.event.conf, stt, step, prev, related: res.event.related });
     }
     return { events: out, vlmCalls, classifyCalls, classifyLog };

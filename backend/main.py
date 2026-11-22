@@ -113,6 +113,7 @@ class LocalVideoReq(BaseModel):
     video: str  # 예: "videos/ks4_first5min.mp4" 또는 "tools/out/demo.webm"
     srt: str | None = None
     roi: str = "demo"
+    cache: bool = False  # 평가 페이지: 스코어보드 판독값·음성 인식 원문을 캐시해 재사용
 
 
 # 평가 실험용: 업로드 없이 프로젝트 안의 영상으로 분석 작업 생성 (이 두 폴더만 허용)
@@ -130,7 +131,7 @@ def _local_file(rel: str) -> Path:
 async def local_video(req: LocalVideoReq):
     if not SAFE_NAME.match(req.roi) or not (ROI_DIR / f"{req.roi}.json").exists():
         raise HTTPException(400, f"ROI 설정 '{req.roi}'가 없습니다.")
-    job = Job(_local_file(req.video), _local_file(req.srt) if req.srt else None, req.roi, asyncio.get_running_loop())
+    job = Job(_local_file(req.video), _local_file(req.srt) if req.srt else None, req.roi, asyncio.get_running_loop(), cache=req.cache)
     jobs[job.id] = job
     job.start()
     return {"id": job.id, "roi": req.roi, "srt": bool(req.srt)}

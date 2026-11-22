@@ -146,8 +146,15 @@ class ScoreboardReader:
             if count is None:
                 return None
         arrow = _arrow_half(_crop(frame, regions["half_arrow"]["box"])) if "half_arrow" in regions else None
-        if "half_arrow" in regions and arrow is None:
-            return None
+        if "half_arrow" in regions:
+            if arrow is not None:
+                self._last_arrow = arrow
+            elif count is not None and getattr(self, "_last_arrow", None):
+                # 탈삼진('3K')·'2K' 그래픽이 화살표 자리만 덮는 경우 (3차 시험에서 삼진을 놓친 원인):
+                # 카운트는 읽혔으므로 스코어보드는 보이는 화면 → 초/말은 직전 값 유지
+                arrow = self._last_arrow
+            else:
+                return None
 
         lit = {}
         for key in LIT_KEYS:

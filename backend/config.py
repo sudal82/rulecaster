@@ -18,7 +18,11 @@ UPLOAD_DIR = DATA_DIR / "uploads"
 ROI_DIR = DATA_DIR / "roi"
 RULEBOOK_DIR = DATA_DIR / "rulebook"  # KBO 야구규칙 텍스트(.txt/.md)를 넣으면 RAG 검색 대상이 됨
 
-for d in (UPLOAD_DIR, ROI_DIR, RULEBOOK_DIR):
+# 평가용 캐시: 프레임별 스코어보드 판독값 + 음성 인식 원문 (같은 영상을 다시 분석하지 않고 재생)
+#   스코어보드 판독 코드(scoreboard.py)·ROI·샘플링 설정이 바뀌면 자동으로 새로 분석
+CACHE_DIR = DATA_DIR / "cache"
+
+for d in (UPLOAD_DIR, ROI_DIR, RULEBOOK_DIR, CACHE_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
 # LLM 제공자: "anthropic"(Claude API) | "ollama"(내 PC의 로컬 모델) | "auto"

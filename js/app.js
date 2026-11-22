@@ -11,7 +11,7 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const CAPTION_MS = 6500;
-  const LIVE_LAG = 2.5;
+  const LIVE_LAG = FeedLogic.LAG;
 
   const demoFeed = () => ({
     kind: "demo",
@@ -203,6 +203,9 @@
     const cur = step.state;
     const feed = app.feed;
     let result;
+    // 직전 자막 이벤트 — 리플레이 뒤 늦게 반영된 같은 플레이를 또 감지하지 않게 (평가 페이지와 같은 규칙)
+    const lastLog = app.logs[app.logs.length - 1];
+    const opts = { last: lastLog ? { type: lastLog.event.type, state: lastLog.state } : null };
     if (feed.kind === "live" && !silent) {
       setNode("#nodeVlm", false);
       // VLM·LLM 해설 분류기는 평가 결과 기본 꺼짐 (백엔드 RULECASTER_VLM=1 / RULECASTER_CLASSIFIER=1로 켬)
@@ -217,10 +220,10 @@
           }
         : null;
       const classifyFn = h.use_classifier && Api.llmUsable ? (text) => Api.classify(text) : null;
-      result = await Engine.detectAsync(prev, cur, stt, vlmFn, classifyFn);
+      result = await Engine.detectAsync(prev, cur, stt, vlmFn, classifyFn, opts);
     } else {
       // 데모: mockFeed의 가짜 VLM 응답 사용 / 되감기 재생: VLM 생략
-      result = Engine.detect(prev, cur, stt, step.frame || null, feed.kind === "demo");
+      result = Engine.detect(prev, cur, stt, step.frame || null, feed.kind === "demo", opts);
     }
     if (gen !== app.gen) return;
 

@@ -12,6 +12,8 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import json
 import logging
 import threading
 import uuid
@@ -19,7 +21,7 @@ from pathlib import Path
 
 import cv2
 
-from config import MERGE_WINDOW, ROI_DIR, SAMPLE_FPS, STABLE_FRAMES, WHISPER_MODEL
+from config import CACHE_DIR, MERGE_WINDOW, ROI_DIR, SAMPLE_FPS, STABLE_FRAMES, WHISPER_MODEL
 from pipeline import stt as stt_mod
 from pipeline.scoreboard import ScoreboardReader, load_roi, ocr_available, state_key
 
@@ -27,9 +29,9 @@ log = logging.getLogger(__name__)
 
 
 class Job:
-    def __init__(self, video: Path, srt: Path | None, roi_name: str, loop: asyncio.AbstractEventLoop):
+    def __init__(self, video: Path, srt: Path | None, roi_name: str, loop: asyncio.AbstractEventLoop, cache: bool = False):
         self.id = uuid.uuid4().hex[:10]
-        self.video, self.srt, self.roi_name, self.loop = video, srt, roi_name, loop
+        self.video, self.srt, self.roi_name, self.loop, self.cache = video, srt, roi_name, loop, cache
         self.messages: list[dict] = []
         self.subs: set[asyncio.Queue] = set()
         self.done = False
@@ -64,18 +66,50 @@ class Job:
 
         threading.Thread(target=waiter, daemon=True).start()
 
+    # ---- 평가용 캐시 ----
+    def _cache_path(self, kind: str, extra: str) -> Path:
+        st = self.video.stat()
+        h = hashlib.sha1(f"{self.video.name}|{st.st_size}|{extra}".encode()).hexdigest()[:12]
+        return CACHE_DIR / f"{self.video.stem}.{kind}.{h}.json"
+
+    def _frame_readings(self, roi: dict):
+        """(t, dt, 스코어보드 상태 또는 None)을 차례로 냄. 캐시가 있으면 영상 대신 캐시에서."""
+        src = (Path(__file__).parent / "scoreboard.py").read_bytes()
+        extra = hashlib.sha1(src + json.dumps(roi, sort_keys=True).encode() + str(SAMPLE_FPS).encode()).hexdigest()
+        path = self._cache_path("frames", extra) if self.cache else None
+        if path and path.exists():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            self.publish({"type": "meta", "duration": data["duration"], "fps": data["fps"], "roi": self.roi_name, "cached": True})
+            self.publish({"type": "source", "ocr": True})
+            for t, dt, s in data["readings"]:
+                yield t, dt, s
+            return
+        cap = cv2.VideoCapture(str(self.video))
+        if not cap.isOpened():
+            raise RuntimeError("영상을 열 수 없습니다 (코덱 미지원?)")
+        fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+        n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        duration = n / fps if n else None
+        self.publish({"type": "meta", "duration": duration, "fps": fps, "roi": self.roi_name})
+        self.publish({"type": "source", "ocr": ocr_available()})
+        reader = ScoreboardReader(roi)
+        every = max(1, round(fps / SAMPLE_FPS))
+        idx = 0
+        rec = []
+        while cap.grab():
+            if idx % every == 0:
+                ok, frame = cap.retrieve()
+                if ok:
+                    t, dt, s = idx / fps, every / fps, reader.read(frame)
+                    rec.append([t, dt, s])
+                    yield t, dt, s
+            idx += 1
+        cap.release()
+        if path:
+            path.write_text(json.dumps({"duration": duration, "fps": fps, "readings": rec}, ensure_ascii=False), encoding="utf-8")
+
     def _run_frames(self, roi: dict):
         try:
-            cap = cv2.VideoCapture(str(self.video))
-            if not cap.isOpened():
-                raise RuntimeError("영상을 열 수 없습니다 (코덱 미지원?)")
-            fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-            n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
-            self.publish({"type": "meta", "duration": n / fps if n else None, "fps": fps, "roi": self.roi_name})
-            self.publish({"type": "source", "ocr": ocr_available()})
-
-            reader = ScoreboardReader(roi)
-            every = max(1, round(fps / SAMPLE_FPS))
             idx = 0
             cand_key, cand_t, cand_n, last_key = None, 0.0, 0, None
             # 방송사 그래픽 애니메이션(주자 이동 시 다이아몬드가 잠깐 비는 등)을 거르기 위해 ROI별로 조정 가능
@@ -93,45 +127,50 @@ class Job:
                     self.publish({"type": "progress", "t": round(max(0.0, min(merger.safe_time(t), prev_seen_t - 5)), 1)})
                     next_progress = t + 2
 
-            while cap.grab():
-                if idx % every == 0:
-                    ok, frame = cap.retrieve()
-                    if ok:
-                        t = idx / fps
-                        s = reader.read(frame)
-                        # 합치기 시간은 '스코어보드가 보이는 시간'만 셈 (리플레이 공백은 한 플레이 안으로 봄)
-                        merger.tick(every / fps, visible=s is not None)
-                        if s is None:  # 스코어보드 없는 화면(그래픽·리플레이 등) → 건너뜀
-                            cand_key, cand_n = None, 0
-                            progress(t)
-                            idx += 1
-                            continue
-                        k = state_key(s)
-                        if k == last_key:
-                            prev_seen_t = t  # 확정된 직전 상태가 마지막으로 화면에 보인 시각
-                        if k == cand_key:
-                            cand_n += 1
-                        else:
-                            cand_key, cand_t, cand_n = k, t, 1
-                        # 깜빡임·전환 효과로 인한 오인식을 막기 위해 N프레임 연속 같을 때만 확정
-                        if cand_n == stable and k != last_key:
-                            last_key = k
-                            # since: 리플레이 등으로 스코어보드가 사라졌다 돌아온 경우, 실제 플레이는 since 무렵에 일어남
-                            merger.add(round(cand_t, 2), s, since=round(prev_seen_t, 2))
-                            prev_seen_t = t
-                        progress(t)
-                idx += 1
+            for t, dt, s in self._frame_readings(roi):
+                # 합치기 시간은 '스코어보드가 보이는 시간'만 셈 (리플레이 공백은 한 플레이 안으로 봄)
+                merger.tick(dt, visible=s is not None)
+                if s is None:  # 스코어보드 없는 화면(그래픽·리플레이 등) → 건너뜀
+                    cand_key, cand_n = None, 0
+                    progress(t)
+                    continue
+                k = state_key(s)
+                if k == last_key:
+                    prev_seen_t = t  # 확정된 직전 상태가 마지막으로 화면에 보인 시각
+                if k == cand_key:
+                    cand_n += 1
+                else:
+                    cand_key, cand_t, cand_n = k, t, 1
+                # 깜빡임·전환 효과로 인한 오인식을 막기 위해 N프레임 연속 같을 때만 확정
+                if cand_n == stable and k != last_key:
+                    last_key = k
+                    # since: 리플레이 등으로 스코어보드가 사라졌다 돌아온 경우, 실제 플레이는 since 무렵에 일어남
+                    merger.add(round(cand_t, 2), s, since=round(prev_seen_t, 2))
+                    prev_seen_t = t
+                progress(t)
             merger.flush()
-            cap.release()
         except Exception as e:
             log.exception("frame processing failed")
             self.publish({"type": "error", "message": f"영상 분석 실패: {e}"})
 
     def _run_stt(self):
         try:
-            src = stt_mod.transcribe(
-                self.video, self.srt, WHISPER_MODEL, lambda seg: self.publish({"type": "stt", **seg})
-            )
+            path = self._cache_path("stt", stt_mod.cache_tag(WHISPER_MODEL)) if self.cache and not self.srt else None
+            if path and path.exists():
+                # 원문(교정 전)을 저장해 두므로 교정 규칙(normalize)을 바꾸면 바로 반영됨
+                for seg in json.loads(path.read_text(encoding="utf-8")):
+                    self.publish({"type": "stt", **seg, "text": stt_mod.normalize(seg["text"])})
+                self.publish({"type": "source", "stt": "whisper(cache)"})
+                return
+            raw = []
+
+            def on_seg(seg):
+                raw.append(seg)
+                self.publish({"type": "stt", **seg, "text": stt_mod.normalize(seg["text"])})
+
+            src = stt_mod.transcribe(self.video, self.srt, WHISPER_MODEL, on_seg)
+            if path and src == "whisper":
+                path.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
             self.publish({"type": "source", "stt": src})
         except Exception as e:
             log.exception("stt failed")
