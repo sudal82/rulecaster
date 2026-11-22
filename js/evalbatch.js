@@ -32,7 +32,7 @@ const EvalBatch = (() => {
     return out;
   }
   /** 실제 중계 구간 합산 + 합성: 모드별 총 F1, 데이터별 F1, (첫 모드의) 오류 목록 */
-  async function report(modes = ["F"], opts = {}, keys = ["real", "heldout", "test2", "test3", "test4", "test5"], sample = 0) {
+  async function report(modes = ["F"], opts = {}, keys = ["real", "heldout", "test2", "test3", "test4", "test5", "test6"], sample = 0) {
     await Api.init();
     const r = await run(keys, modes, opts, sample);
     const syn = await run(["synthetic"], ["F"], opts);

@@ -91,6 +91,17 @@ const Eval = (() => {
       // eval_results/test5_ground_truth.json — v5 커밋 후, 시스템 결과를 보기 전에 작성
       truth: [[233, "strikeout"], [239, "inning_end"], [270, "walk"]],
     },
+    test6: {
+      name: "6차 시험 (다른 경기: KS 2차전 5~10분, 5차전과 같은 그래픽 — 시험 후 v7 개선에 사용)",
+      video: "videos/ks2_5to10min.mp4",
+      srt: null,
+      roi: "tving_ks5",
+      // eval_results/test6_ground_truth.json — v6 커밋 후, 시스템 결과를 보기 전에 작성
+      truth: [
+        [93, "inning_end"], [131, "inning_end"], [173, "inning_end"], [196, "force_out"], [205, "double_play"],
+        [222, "inning_end"], [256, "tag_up"],
+      ],
+    },
   };
 
   /* ---------- 데이터 준비: 백엔드에서 스코어보드 스텝 + 해설 받기 ---------- */

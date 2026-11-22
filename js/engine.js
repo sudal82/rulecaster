@@ -85,6 +85,9 @@ const Engine = (() => {
     // 아웃 없이 타자가 1루에 나가고 기존 주자는 밀려남, 3볼도 아님 → 몸에 맞는 공 후보 (안타와 구분은 해설로)
     if (outsSame && countReset(c) && c.bases[0] && p.balls < 3 && runnerCount(c) + scored === runnerCount(p) + 1 && !(loaded(p) && loaded(c)))
       out.push(["hbp", 0.35, "3볼 아닌데 타자 출루"]);
+    // 아웃 +1인데 1루 주자 자리는 그대로 → 선행 주자 포스아웃 + 타자 1루 (야수 선택). 뜬공 아웃도 같은 모양이라 해설 근거가 있어야 표시되게 낮게
+    if (outsUp && countReset(c) && sameBases(p, c) && p.bases[0] && p.strikes < 2 && !scored)
+      out.push(["force_out", 0.4, "아웃 +1, 1루 주자 자리 그대로 (타자·주자 교체 가능)"]);
     if (outsUp && scored > 0 && p.bases[2] && p.outs < 2)
       out.push(["sac_fly", 0.7, "아웃 +1 & 3루 주자 득점"], ["tag_up", 0.5, "아웃 후 진루"]);
     // 타자 아웃 + 기존 주자 전원 진루 (득점 없이) → 희생번트 후보 (땅볼 진루타와 구분하려면 해설 '번트'가 필요)

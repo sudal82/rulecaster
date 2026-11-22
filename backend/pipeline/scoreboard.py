@@ -86,6 +86,45 @@ class _OcrMemo:
         return val
 
 
+class _MonoDigits:
+    """OCR이 못 읽는 숫자 보완 — 이닝·점수는 경기 중 줄어들지 않는다는 점을 이용.
+    (6차 시험: 5차전 그래픽 글꼴의 '4'를 RapidOCR이 어떤 전처리로도 못 읽어 4회를 계속 3회로 판독 → 공수교대·병살 놓침)
+    - OCR이 읽은 값마다 잘라낸 이미지(축소 흑백)를 기억
+    - OCR이 실패하면 기억한 이미지 중 가장 비슷한 값을 사용
+    - 어느 것과도 다른 새 모양이 두 번 연속 보이면 '지금까지 최대값 + 1'로 판단 (그래픽이 나타나는 중간 화면 등 한 번짜리 잡음은 무시)"""
+
+    def __init__(self, tol: float = 15.0):
+        self.tol, self.refs, self.pending = tol, {}, {}
+
+    @staticmethod
+    def _small(img: np.ndarray) -> np.ndarray:
+        return cv2.resize(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (24, 16), interpolation=cv2.INTER_AREA).astype(np.int16)
+
+    def fix(self, key: str, img: np.ndarray, val: int | None) -> int | None:
+        if img.size == 0:
+            return val
+        small = self._small(img)
+        refs = self.refs.setdefault(key, {})
+        if val is not None:
+            refs[val] = small
+            self.pending.pop(key, None)
+            return val
+        if not refs:
+            return None
+        dist = lambda a: float(np.abs(a - small).mean())  # noqa: E731
+        best_val, best_img = min(refs.items(), key=lambda kv: dist(kv[1]))
+        if dist(best_img) < self.tol:
+            return best_val
+        prev = self.pending.get(key)
+        if prev is not None and float(np.abs(prev - small).mean()) < self.tol:
+            new = max(refs) + 1
+            refs[new] = small
+            del self.pending[key]
+            return new
+        self.pending[key] = small
+        return None
+
+
 def _read_digits(img: np.ndarray) -> int | None:
     m = re.search(r"\d+", _ocr_text(img))
     return int(m.group()) if m else None
@@ -160,6 +199,7 @@ class ScoreboardReader:
         self._n = 0
         self._digits = {"away_score": 0, "home_score": 0, "inning": 1}
         self._memo = _OcrMemo(float(roi.get("ocr_memo_tol", 3.0)))  # 0이면 끔
+        self._mono = _MonoDigits() if roi.get("mono_digits", True) else None
 
     def read(self, frame: np.ndarray) -> dict | None:
         """GameState를 반환. 스코어보드가 없는 화면(그래픽·리플레이 등)이면 None."""
@@ -196,7 +236,10 @@ class ScoreboardReader:
             for key in DIGIT_KEYS:
                 r = regions.get(key)
                 if r:
-                    val = self._memo.get(key, _crop(frame, r["box"]), _read_digits)
+                    crop = _crop(frame, r["box"])
+                    val = self._memo.get(key, crop, _read_digits)
+                    if self._mono:
+                        val = self._mono.fix(key, crop, val)
                     if val is not None:
                         self._digits[key] = val
         self._n += 1
