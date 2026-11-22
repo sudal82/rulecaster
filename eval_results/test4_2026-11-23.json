@@ -1,0 +1,19 @@
+{
+  "note": "4차 시험 — 다른 경기(KS 5차전) 앞 5분. 정답(test4_ground_truth.json, 커밋 3e6c97b)을 실행 전에 작성. 감지 코드는 v3(tag v3)·v4(tag v4, 5c823e2) 그대로",
+  "metric": "F1, ±5초, 정답 7개",
+  "run1_frozen_roi": {
+    "how": "v4 시스템 그대로 (ROI tving.json — 4차전 그래픽 기준)",
+    "result": {"v4": {"A": 0, "K": 0, "F": 0}, "v3": {"A": 0, "K": 0, "F": 0}},
+    "why": "5차전 중계는 같은 TVING이지만 스코어버그 디자인·위치가 달라(좌하단→좌상단, 빨간 ▲▼→검은 ▲▼) 스코어보드를 한 번도 못 읽음 → 스텝 0개 → 자막 0개. 오감지도 0개 (해설만으로는 자막을 내지 않으므로)"
+  },
+  "run2_new_layout_roi": {
+    "how": "새 ROI tving_ks5.json + scoreboard.py에 검은 화살표 모드(color: dark) 추가. 감지 코드(rules/engine/feed.js)는 그대로",
+    "caveat": "ROI 좌표는 이 시험 영상의 프레임에서 측정함(다른 영상이 없어서). 판독 위치만 맞춘 것이고 감지 규칙은 건드리지 않았지만, 완전한 held-out은 아님",
+    "v3": {"A": {"tp": 3, "fp": 2, "fn": 4, "f1": 0.5}, "K": {"tp": 4, "fp": 9, "fn": 3, "f1": 0.4}, "F": {"tp": 4, "fp": 9, "fn": 3, "f1": 0.4},
+           "errors_F": ["FN 151 strikeout (159초에 늦게 감지)", "FP 159 strikeout", "FN 160 inning_end (같은 스텝이 삼진으로)", "FP 178 strikeout (3-2 땅볼)", "FP 197 strikeout", "FP 218 foul", "FN 218 inning_end (같은 스텝이 파울로)", "FP 225 walk (3-2 안타)", "FP 265 sac_bunt (중복)", "FP 275 sac_bunt", "FP 290 sac_fly (중복)", "FP 299 hbp"]},
+    "v4": {"A": {"tp": 3, "fp": 2, "fn": 4, "f1": 0.5}, "K": {"tp": 4, "fp": 5, "fn": 3, "f1": 0.5}, "F": {"tp": 4, "fp": 5, "fn": 3, "f1": 0.5},
+           "errors_F": ["FN 151 strikeout (159초에 늦게 감지)", "FP 159 strikeout", "FN 160 inning_end (같은 스텝이 삼진으로)", "FP 178 strikeout (3-2 땅볼)", "FP 218 foul", "FN 218 inning_end (같은 스텝이 파울로)", "FP 225 walk (3-2 안타)", "FP 275 sac_bunt"]},
+    "v4_removed_vs_v3": "FP 4개 제거 — 197 삼진(해설 단독), 265·290 중복, 299 몸에 맞는 공(해설 단독)"
+  },
+  "stt": "Whisper small 표본 0 (backend/data/cache), 받아쓰기 78문장"
+}

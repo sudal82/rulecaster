@@ -106,14 +106,20 @@ def _read_count(img: np.ndarray) -> tuple[int, int] | None:
     return (b, s) if b <= 3 and s <= 2 else None
 
 
-def _arrow_half(img: np.ndarray) -> str | None:
-    """▲/▼ 한 칸짜리 화살표: 색 있는 픽셀이 아래쪽에 몰려 있으면 ▲(초), 위쪽이면 ▼(말)."""
+def _arrow_half(img: np.ndarray, color: str = "red") -> str | None:
+    """▲/▼ 한 칸짜리 화살표: 색 있는 픽셀이 아래쪽에 몰려 있으면 ▲(초), 위쪽이면 ▼(말).
+    color: "red" (4차전 그래픽, 빨간 화살표) / "dark" (5차전 그래픽, 흰 바탕의 검은 화살표)"""
     if img.size == 0:
         return None
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    hue = hsv[..., 0]
-    red = (hue < 10) | (hue > 170)  # ▲▼는 빨간색 — 같은 자리에 뜨는 '2K' 등 다른 색 그래픽을 화살표로 오인하지 않게
-    mask = red & (hsv[..., 1] > 90) & (hsv[..., 2] > 100)
+    if color == "dark":
+        mask = (hsv[..., 2] < 90)
+        if mask.mean() > 0.6:  # 바탕까지 어두움 = 흰 스코어보드가 아닌 화면
+            return None
+    else:
+        hue = hsv[..., 0]
+        red = (hue < 10) | (hue > 170)  # ▲▼는 빨간색 — 같은 자리에 뜨는 '2K' 등 다른 색 그래픽을 화살표로 오인하지 않게
+        mask = red & (hsv[..., 1] > 90) & (hsv[..., 2] > 100)
     if mask.mean() < 0.05:
         return None
     h = mask.shape[0] // 2
@@ -165,7 +171,8 @@ class ScoreboardReader:
             count = self._memo.get("count", _crop(frame, regions["count"]["box"]), _read_count)
             if count is None:
                 return None
-        arrow = _arrow_half(_crop(frame, regions["half_arrow"]["box"])) if "half_arrow" in regions else None
+        arrow = (_arrow_half(_crop(frame, regions["half_arrow"]["box"]), regions["half_arrow"].get("color", "red"))
+                 if "half_arrow" in regions else None)
         if "half_arrow" in regions:
             if arrow is not None:
                 self._last_arrow = arrow
