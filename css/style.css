@@ -190,3 +190,6 @@ a.btn { text-decoration: none; color: inherit; }
 .crop-sel { position: absolute; border: 2px dashed var(--accent); background: rgba(255,200,40,.15); }
 /* 밝은 중계 화면 위에서도 예고 자막이 읽히게 */
 .stage.has-video .hint { background: rgba(10, 24, 44, .88); }
+
+/* hidden 속성이 display 지정에 덮이지 않게 (자막 상자가 안 사라지던 문제) */
+[hidden] { display: none !important; }

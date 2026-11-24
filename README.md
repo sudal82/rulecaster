@@ -36,6 +36,14 @@ python tools/make_demo_video.py
 2. 메인 화면에서 ROI를 선택하고 영상(+있다면 해설 자막 .srt)을 불러오기
 3. .srt가 없으면 faster-whisper가 영상 음성을 직접 인식합니다
 
+### E. 실시간 중계 보면서 쓰기
+1. 크롬에서 중계가 나오는 탭을 열고, 다른 탭에서 http://localhost:8000 접속
+2. **📺 실시간 중계 보기** → 중계 탭 선택 + **탭 오디오 공유** 켜기
+3. 점수판 모양은 자동으로 찾음. 중계 영상이 화면에 꽉 차지 않으면 **영상 영역 맞추기**로 영상 부분을 드래그
+4. 보통 3~10초 뒤에 설명이 나옴 (점수판 확정 + 해설 받아쓰기 시간)
+
+저장 영상을 바로 여는 주소: `http://localhost:8000/?video=videos/이름.mp4` (점수판 자동)
+
 ## 구조
 ```
 index.html / calibrate.html     메인 화면 / 스코어보드 ROI 보정 화면
@@ -44,11 +52,16 @@ js/engine.js                    이벤트 감지 (상태 변화 + 해설 키워�
 js/api.js                       백엔드 클라이언트
 js/app.js                       재생 루프, 데모/라이브 피드, 자막·로그·룰카드·질문
 js/mockFeed.js                  오프라인 데모 피드
+js/plays.js · plays_model.js    기본 플레이(안타·홈런·아웃) 설명, 기록으로 배운 확률
+js/explain.js                   점수판 사실로 만드는 장면 설명 ("왜 이 규칙인지")
+js/glossary.js                  질문하기용 기초 용어
+js/live.js                      실시간 화면 공유 (화면·소리 → 백엔드)
 
 backend/main.py                 FastAPI (REST + WebSocket), 프론트 정적 서빙
 backend/pipeline/scoreboard.py  ROI 기반 스코어보드 인식 (불빛 = 픽셀 판별, 숫자 = OCR)
 backend/pipeline/stt.py         .srt 또는 faster-whisper
-backend/pipeline/jobs.py        영상 분석 작업 + 결과 스트리밍
+backend/pipeline/jobs.py        영상 분석 작업 + 결과 스트리밍, 점수판 모양 자동 선택
+backend/pipeline/live.py        실시간 입력 (화면 공유)
 backend/pipeline/llm.py         Claude: 자막 생성 / 키프레임 확인(VLM) / 규칙 Q&A
 backend/pipeline/rag.py         규칙서 검색 (data/rulebook/*.txt|md)
 backend/data/roi/*.json         방송사별 스코어보드 좌표
