@@ -112,5 +112,33 @@ const EvalBatch = (() => {
     return out;
   }
 
-  return { run, report, feed, cache, samples, fitLR, fusion };
+  /** 반복 학습 1회 (반복학습/1회_삼진.md) */
+  const R_ARMS = { v9: {}, R1: { cut: true }, R2: { kg: true }, R3: { sttK: true }, "R1+R2": { cut: true, kg: true }, "R1+R2+R3": { cut: true, kg: true, sttK: true } };
+  async function round1(keys, sample = 0, modes = ["F"]) {
+    await Api.init();
+    const out = {};
+    for (const m of modes)
+      for (const [name, o] of Object.entries(R_ARMS)) {
+        const rows = [], sk = { tp: 0, fp: 0, fn: 0 }, diff = {};
+        for (const k of keys) {
+          const f = await feed(k, sample);
+          const { events } = await Eval.detectAll(f, m, [], o);
+          const s = Eval.score(Eval.DATASETS[k].truth, events);
+          rows.push(s);
+          for (const r of s.rows) if (r.type === "strikeout") sk[r.result.toLowerCase()]++;
+          const tag = (r) => `${r.result} ${r.t.toFixed(0)} ${r.type}`;
+          diff[k] = s.rows.map(tag);
+        }
+        out[`${m} ${name}`] = { total: sum(rows), strikeout: sum([sk]), diff };
+      }
+    const base = (m) => out[`${m} v9`].diff;
+    for (const [key, v] of Object.entries(out)) {
+      const b = base(key[0]);
+      v.changes = key.endsWith("v9") ? undefined : Object.fromEntries(Object.entries(v.diff).map(([k, r]) => [k, [...b[k].filter((x) => !r.includes(x)).map((x) => "- " + x), ...r.filter((x) => !b[k].includes(x)).map((x) => "+ " + x)]]).filter(([, x]) => x.length));
+    }
+    for (const v of Object.values(out)) delete v.diff;
+    return out;
+  }
+
+  return { run, report, round1, feed, cache, samples, fitLR, fusion };
 })();

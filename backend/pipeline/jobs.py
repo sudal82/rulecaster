@@ -5,6 +5,7 @@
   {"type": "meta", "duration": 120.0, "fps": 30, "roi": "demo"}
   {"type": "step", "t": 12.5, "state": {...GameState}}     # 스코어보드 상태가 바뀐 순간만
   {"type": "stt", "start": 11.2, "end": 13.0, "text": "..."}
+  {"type": "kgraphic", "t": 95.5, "text": "3K"}              # 탈삼진 그래픽이 처음 보인 시각
   {"type": "progress", "t": 40.0}
   {"type": "source", "stt": "srt" | "whisper" | "none", "ocr": true|false}
   {"type": "done"} / {"type": "error", "message": "..."}
@@ -82,8 +83,8 @@ class Job:
             data = json.loads(path.read_text(encoding="utf-8"))
             self.publish({"type": "meta", "duration": data["duration"], "fps": data["fps"], "roi": self.roi_name, "cached": True})
             self.publish({"type": "source", "ocr": True})
-            for t, dt, s in data["readings"]:
-                yield t, dt, s
+            for t, dt, s, *k in data["readings"]:
+                yield t, dt, s, (k[0] if k else None)
             return
         cap = cv2.VideoCapture(str(self.video))
         if not cap.isOpened():
@@ -102,8 +103,8 @@ class Job:
                 ok, frame = cap.retrieve()
                 if ok:
                     t, dt, s = idx / fps, every / fps, reader.read(frame)
-                    rec.append([t, dt, s])
-                    yield t, dt, s
+                    rec.append([t, dt, s, reader.k_text])
+                    yield t, dt, s, reader.k_text
             idx += 1
         cap.release()
         if path:
@@ -128,7 +129,12 @@ class Job:
                     self.publish({"type": "progress", "t": round(max(0.0, min(merger.safe_time(t), prev_seen_t - 5)), 1)})
                     next_progress = t + 2
 
-            for t, dt, s in self._frame_readings(roi):
+            last_k_t = -99.0
+            for t, dt, s, k_text in self._frame_readings(roi):
+                if k_text:
+                    if t - last_k_t > 5:  # 같은 그래픽은 처음 보일 때 한 번만
+                        self.publish({"type": "kgraphic", "t": round(t, 2), "text": k_text})
+                    last_k_t = t
                 # 합치기 시간은 '스코어보드가 보이는 시간'만 셈 (리플레이 공백은 한 플레이 안으로 봄)
                 merger.tick(dt, visible=s is not None)
                 if s is None:  # 스코어보드 없는 화면(그래픽·리플레이 등) → 건너뜀

@@ -54,5 +54,24 @@ const FeedLogic = (() => {
    */
   const consumes = (state, text, opts = {}) => opts.consume === false || !!Engine.detect(state, state, text, null, false, opts).event;
 
-  return { LAG, sttWindowStart, sttFor, claimedByStep, isSttOnlyEvent, consumes };
+  /**
+   * 화면이 끊긴 채 이닝이 바뀐 스텝에서, 끊기기 직전 2스트라이크 타석의 삼진 (R1, opts.cut)
+   * 시각은 직전 상태가 마지막으로 보인 since — 다음 점수판(step.t)은 다음 이닝이라 10~25초 늦음
+   */
+  function cutStrikeout(steps, i, segments) {
+    const p = steps[i - 1], s = steps[i];
+    if (!p || !s || s.since == null || p.state.strikes !== 2) return null;
+    if (p.state.inning === s.state.inning && p.state.half === s.state.half) return null;
+    if (s.t - s.since <= 3) return null;
+    let best = null;
+    for (const g of segments) {
+      if (g.start < s.since - 8 || g.start > Math.min(s.since + 10, s.t)) continue;
+      const conf = Engine.strikeoutSaid(g.text);
+      if (conf && (!best || conf > best.conf)) best = { conf, text: g.text };
+    }
+    // 기록(2026 정규시즌): 2스트라이크에서 세 번째 아웃이 되면 53.5%가 삼진 → 0.5와 합침
+    return best && { t: s.since, stt: best.text, conf: 1 - 0.5 * (1 - best.conf), state: p.state };
+  }
+
+  return { LAG, cutStrikeout, sttWindowStart, sttFor, claimedByStep, isSttOnlyEvent, consumes };
 })();

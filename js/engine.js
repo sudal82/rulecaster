@@ -27,6 +27,17 @@ const Engine = (() => {
     return need.every((v, i) => !v || c.bases[i]);
   }
 
+  /** 해설이 '지금 삼진이 났다'고 말하는지 — 정확 0.6, 발음 유사 0.5 (반복학습/1회_삼진.md) */
+  const K_SAID = /(헛?스윙|루킹|[삼3]구|연속)\s*(으로\s*)?삼진|탈?삼진\s*(아웃|처리|으로|입니다|!|\.|$)|\d+\s*번째\s*(탈)?삼진|스트라이크\s*아웃/;
+  function strikeoutSaid(text, fuzzy = true) {
+    const t = text.replace(/[3삼]\s?(진|전)(?![가-힣])/g, "삼진");
+    if ((RULES.strikeout.against || []).some((w) => t.includes(w))) return 0;
+    if (K_SAID.test(t)) return 0.6;
+    if (!fuzzy) return 0;
+    const tj = jamo(t);
+    return ["스윙삼진", "삼진아웃", "헛스윙삼진"].some((k) => fuzzyHit(k, tj)) ? 0.5 : 0;
+  }
+
   function diffRules(p, c, stt, opts = {}) {
     // 실제 중계 스코어보드는 3아웃 직후 바로 다음 반 이닝으로 넘어감
     if (c.inning !== p.inning || c.half !== p.half) {
@@ -204,7 +215,10 @@ const Engine = (() => {
       for (const id of ["walk", "hbp"]) if (cand[id] && !cand[id].ocr.length && !reached) delete cand[id];
       // 삼진도 반드시 아웃이 늘거나 공수교대가 보임 ("삼진 잡기 위해서 변화구를…" 같은 언급만으로는 내지 않음)
       const outRecorded = cur.outs > prev.outs || cur.inning !== prev.inning || cur.half !== prev.half;
-      if (cand.strikeout && !cand.strikeout.ocr.length && !outRecorded) delete cand.strikeout;
+      // opts.sttK: 2스트라이크에서 '헛스윙 삼진' 같은 결정적인 말이면 점수판이 안 바뀌어도 인정 (R3)
+      const saidK = opts.sttK && prev === cur && prev.strikes === 2 && strikeoutSaid(stt, false) > 0;
+      if (cand.strikeout && !cand.strikeout.ocr.length && !outRecorded && !saidK) delete cand.strikeout;
+      if (saidK && !cand.strikeout) add("stt")(["strikeout", 0.6, "결정적인 삼진 해설"]);
       // 희생번트·희생플라이·병살도 타자(주자) 아웃이 있어야 성립 (4차 시험: 다음 타자 투구 중 "번트를 성공시키는 장면" 회고 → 희생번트 중복)
       if (opts.sacOut !== false)
         for (const id of ["sac_bunt", "sac_fly", "double_play"]) if (cand[id] && !cand[id].ocr.length && !outRecorded) delete cand[id];
@@ -225,6 +239,9 @@ const Engine = (() => {
     const newHalf = cur.inning !== prev.inning || cur.half !== prev.half;
     if (opts.dedup !== false && last && cand[last.type] && countReset(prev) && JSON.stringify(prev) === JSON.stringify(last.state) && !(last.type === "inning_end" && newHalf))
       delete cand[last.type];
+    // 이미 다른 근거(끊긴 화면 R1, K 그래픽 R2, 해설 R3)로 낸 삼진을 같은 타석에서 다시 내지 않음
+    if (opts.noStrikeout) delete cand.strikeout;
+    if (last && last.sttOnly && last.type === "strikeout" && cand.strikeout && JSON.stringify(prev) === JSON.stringify(last.state)) delete cand.strikeout;
     // 반대 근거: 스코어보드 모양만으로 나온 후보인데 해설이 다른 플레이를 말하면 낮춤
     // (정확한 일치만 사용 — 발음 유사까지 쓰면 반대 근거 자체가 오탐이 됨)
     if (opts.against !== false && stt) {
@@ -338,7 +355,7 @@ const Engine = (() => {
   /** 해설 문장에 규칙 키워드가 있는지 (스코어보드 변화 없는 이벤트용) */
   const hasRuleKeyword = (text) => keywordRules(text).length > 0;
 
-  return { detect, detectAsync, predict, hasRuleKeyword, score, jamo, fuzzyHit, SHOW_THRESHOLD };
+  return { detect, detectAsync, predict, hasRuleKeyword, strikeoutSaid, score, jamo, fuzzyHit, SHOW_THRESHOLD };
 })();
 
 const Captioner = (() => {

@@ -204,6 +204,7 @@ class ScoreboardReader:
     def read(self, frame: np.ndarray) -> dict | None:
         """GameState를 반환. 스코어보드가 없는 화면(그래픽·리플레이 등)이면 None."""
         regions = self.roi["regions"]
+        self.k_text = None  # 탈삼진 그래픽('3K')이 보이면 그 글자 — 상태와 따로 알림 (1회 반복 학습 R2)
 
         # 카운트 숫자도 화살표 색도 없는 그래픽(SBS)용: 바탕색이 맞을 때만 스코어보드로 봄 (ROI에 presence가 있을 때만 동작)
         for p in self.roi.get("presence", []):
@@ -226,6 +227,9 @@ class ScoreboardReader:
                 # 탈삼진('3K')·'2K' 그래픽이 화살표 자리만 덮는 경우 (3차 시험에서 삼진을 놓친 원인):
                 # 카운트는 읽혔으므로 스코어보드는 보이는 화면 → 초/말은 직전 값 유지
                 arrow = self._last_arrow
+                if "k_graphic" in self.roi:
+                    m = re.search(r"\d{1,2}K", _ocr_text(_crop(frame, self.roi["k_graphic"])))
+                    self.k_text = m.group() if m else None
             else:
                 return None
 

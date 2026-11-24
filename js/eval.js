@@ -163,6 +163,7 @@ const Eval = (() => {
       const ws = Api.stream(id, (m) => {
         if (m.type === "step") feed.steps.push({ t: m.t, since: m.since, state: m.state });
         else if (m.type === "stt") feed.segments.push(m);
+        else if (m.type === "kgraphic") (feed.k ||= []).push(m.t);
         else if (m.type === "progress") log(`  분석 중 ${m.t}s`);
         else if (m.type === "error") log(`  ⚠ ${m.message}`);
         else if (m.type === "done") {
@@ -180,7 +181,14 @@ const Eval = (() => {
   /* ---------- 감지 실행 (서비스와 같은 순서: 스텝과 해설 전용 이벤트를 시간순으로) ---------- */
   async function detectAll(feed, mode, vlmLog, extra = {}) {
     const useStt = mode !== "A";
+    // 1회 반복 학습: 끊긴 화면의 삼진(R1), K 그래픽(R2)
+    const cuts = extra.cut && useStt && FeedLogic.cutStrikeout
+      ? feed.steps.map((s, i) => ({ i, c: FeedLogic.cutStrikeout(feed.steps, i, feed.segments) })).filter((x) => x.c) : [];
+    const cutSteps = new Set(cuts.map((x) => feed.steps[x.i]));
+    const ks = (extra.kg && feed.k) || [];
     const items = [
+      ...cuts.map((x) => ({ kind: "cut", t: x.c.t, c: x.c })),
+      ...ks.map((t) => ({ kind: "k", t })),
       ...feed.steps.map((s) => ({ kind: "step", t: s.t, step: s })),
       ...(useStt ? feed.segments.filter((g) => FeedLogic.isSttOnlyEvent(feed.steps, g)).map((g) => ({ kind: "seg", t: g.start, seg: g })) : []),
     ].sort((a, b) => a.t - b.t || (a.kind === "step" ? -1 : 1));
@@ -192,7 +200,16 @@ const Eval = (() => {
     let classifyCalls = 0;
     let lastEv = null; // 직전에 낸 이벤트 (같은 플레이 중복 방지)
     const classifyLog = [];
+    const kDone = [];
     for (const it of items) {
+      if (it.kind === "cut" || it.kind === "k") {
+        if (it.kind === "k" && out.some((e) => e.type === "strikeout" && it.t - e.t <= 6)) continue;
+        if (!state) continue;
+        if (it.kind === "k") kDone.push(it.t);
+        const st = it.kind === "cut" ? it.c.state : state;
+        out.push({ t: it.t, type: "strikeout", conf: it.kind === "cut" ? it.c.conf : 0.9, stt: it.c ? it.c.stt : "", step: { t: it.t, state: st }, prev: st, related: [], src: it.kind });
+        continue;
+      }
       const step = it.kind === "step" ? it.step : { t: it.seg.start, state, stt: it.seg.text };
       const prev = state;
       if (!prev && it.kind === "seg") continue;
@@ -222,8 +239,9 @@ const Eval = (() => {
           }
         : null;
       opts.last = lastEv;
+      if (it.kind === "step" && (cutSteps.has(it.step) || kDone.some((k) => k < step.t && (step.since ?? step.t) >= k - 4 && (step.since ?? step.t) <= k + 4))) opts.noStrikeout = true;
       const res = await Engine.detectAsync(prev, step.state, stt, vlmFn, classifyFn, opts);
-      if (res.event) lastEv = { type: res.event.type, state: step.state };
+      if (res.event) lastEv = { type: res.event.type, state: step.state, sttOnly: it.kind === "seg" };
       if (res.event) out.push({ t: step.t, type: res.event.type, conf: res.event.conf, stt, step, prev, related: res.event.related });
       // 같은 스텝의 두 번째 자막 (예: 이닝 끝 삼진 + 공수교대) — 서비스 화면도 이어서 표시
       if (res.event && extra.also !== false)

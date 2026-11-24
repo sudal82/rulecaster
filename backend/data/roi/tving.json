@@ -3,6 +3,7 @@
   "teams": {"away": "KT", "home": "삼성"},
   "stable_frames": 3,
   "note": "TVING KBO 포스트시즌 중계 (1280x720 기준 측정). 카운트는 숫자 표기, 초/말은 ▲▼ 한 칸",
+  "k_graphic": [0.3266, 0.9097, 0.0563, 0.0903],
   "regions": {
     "away_score": {"box": [0.2109, 0.9278, 0.0234, 0.0389], "mode": "digits"},
     "home_score": {"box": [0.3094, 0.9278, 0.0188, 0.0389], "mode": "digits"},
