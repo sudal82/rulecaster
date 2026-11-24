@@ -1,0 +1,141 @@
+{
+ "split": {
+  "train": "3~7월",
+  "tune": "8월",
+  "n_train": 38716,
+  "n_tune": 6798
+ },
+ "tried": [
+  {
+   "kind": "T",
+   "setting": "k=1",
+   "aug_logloss": 0.36511
+  },
+  {
+   "kind": "T",
+   "setting": "k=3",
+   "aug_logloss": 0.36156
+  },
+  {
+   "kind": "T",
+   "setting": "k=10",
+   "aug_logloss": 0.36121
+  },
+  {
+   "kind": "T",
+   "setting": "k=30",
+   "aug_logloss": 0.3666
+  },
+  {
+   "kind": "T",
+   "setting": "k=100",
+   "aug_logloss": 0.38492
+  },
+  {
+   "kind": "S",
+   "setting": "l2=1e-05 epoch=5",
+   "aug_logloss": 0.35699
+  },
+  {
+   "kind": "S",
+   "setting": "l2=0.0001 epoch=25",
+   "aug_logloss": 0.35697
+  },
+  {
+   "kind": "S",
+   "setting": "l2=0.001 epoch=25",
+   "aug_logloss": 0.37066
+  },
+  {
+   "kind": "N",
+   "setting": "hidden=16 l2=1e-05 epoch=37 seed=0",
+   "aug_logloss": 0.3591
+  },
+  {
+   "kind": "N",
+   "setting": "hidden=16 l2=0.0001 epoch=37 seed=0",
+   "aug_logloss": 0.35961
+  },
+  {
+   "kind": "N",
+   "setting": "hidden=48 l2=1e-05 epoch=31 seed=0",
+   "aug_logloss": 0.35403
+  },
+  {
+   "kind": "N",
+   "setting": "hidden=48 l2=0.0001 epoch=38 seed=0",
+   "aug_logloss": 0.35507
+  }
+ ],
+ "picked": "N",
+ "setting": "hidden=48 l2=1e-05 epoch=31 seed=0",
+ "tau": 0.4,
+ "tau_c": 0.26,
+ "ctab": {
+  "strikeout 0.7": 0.557,
+  "walk 0.3": 0.0097,
+  "walk 0.7": 0.8619,
+  "hbp 0.3": 0.0088,
+  "hbp 0.35": 0.0763,
+  "hbp 0.45": 0.2233,
+  "double_play 0.6": 0.7922,
+  "sac_bunt 0.45": 0.2454,
+  "sac_fly 0.7": 0.5603
+ },
+ "aug": {
+  "E": {
+   "tp": 1525,
+   "fp": 808,
+   "fn": 809,
+   "p": 0.6537,
+   "r": 0.6534,
+   "f1": 0.6535
+  },
+  "C@0.6": {
+   "tp": 635,
+   "fp": 105,
+   "fn": 1699,
+   "p": 0.8581,
+   "r": 0.2721,
+   "f1": 0.4131
+  },
+  "C@τ": {
+   "tp": 1525,
+   "fp": 808,
+   "fn": 809,
+   "p": 0.6537,
+   "r": 0.6534,
+   "f1": 0.6535
+  },
+  "학습@0.6": {
+   "tp": 1255,
+   "fp": 329,
+   "fn": 1079,
+   "p": 0.7923,
+   "r": 0.5377,
+   "f1": 0.6406
+  },
+  "학습@τ": {
+   "tp": 2185,
+   "fp": 1213,
+   "fn": 149,
+   "p": 0.643,
+   "r": 0.9362,
+   "f1": 0.7624
+  },
+  "best_per_kind": {
+   "T": {
+    "setting": "k=10",
+    "aug_logloss": 0.36121
+   },
+   "S": {
+    "setting": "l2=0.0001 epoch=25",
+    "aug_logloss": 0.35697
+   },
+   "N": {
+    "setting": "hidden=48 l2=1e-05 epoch=31 seed=0",
+    "aug_logloss": 0.35403
+   }
+  }
+ }
+}
