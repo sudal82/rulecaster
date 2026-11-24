@@ -184,7 +184,10 @@ const Engine = (() => {
       c.conf = c.conf ? combine(c.conf, conf) : conf;
       c[src].push(why);
     };
-    diffRules(prev, cur, stt, opts).forEach(add("ocr"));
+    // opts.learned: 손으로 정한 점수 대신 2026 정규시즌 기록에서 배운 확률 (learned.js, 기본 꺼짐 — 학습_결과.md)
+    const lp = opts.learned && typeof Learned !== "undefined" ? Learned.probs(prev, cur) : null;
+    const rules = diffRules(prev, cur, stt, opts);
+    rules.map(([id, conf, why]) => (lp && id in lp ? [id, lp[id], `${why} · 기록 확률`] : [id, conf, why])).forEach(add("ocr"));
     const kw = keywordRules(stt, opts.fuzzy !== false);
     kw.forEach(add("stt"));
     for (const { id, quote } of llmIds) {
@@ -249,8 +252,10 @@ const Engine = (() => {
    *  - '아니다'는 항상 반영 (신뢰도 × 0.8)
    *  - '맞다'는 해설 근거도 있는 후보일 때만 신뢰도를 올림 (스코어보드 추정 + VLM 둘만으로는 확정하지 않음)
    */
-  function finalize(sorted, frame, vlmCalled) {
+  function finalize(sorted, frame, vlmCalled, opts = {}) {
     const top = sorted[0];
+    // opts.tau: 기록 확률을 쓴 스코어보드 후보 6종만 다른 표시 기준 (실험용)
+    const need = opts.learned && opts.tau && top && top.ocr.length && Learned.SIX.includes(top.type) ? opts.tau : SHOW_THRESHOLD;
     let vlm = { called: false };
     if (vlmCalled) {
       const confirmed = !!(frame && frame.confirms.includes(top.type));
@@ -259,7 +264,7 @@ const Engine = (() => {
       else if (confirmed) vlm.note = "해설 근거가 없어 VLM 확인만으로는 올리지 않음";
       else if (frame) top.conf *= 0.8;
     }
-    if (!top || top.conf < SHOW_THRESHOLD) return { event: null, candidates: sorted, vlm };
+    if (!top || top.conf < need) return { event: null, candidates: sorted, vlm };
     const related = sorted.slice(1).filter((c) => c.conf >= 0.5).map((c) => c.type).slice(0, 2);
     // 3아웃째 플레이(삼진 등)와 공수교대가 한 스텝에 같이 보이면 공수교대도 따로 알림
     // (4차 시험: 이닝 끝 삼진 → 화면 전환 → 다음 이닝 스코어보드. 자막이 '삼진' 하나뿐이라 공수교대를 놓침)
@@ -271,7 +276,7 @@ const Engine = (() => {
   /** 동기 감지 — VLM 결과(frame)를 이미 갖고 있을 때 (데모 피드, 되감기 재생) */
   function detect(prev, cur, stt = "", frame = null, allowVlm = true, opts = {}) {
     const sorted = score(prev, cur, stt, [], opts);
-    return finalize(sorted, frame, allowVlm && needsVlm(sorted[0]));
+    return finalize(sorted, frame, allowVlm && needsVlm(sorted[0]), opts);
   }
 
   /**
@@ -289,7 +294,7 @@ const Engine = (() => {
       }
     }
     const sorted = score(prev, cur, stt, llmIds, opts);
-    if (!vlmFn || !needsVlm(sorted[0])) return finalize(sorted, null, false);
+    if (!vlmFn || !needsVlm(sorted[0])) return finalize(sorted, null, false, opts);
     const cands = sorted.filter((c) => c.conf >= 0.3).slice(0, 3);
     let frame = null;
     try {
@@ -302,7 +307,7 @@ const Engine = (() => {
       const i = sorted.findIndex((c) => c.type === frame.confirms[0]);
       if (i > 0 && sorted[i].stt.length) sorted.unshift(sorted.splice(i, 1)[0]);
     }
-    return finalize(sorted, frame, true);
+    return finalize(sorted, frame, true, opts);
   }
 
   /** 예고 자막: 현재 상태만으로 판단 (영상 분석 불필요) */

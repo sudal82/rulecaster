@@ -1,0 +1,50 @@
+{
+ "note": "9구간은 개발 데이터. 기존 = v9, learned = 기록 확률(opts.learned)",
+ "A": {
+  "old": "0.715 (49/11/28)",
+  "learned@0.6": "0.776 (52/5/25)",
+  "learned@0.40": "0.775 (55/10/22)"
+ },
+ "F": {
+  "old": "0.898 (66/4/11)",
+  "learned@0.6": "0.875 (63/4/14)",
+  "learned@0.40": "0.898 (66/4/11)"
+ },
+ "F_stt_sample1": {
+  "old": "0.898 (66/4/11)",
+  "learned@0.6": "0.881 (63/3/14)",
+  "learned@0.40": "0.898 (66/4/11)"
+ },
+ "synthetic_F": 0.96,
+ "changes_0.6": {
+  "A": {
+   "removed_wrong": [
+    "heldout 143 strikeout",
+    "test2 140 sac_fly",
+    "test3 264 strikeout",
+    "test4 178 strikeout",
+    "test8 205 strikeout",
+    "test8 264 strikeout"
+   ],
+   "removed_right": [
+    "test3 4 strikeout"
+   ],
+   "added_right": [
+    "real 215 sac_bunt",
+    "heldout 203 hbp",
+    "test2 207 strikeout",
+    "test4 268 sac_bunt"
+   ],
+   "added_wrong": []
+  },
+  "F": {
+   "removed_right": [
+    "heldout 47 hbp",
+    "test2 252 sac_bunt",
+    "test3 4 strikeout"
+   ],
+   "removed_wrong": [],
+   "added": []
+  }
+ }
+}
