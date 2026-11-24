@@ -1,0 +1,168 @@
+{
+ "plan": "시험9_계획.md",
+ "frozen_tag": "v10-test9-frozen",
+ "labels_commit": "0cf6502",
+ "roi_commit": "20dc13a",
+ "sample": 0,
+ "arms": {
+  "v9": {},
+  "L1": {
+   "learned": true
+  },
+  "L2": {
+   "learned": true,
+   "tau": 0.5,
+   "lr": {
+    "exact": 20.36,
+    "fuzzy": 3.64,
+    "against": 0.162,
+    "none": 0.525
+   }
+  }
+ },
+ "per_clip_tp_fp_fn": {
+  "test9a": {
+   "A": {
+    "v9": [
+     3,
+     0,
+     3
+    ],
+    "L1": [
+     3,
+     0,
+     3
+    ],
+    "L2": [
+     3,
+     0,
+     3
+    ]
+   },
+   "F": {
+    "v9": [
+     5,
+     0,
+     1
+    ],
+    "L1": [
+     5,
+     0,
+     1
+    ],
+    "L2": [
+     5,
+     0,
+     1
+    ]
+   }
+  },
+  "test9b": {
+   "A": {
+    "v9": [
+     3,
+     0,
+     4
+    ],
+    "L1": [
+     2,
+     0,
+     5
+    ],
+    "L2": [
+     2,
+     0,
+     5
+    ]
+   },
+   "F": {
+    "v9": [
+     5,
+     0,
+     2
+    ],
+    "L1": [
+     4,
+     0,
+     3
+    ],
+    "L2": [
+     4,
+     0,
+     3
+    ]
+   }
+  },
+  "test9c": {
+   "A": {
+    "v9": [
+     6,
+     1,
+     6
+    ],
+    "L1": [
+     6,
+     1,
+     6
+    ],
+    "L2": [
+     7,
+     1,
+     5
+    ]
+   },
+   "F": {
+    "v9": [
+     7,
+     5,
+     5
+    ],
+    "L1": [
+     7,
+     5,
+     5
+    ],
+    "L2": [
+     7,
+     5,
+     5
+    ]
+   }
+  }
+ },
+ "F_captions_v9": {
+  "test9a": "15.0:sac_bunt 194.7:inning_end 243.7:inning_end 278.3:walk 287.8:hbp",
+  "test9b": "115.6:inning_end 152.7:hbp 169.2:inning_end 207.7:strikeout 282.8:strikeout",
+  "test9c": "27.5:walk 79.5:strikeout 115.0:strikeout 130.4:foul_two_strike 166.0:strikeout 166.0:inning_end 206.5:strikeout 206.5:inning_end 214.0:walk 264.0:stolen_base 264.0:inning_end 273.5:strikeout"
+ },
+ "F_errors_v9": {
+  "test9a": [
+   "FN 223 strikeout"
+  ],
+  "test9b": [
+   "FN 270 inning_end",
+   "FN 299 strikeout"
+  ],
+  "test9c": [
+   "FN 96 strikeout",
+   "FP 115 strikeout",
+   "FP 130 foul_two_strike",
+   "FN 142 strikeout",
+   "FP 166 strikeout",
+   "FN 192 strikeout",
+   "FP 207 strikeout",
+   "FN 241 stolen_base",
+   "FP 264 stolen_base",
+   "FN 291 strikeout"
+  ]
+ },
+ "total": {
+  "A v9": "0.632 (12/1/13)",
+  "A L1": "0.595 (11/1/14)",
+  "A L2": "0.632 (12/1/13)",
+  "F v9": "0.723 (17/5/8)",
+  "F L1": "0.696 (16/5/9)",
+  "F L2": "0.696 (16/5/9)"
+ },
+ "decision": "v9 유지"
+}
