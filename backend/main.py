@@ -337,6 +337,53 @@ def eval_legacy_v7_page():
     return _html_with_version("eval_legacy_v7.html")  # v7 감지 코드 비교 페이지 (8차 시험: v7 vs v8)
 
 
+@app.get("/eval_legacy_v8.html")
+def eval_legacy_v8_page():
+    return _html_with_version("eval_legacy_v8.html")  # v8 감지 코드 (8차 시험 당시 버전)
+
+
+# ---------------- 정답 점검표 (label_check.html) ----------------
+# 판정은 사람이 하고, 결과는 eval_results/human_check/<별명>.json 에 저장
+EVAL_DIR = FRONTEND_DIR / "eval_results"
+HUMAN_DIR = EVAL_DIR / "human_check"
+
+
+@app.get("/label_check.html")
+def label_check_page():
+    return _html_with_version("label_check.html")
+
+
+@app.get("/api/labelcheck-items")
+def labelcheck_items():
+    return json.loads((EVAL_DIR / "label_check_items.json").read_text(encoding="utf-8"))
+
+
+@app.get("/api/labelcheck/{reviewer}")
+def labelcheck_get(reviewer: str):
+    if not SAFE_NAME.match(reviewer):
+        raise HTTPException(400, "별명은 영문/숫자/-/_ 만 가능")
+    p = HUMAN_DIR / f"{reviewer}.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"answers": {}, "added": []}
+
+
+@app.put("/api/labelcheck/{reviewer}")
+def labelcheck_put(reviewer: str, body: dict):
+    if not SAFE_NAME.match(reviewer):
+        raise HTTPException(400, "별명은 영문/숫자/-/_ 만 가능")
+    if not isinstance(body.get("answers"), dict) or not isinstance(body.get("added"), list):
+        raise HTTPException(400, "answers, added 필드가 필요합니다")
+    HUMAN_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = HUMAN_DIR / f"{reviewer}.json.tmp"
+    tmp.write_text(json.dumps(body, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(HUMAN_DIR / f"{reviewer}.json")  # 쓰다 끊겨도 이전 저장본이 남도록
+    return {"saved": reviewer, "n": len(body["answers"])}
+
+
+# 점검표에서 시험 영상을 재생하기 위한 경로 (서버는 127.0.0.1에만 열림 — 개인 PC 안에서만)
+if (FRONTEND_DIR / "videos").is_dir():
+    app.mount("/videos", StaticFiles(directory=FRONTEND_DIR / "videos"), name="videos")
+
+
 @app.get("/calibrate.html")
 def calibrate():
     return _html_with_version("calibrate.html")

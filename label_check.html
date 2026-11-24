@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RuleCaster 정답 점검표</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 16px 20px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 8px; font-size: 18px; }
+    .muted { color: var(--muted); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .two { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
+    .vbox { position: relative; }
+    video { width: 100%; border-radius: 10px; background: #000; display: block; }
+    .now { position: absolute; top: 10px; right: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 900; padding: 4px 12px; border-radius: 999px; display: none; }
+    .now.on { display: block; }
+    .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+    .pick { border: 1px solid var(--line); background: var(--panel-2); border-radius: 8px; padding: 8px 10px; cursor: pointer; text-align: left; }
+    .pick[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+    .pick:disabled { cursor: default; opacity: .75; }
+    .pick.wide { grid-column: 1 / -1; }
+    .help { min-height: 66px; margin: 10px 0; color: var(--muted); font-size: 13px; }
+    .reveal { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+    .same { color: var(--green); font-weight: 700; } .diff { color: var(--red); font-weight: 700; }
+    .bar { height: 8px; background: var(--panel-2); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .bar > i { display: block; height: 100%; background: var(--accent); }
+    .dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .lcdot { min-width: 24px; height: 24px; padding: 0 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel-2); font-size: 11px; cursor: pointer; white-space: nowrap; }
+    .lcdot.done { border-color: var(--green); } .lcdot.cur { outline: 2px solid var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .scroll { overflow-x: auto; }
+    input.rid, select.sel { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">⚾</span><span class="brand-name">RuleCaster</span><span class="brand-sub">정답 점검표</span></div>
+    <div class="top-controls">
+      <span class="backend" id="saved">저장 전</span>
+      <button class="btn" id="tabCheck">점검</button>
+      <button class="btn" id="tabResult">결과</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card" id="start">
+      <h2>시작하기</h2>
+      <p>AI가 붙인 정답을 사람이 다시 확인하는 화면이에요. 장면마다 <b>AI 답을 보기 전에</b> 먼저 고르고, 그다음 AI 답과 비교합니다.</p>
+      <p class="muted">규칙 상황이 없는 장면도 섞여 있어요. 중간에 닫아도 별명이 같으면 이어서 할 수 있어요.</p>
+      <div class="row">
+        <label for="rid">별명 (영문·숫자)</label>
+        <input class="rid" id="rid" value="r1" maxlength="20" />
+        <button class="btn primary" id="go">시작</button>
+        <span class="diff" id="startErr"></span>
+      </div>
+    </section>
+
+    <section id="check" hidden>
+      <div class="card">
+        <div class="row" style="justify-content: space-between">
+          <b id="where"></b>
+          <span class="muted" id="count"></span>
+        </div>
+        <div class="bar"><i id="barFill" style="width:0"></i></div>
+        <div class="dots" id="dots"></div>
+      </div>
+      <div class="two">
+        <div class="card">
+          <div class="vbox"><video id="v" controls playsinline preload="metadata"></video><div class="now" id="now">기준 시각</div></div>
+          <div class="row" style="margin-top: 10px">
+            <button class="btn primary" id="replay">다시 보기</button>
+            <button class="btn" id="back10">10초 앞으로 되감기</button>
+            <button class="btn" id="fwd">이후 5초 더 보기</button>
+            <span class="muted" id="clipInfo"></span>
+          </div>
+        </div>
+        <div class="card">
+          <h2>기준 시각에 결과가 나온 상황은?</h2>
+          <p class="muted" style="margin: 0 0 10px">‘기준 시각’ 표시 앞뒤로 점수판에 반영된 플레이를 고르세요. 여러 개도 됩니다. 플레이 도중의 파울은 고르지 않아요.</p>
+          <div class="chips" id="chips"></div>
+          <div class="help" id="help"></div>
+          <div class="row" id="rowPick"><button class="btn primary" id="confirm" disabled>결정</button></div>
+          <div class="reveal" id="reveal" hidden></div>
+        </div>
+      </div>
+      <details class="card">
+        <summary>빠진 상황을 발견했나요?</summary>
+        <p class="muted">영상을 그 시각에 멈춘 뒤 추가하세요. 결과가 점수판에 처음 나타난 시각이 기준이에요.</p>
+        <div class="row">
+          <select class="sel" id="addType" aria-label="추가할 상황"></select>
+          <button class="btn" id="addBtn">지금 재생 위치에 추가</button>
+        </div>
+        <div id="addList"></div>
+      </details>
+    </section>
+
+    <section id="result" hidden></section>
+  </main>
+
+  <script src="js/rules.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/feed.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/eval.js"></script>
+  <script src="js/labelcheck.js"></script>
+</body>
+</html>
