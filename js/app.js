@@ -153,6 +153,7 @@
       <div class="ref">📘 ${esc(r.ref)}</div>
       <section><h3>자막${cap.ai ? (cap.mode === "compose" ? " (AI 상황 한마디 + 검증된 룰카드 문장)" : " (AI 생성 · 검증 통과)") : ""}</h3>${esc(cap.text)}</section>
       ${cap.rejected ? `<section><h3>검증에서 걸러진 AI 자막</h3><s>${esc(cap.rejected.subtitle)}</s><div style="margin-top:4px;color:var(--muted)">이유: ${esc(cap.rejected.verify ? cap.rejected.verify.reason : "")}</div></section>` : ""}
+      ${entry && Explain.why(entry.event.type, entry.state, entry.prev) ? `<section><h3>이 장면에서는</h3>${esc(Explain.why(entry.event.type, entry.state, entry.prev)).replace(/\n/g, "<br>")}</section>` : ""}
       <section><h3>자세한 설명 (${app.level === "beginner" ? "입문" : "중급"})</h3>${esc(cap.detail || L.detail)}</section>`;
     if (r.hint) html += `<section><h3>예고 조건</h3>${esc(r.hint)}</section>`;
     if (entry) {
@@ -204,8 +205,8 @@
     const feed = app.feed;
     let result;
     // 직전 자막 이벤트 — 리플레이 뒤 늦게 반영된 같은 플레이를 또 감지하지 않게 (평가 페이지와 같은 규칙)
-    const lastLog = app.logs.filter((e) => !e.secondary).pop(); // 두 번째 자막(공수교대 등)은 제외 — 평가와 같은 기준
-    const opts = { last: lastLog ? { type: lastLog.event.type, state: lastLog.state } : null };
+    const lastLog = app.logs.filter((e) => !e.secondary).pop(); // 두 번째 자막(공수교대 등)·기본 플레이는 제외 — 평가와 같은 기준
+    const opts = { last: lastLog ? { type: lastLog.event.type, state: lastLog.state } : null, noStrikeout: !!step.noStrikeout };
     if (feed.kind === "live" && !silent) {
       setNode("#nodeVlm", false);
       // VLM·LLM 해설 분류기는 평가 결과 기본 꺼짐 (백엔드 RULECASTER_VLM=1 / RULECASTER_CLASSIFIER=1로 켬)
@@ -232,6 +233,17 @@
       ? `${result.vlm.confirmed ? "확인됨" : "미확인"}<br><span class="sub">${esc(result.vlm.desc)}</span>`
       : `<span class="sub">호출 안 함${result.candidates.length ? " (OCR+STT로 충분)" : ""}</span>`;
 
+    // 18종 규칙이 아니면 안타·아웃·홈런 같은 기본 플레이 설명 (입문 수준만)
+    const basic = !result.event && app.level === "beginner" && !step.sttOnly ? Plays.basic(prev, cur, stt) : null;
+    if (basic) {
+      const entry = { t: step.t, event: basic, vlm: { called: false }, state: cur, prev, stt, secondary: true };
+      app.logs.push(entry);
+      setNode("#nodeLlm", true);
+      el.llm.innerHTML = `${esc(RULES[basic.type].name)}<br><span class="sub">기본 플레이 · ${(basic.conf * 100).toFixed(0)}%</span>`;
+      if (!silent) showCaption(entry);
+      renderLog();
+      return;
+    }
     if (!result.event) {
       setNode("#nodeLlm", false);
       el.llm.innerHTML = `<span class="sub">${result.candidates.length ? `후보 ${esc(RULES[result.candidates[0].type].name)} ${(result.candidates[0].conf * 100).toFixed(0)}% → 표시 안 함` : "감지된 규칙 이벤트 없음"}</span>`;
@@ -245,7 +257,7 @@
     el.llm.innerHTML = `${esc(cap.title)}<br><span class="sub">${esc(cap.ref)} · ${(result.event.conf * 100).toFixed(0)}% · 템플릿</span>`;
     if (!silent) {
       showCaption(entry);
-      if (Api.llmUsable) upgradeWithLlm(entry, gen); // 템플릿 먼저 → AI 자막으로 교체 (2단계 응답)
+      if (Api.llmUsable && (Api.health || {}).caption_ai) upgradeWithLlm(entry, gen); // (기본 꺼짐: 실제 중계에서 AI 한마디가 사실과 다르거나 부적절했음) 템플릿 먼저 → AI 자막으로 교체 (2단계 응답)
     }
     // 같은 스텝의 두 번째 자막 (예: 이닝 끝 삼진 → 공수교대): 첫 자막을 절반쯤 보여준 뒤 이어서 표시
     for (const type of result.event.also || []) {
@@ -333,8 +345,32 @@
     app.chain = app.chain.then(() => detectAndCaption(step, prev, stt, silent, gen)).catch((e) => console.error(e));
   }
 
+  /** 점수판 스텝을 거치지 않고 바로 내는 자막 (끊긴 화면의 삼진, 탈삼진 그래픽) */
+  function emitDirect(type, t, conf, state, stt, why, silent) {
+    const gen = app.gen;
+    app.chain = app.chain.then(() => {
+      if (gen !== app.gen) return;
+      const entry = { t, event: { type, conf, ocr: why, stt: stt ? [stt] : [], related: [], also: [] }, vlm: { called: false }, state, prev: state, stt, direct: true };
+      app.logs.push(entry);
+      if (!silent) showCaption(entry);
+      renderLog();
+    });
+  }
+
+  /** 다음 스텝이 '끊긴 화면 + 이닝 교체'면 끊기기 직전 삼진을 먼저 냄 (feed.js cutStrikeout) */
+  function nextCut(t) {
+    const { feed, idx } = app;
+    const s = feed.steps[idx];
+    if (feed.kind !== "live" || !s || s.cutDone || idx < 1) return null;
+    const c = FeedLogic.cutStrikeout(feed.steps, idx, feed.segments);
+    return c && c.t + feed.lag <= t ? { c, s } : null;
+  }
+
   function resetFeed() {
     app.gen++;
+    app.feed.kIdx = 0;
+    app.feed.kDone = [];
+    app.feed.steps.forEach((s) => ((s.cutDone = false), (s.noStrikeout = false)));
     app.chain = Promise.resolve();
     app.idx = 0;
     app.feed.segIdx = 0;
@@ -359,11 +395,30 @@
     const { steps, lag } = feed;
     // 스코어보드 스텝과 '해설만 있는 이벤트'를 시간 순서대로 섞어서 처리
     for (;;) {
+      const cut = nextCut(t);
+      if (cut) {
+        cut.s.cutDone = cut.s.noStrikeout = true;
+        emitDirect("strikeout", cut.c.t, cut.c.conf, cut.c.state, cut.c.stt, ["2스트라이크에서 화면 전환, 이닝 교체"], silent && t - (cut.c.t + lag) > 1.5);
+        continue;
+      }
+      const kt = feed.kind === "live" ? feed.k[feed.kIdx] : null;
+      if (kt != null && kt + lag <= t && !(app.idx < steps.length && steps[app.idx].t <= kt)) {
+        feed.kIdx++;
+        feed.kDone.push(kt);
+        const at = app.state;
+        app.chain = app.chain.then(() => {
+          if (!at || app.logs.some((e) => e.event.type === "strikeout" && kt - e.t <= 6 && kt >= e.t)) return;
+          emitDirect("strikeout", kt, 0.9, at, "", ["탈삼진 그래픽"], silent && t - (kt + lag) > 1.5);
+        });
+        continue;
+      }
       const step = app.idx < steps.length && steps[app.idx].t + lag <= t ? steps[app.idx] : null;
       const seg = feed.kind === "live" ? nextSttOnlySeg(t) : null;
       if (!step && !seg) break;
       if (step && (!seg || step.t <= seg.start)) {
         app.idx++;
+        const since = step.since ?? step.t;
+        if (feed.kind === "live" && feed.kDone.some((k) => k < step.t && since >= k - 4 && since <= k + 4)) step.noStrikeout = true;
         processStep(step, silent && t - (step.t + lag) > 1.5);
       } else {
         feed.segIdx++;
@@ -387,6 +442,9 @@
       lag: LIVE_LAG,
       done: false,
       segIdx: 0,
+      k: [], // 탈삼진 그래픽 시각
+      kIdx: 0,
+      kDone: [],
       analyzedT: 0, // 영상 분석이 진행된 시각
       sttFor: (step, prevT) => FeedLogic.sttFor(feed.segments, step, prevT, LIVE_LAG),
     };
@@ -424,6 +482,10 @@
     if (m.type === "step") {
       feed.steps.push({ t: m.t, since: m.since, state: m.state });
       feed.analyzedT = Math.max(feed.analyzedT, m.t);
+    } else if (m.type === "roi") {
+      el.progress.textContent = `점수판 모양: ${m.name} (자동)`;
+    } else if (m.type === "kgraphic") {
+      feed.k.push(m.t);
     } else if (m.type === "stt") {
       feed.segments.push(m);
       feed.segments.sort((a, b) => a.start - b.start);
@@ -444,10 +506,13 @@
     }
   }
 
-  async function loadVideo(videoFile, srtFile) {
+  /** 내 PC에 있는 영상 바로 열기: index.html?video=videos/이름.mp4&roi=tving (시연용, 분석 결과 재사용) */
+  const loadLocal = (path, roi) => loadVideo(null, null, { path, roi });
+
+  async function loadVideo(videoFile, srtFile, local = null) {
     setPlaying(false);
     if (app.ws) app.ws.close();
-    el.video.src = URL.createObjectURL(videoFile);
+    el.video.src = local ? `/${local.path}` : URL.createObjectURL(videoFile);
     el.video.playbackRate = app.speed;
     app.videoMode = true;
     el.stage.classList.add("has-video");
@@ -456,11 +521,11 @@
     if (Api.online) {
       el.progress.textContent = "업로드 중…";
       try {
-        const res = await Api.upload(videoFile, srtFile, el.roi.value);
+        const res = local ? await Api.openLocal(local.path, local.roi) : await Api.upload(videoFile, srtFile, el.roi.value);
         const feed = liveFeed(res.id);
         app.feed = feed;
         app.ws = Api.stream(res.id, (m) => onLiveMessage(feed, m));
-        el.progress.textContent = `분석 시작 (ROI: ${res.roi}${res.srt ? ", 자막 파일 사용" : ""})`;
+        el.progress.textContent = `${res.roi === "auto" ? "점수판 모양 찾는 중…" : "분석 시작"} (${res.roi}${res.srt ? ", 자막 파일 사용" : ""})`;
       } catch (e) {
         el.progress.textContent = `⚠ 업로드 실패: ${e.message} — 데모 피드로 재생합니다`;
         app.feed = demoFeed();
@@ -507,41 +572,48 @@
 
   /* ---------------- 질문하기 ---------------- */
 
+  /** 질문에 맞는 카드 찾기: 룰카드 + 기초 용어. 긴 낱말이 맞을수록 높은 점수 */
+  const ALL_CARDS = () => ({ ...RULES, ...GLOSSARY });
   function rankCards(q) {
-    return Object.entries(RULES)
+    const flat = q.replace(/\s/g, "");
+    return Object.entries(ALL_CARDS())
       .map(([id, r]) => {
-        const terms = [r.name.split(" ")[0], ...r.keywords];
-        return { id, r, score: terms.reduce((acc, k) => acc + (q.includes(k) ? k.length : 0), 0) };
+        const terms = [r.name.split(" ")[0].split("(")[0], ...(r.keywords || []), ...(r.ask || [])];
+        return { id, r, score: terms.reduce((m, k) => (k && flat.includes(k.replace(/\s/g, "")) ? Math.max(m, k.length) : m), 0) };
       })
       .filter((x) => x.score > 0)
       .sort((a, b) => b.score - a.score);
   }
 
-  function localAnswer(q) {
-    const scored = rankCards(q);
-    if (!scored.length) return "룰카드에서 관련 규칙을 찾지 못했어요.\n(백엔드 + LLM을 켜면 규칙서 전체를 검색해 답합니다.)";
-    const { id, r } = scored[0];
-    let msg = `📘 ${r.name} (${r.ref})\n${r[app.level].detail}`;
-    if (app.state && Engine.predict(app.state) === id) msg += `\n\n👉 지금 상황(${basesText(app.state)}, ${app.state.outs}아웃)에서 바로 나올 수 있는 규칙이에요!`;
-    return msg + "\n\n※ 오프라인: 룰카드 키워드 검색 결과입니다.";
+  /** 카드 문장 그대로 답함 (AI가 규칙을 새로 쓰지 않음). 방금 나온 장면이면 그 장면의 이유도 붙임 */
+  function cardAnswer(id, sceneFirst = false) {
+    const r = ALL_CARDS()[id];
+    const entry = [...app.logs].reverse().find((e) => e.event.type === id);
+    const why = entry ? Explain.why(id, entry.state, entry.prev) : "";
+    const detail = r.detail || (r[app.level] || r.beginner).detail;
+    const scene = why ? `▶ ${fmt(entry.t)} 장면 (${r.name})\n${why}` : "", card = `📘 ${r.name} (${r.ref})\n${detail}`;
+    return (sceneFirst ? [scene, card] : [card, scene]).filter(Boolean).join("\n\n");
   }
 
   async function answer(q) {
-    if (!Api.llmUsable) return localAnswer(q);
-    const cards = rankCards(q).slice(0, 3).map(({ r }) => ({ name: r.name, ref: r.ref, detail: r.intermediate.detail }));
-    const hintId = app.state && Engine.predict(app.state);
-    if (hintId && !cards.some((c) => c.name === RULES[hintId].name)) {
-      const r = RULES[hintId];
-      cards.push({ name: r.name, ref: r.ref, detail: r.intermediate.detail });
+    // "방금 왜 아웃이야?" → 마지막 자막의 장면이 먼저 (아웃을 물으면 마지막 '아웃' 장면)
+    const recent = /방금|아까|이번|지금/.test(q);
+    const askOut = /아웃/.test(q);
+    const last = [...app.logs].reverse().find((e) => !askOut || !recent || /out|strikeout|double_play|infield_fly|sac_|force/.test(e.event.type)) || app.logs[app.logs.length - 1];
+    let ids = recent && last && !/뭐예요|뭐야|무슨 뜻|이란/.test(q) ? [last.event.type] : rankCards(q).slice(0, 1).map((x) => x.id);
+    if (!ids.length && last && /방금|지금|이거|이건|저거|왜\s*(그래|그런|이래|저래|이런)|무슨\s*(일|상황)|뭐야|뭔가요/.test(q)) ids = [last.event.type];
+    // 그래도 없으면 AI가 카드 하나를 고름 (고르기만 하고 설명은 카드 문장)
+    if (!ids.length && Api.llmUsable) {
+      try {
+        ids = await Api.route(q, Object.entries(ALL_CARDS()).map(([id, r]) => ({ id, name: `${r.name} — ${(r.detail || r.beginner.detail).split(/[.요]\s/)[0].slice(0, 60)}` })));
+      } catch (e) {
+        Api.markLlmError(e.message);
+        renderBackendStatus();
+      }
     }
-    try {
-      const res = await Api.ask(q, app.level, app.state ? Captioner.stateText(app.state) : "", cards);
-      return `${res.answer}${res.sources && res.sources.length ? `\n\n📎 근거: ${res.sources.join(", ")}` : ""}`;
-    } catch (e) {
-      Api.markLlmError(e.message);
-      renderBackendStatus();
-      return localAnswer(q);
-    }
+    ids = ids.filter((id) => ALL_CARDS()[id]).slice(0, 1);
+    if (!ids.length) return "그 질문에 맞는 규칙 카드를 찾지 못했어요. 규칙 이름(예: 인필드플라이, 볼넷)이나 '방금 왜 아웃이야?'처럼 물어봐 주세요.";
+    return cardAnswer(ids[0], recent);
   }
 
   function addMsg(text, who) {
@@ -572,7 +644,7 @@
     el.backend.title = llmOk ? `모델: ${h.llm.model}` : `LLM 오류: ${h.llm.error}`;
     el.roi.hidden = false;
     const cur = el.roi.value;
-    el.roi.innerHTML = h.roi.map((n) => `<option value="${esc(n)}">ROI: ${esc(n)}</option>`).join("");
+    el.roi.innerHTML = `<option value="auto">점수판 모양: 자동</option>` + h.roi.map((n) => `<option value="${esc(n)}">점수판: ${esc(n)}</option>`).join("");
     if (h.roi.includes(cur)) el.roi.value = cur;
   }
 
@@ -647,7 +719,11 @@
   /* ---------------- 시작 ---------------- */
   el.seek.max = app.feed.duration;
   advanceTo(0);
-  Api.init().then(renderBackendStatus);
+  Api.init().then(() => {
+    renderBackendStatus();
+    const q = new URLSearchParams(location.search);
+    if (q.get("video")) loadLocal(q.get("video"), q.get("roi") || "auto");
+  });
   // 30초마다 백엔드 상태 갱신 (LLM이 일시적으로 꺼졌다가 복구되면 다시 사용)
   setInterval(() => Api.refreshHealth().then(renderBackendStatus), 30000);
 })();

@@ -35,7 +35,7 @@ const Learned = (() => {
     return e.map((x) => x / s);
   }
   /** 같은 반 이닝에서 타석이 '정확히 하나' 끝난 변화일 때만 확률을 줌 (편집으로 합쳐지거나 점수 그래픽이 늦으면 null → 기존 점수) */
-  function probs(p, c) {
+  function cats(p, c) {
     if (c.inning !== p.inning || c.half !== p.half) return null;
     const dout = c.outs - p.outs, runs = total(c) - total(p);
     if (dout < 0 || runs < 0 || c.outs > 2 || cnt(c.bases) + runs + dout !== cnt(p.bases) + 1) return null;
@@ -43,10 +43,15 @@ const Learned = (() => {
     const inn = p.inning <= 3 ? 0 : p.inning <= 6 ? 1 : p.inning <= 9 ? 2 : 3;
     const df = diff <= -4 ? 0 : diff <= -2 ? 1 : diff <= 1 ? 2 : diff <= 3 ? 3 : 4;
     const b = Math.min(p.balls, 3), s = Math.min(p.strikes, 2);
-    const y = forward([b * 3 + s, p.outs, mask(p.bases), mask(c.bases), Math.min(dout, 3), Math.min(runs, 4), inn, df]);
+    return [b * 3 + s, p.outs, mask(p.bases), mask(c.bases), Math.min(dout, 3), Math.min(runs, 4), inn, df];
+  }
+  function probs(p, c) {
+    const x = cats(p, c);
+    if (!x) return null;
+    const y = forward(x);
     return Object.fromEntries(SIX.map((id, i) => [id, y[i]]));
   }
-  return { probs, SIX, TAU: M.tau, forward };
+  return { probs, cats, SIZES, SIX, TAU: M.tau, forward };
 })();
 """
 (ROOT / "js/learned.js").write_text(js.replace("__M__", json.dumps(data, separators=(",", ":"))), encoding="utf-8", newline="\n")

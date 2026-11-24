@@ -128,7 +128,7 @@ const LabelCheck = (() => {
 
   /* ---------- 점검 화면 ---------- */
   function buildStatic() {
-    $("chips").innerHTML = Object.keys(RULES).map((k) => `<button class="pick" data-k="${k}" aria-pressed="false">${nameOf(k)}</button>`).join("") +
+    $("chips").innerHTML = Object.keys(RULES).filter((k) => !RULES[k].basic).map((k) => `<button class="pick" data-k="${k}" aria-pressed="false">${nameOf(k)}</button>`).join("") +
       `<button class="pick wide" data-k="none" aria-pressed="false">규칙 상황 없음 (안타·홈런·땅볼·뜬공 등)</button>` +
       `<button class="pick wide" data-k="unsure" aria-pressed="false">모르겠음</button>`;
     const HELP = { none: "위의 규칙 상황이 아닌 장면. 이닝이 끝나지 않은 평범한 아웃도 여기예요.", unsure: "화면이 끊기거나 판단이 어려울 때. 점수 계산에서는 AI 답을 그대로 둡니다." };
@@ -139,7 +139,7 @@ const LabelCheck = (() => {
       b.onfocus = show;
       b.onclick = () => toggle(k);
     });
-    $("addType").innerHTML = Object.keys(RULES).map((k) => `<option value="${k}">${nameOf(k)}</option>`).join("");
+    $("addType").innerHTML = Object.keys(RULES).filter((k) => !RULES[k].basic).map((k) => `<option value="${k}">${nameOf(k)}</option>`).join("");
   }
   function toggle(k) {
     if (k === "none" || k === "unsure") sel = sel.has(k) ? new Set() : new Set([k]);

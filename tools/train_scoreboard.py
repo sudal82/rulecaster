@@ -320,4 +320,5 @@ def test():
     print(json.dumps(res, ensure_ascii=False, indent=1))
 
 
-{"train": train, "test": test}[sys.argv[1]]()
+if __name__ == "__main__":
+    {"train": train, "test": test}[sys.argv[1]]()

@@ -54,8 +54,7 @@ class Job:
 
     # ---- 처리 ----
     def start(self):
-        roi = load_roi(ROI_DIR / f"{self.roi_name}.json")
-        t_frames = threading.Thread(target=self._run_frames, args=(roi,), daemon=True)
+        t_frames = threading.Thread(target=self._run_auto if self.roi_name == "auto" else self._run_frames, args=() if self.roi_name == "auto" else (load_roi(ROI_DIR / f"{self.roi_name}.json"),), daemon=True)
         t_stt = threading.Thread(target=self._run_stt, daemon=True)
         t_frames.start()
         t_stt.start()
@@ -67,6 +66,23 @@ class Job:
             self.publish({"type": "done"})
 
         threading.Thread(target=waiter, daemon=True).start()
+
+    def _run_auto(self):
+        """점수판 모양(위치 설정)을 영상에서 자동으로 고른 뒤 분석"""
+        try:
+            self.publish({"type": "progress", "t": 0.0})
+            score = pick_roi(self.video, sorted(p.stem for p in ROI_DIR.glob("*.json")))
+            name, n = max(score.items(), key=lambda kv: kv[1])
+        except Exception as e:
+            log.exception("roi pick failed")
+            self.publish({"type": "error", "message": f"점수판 찾기 실패: {e}"})
+            return
+        if n < 3:
+            self.publish({"type": "error", "message": "아는 점수판 모양이 아니에요. 위치 설정(calibrate.html)을 먼저 만들어 주세요."})
+            return
+        self.roi_name = name
+        self.publish({"type": "roi", "name": name, "score": score})
+        self._run_frames(load_roi(ROI_DIR / f"{name}.json"))
 
     # ---- 평가용 캐시 ----
     def _cache_path(self, kind: str, extra: str) -> Path:
@@ -117,7 +133,12 @@ class Job:
             # 방송사 그래픽 애니메이션(주자 이동 시 다이아몬드가 잠깐 비는 등)을 거르기 위해 ROI별로 조정 가능
             stable = int(roi.get("stable_frames", STABLE_FRAMES))
             prev_seen_t = 0.0
-            merger = StepMerger(float(roi.get("merge_window", MERGE_WINDOW)), lambda st: self.publish({"type": "step", **st}))
+            # 위치 설정의 팀 이름은 그 설정을 만든 경기의 것이라 다른 경기에서는 틀림 → 자막에 잘못된 팀이 나오지 않게 중립 표시
+            def emit(st):
+                state = st["state"] if self.roi_name == "demo" else {**st["state"], "teams": {"away": "원정", "home": "홈"}}
+                self.publish({"type": "step", **st, "state": state})
+
+            merger = StepMerger(float(roi.get("merge_window", MERGE_WINDOW)), emit)
             next_progress = 0.0
 
             def progress(t):
@@ -255,6 +276,40 @@ class StepMerger:
 
     def safe_time(self, now: float) -> float:
         return min(now, self.pending["t"] - 0.01) if self.pending else now
+
+
+def pick_roi(video: Path, names: list[str]) -> dict[str, int]:
+    """여러 위치 설정 중 이 영상에 맞는 것 고르기: 0.5초 간격 두 장면에서 같은 상태가 읽힌 횟수.
+    스코어보드 유무를 확인하는 설정만 대상 (demo처럼 아무 화면이나 읽는 설정은 제외)."""
+    cap = cv2.VideoCapture(str(video))
+    dur = (cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0) / (cap.get(cv2.CAP_PROP_FPS) or 30)
+    readers = {}
+    for n in names:
+        roi = load_roi(ROI_DIR / f"{n}.json")
+        if "count" in roi["regions"] or "half_arrow" in roi["regions"] or "presence" in roi:
+            readers[n] = ScoreboardReader(roi, ocr_every=1)
+    score = {n: 0 for n in readers}
+    order = sorted(range(40), key=lambda i: (i % 5, i))  # 영상 전체를 듬성듬성 먼저 훑음
+    for n_done, i in enumerate(order):
+        top = sorted(score.values(), reverse=True) + [0, 0]
+        # 충분히 앞서면 일찍 끝냄 (같은 모양을 읽는 쌍둥이 설정이 있을 수 있어 24번 보면 동점이라도 끝냄)
+        if top[0] >= 5 and (top[1] * 3 <= top[0] or n_done >= 24):
+            break
+        t = dur * (i + 0.5) / 40
+        pair = []
+        for dt in (0.0, 0.5):
+            cap.set(cv2.CAP_PROP_POS_MSEC, (t + dt) * 1000)
+            ok, f = cap.read()
+            if ok:
+                pair.append(f)
+        if len(pair) < 2:
+            continue
+        for n, r in readers.items():
+            a, b = r.read(pair[0]), r.read(pair[1])
+            if a and b and state_key(a) == state_key(b):
+                score[n] += 1
+    cap.release()
+    return score
 
 
 def grab_frames(video: Path, times: list[float], width: int = 768) -> list[bytes]:

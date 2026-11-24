@@ -439,6 +439,20 @@ ASK_SCHEMA = {
 }
 
 
+ROUTE_SYSTEM = """야구 초보의 질문을 읽고, 답이 들어 있을 규칙 카드 하나를 고른다.
+- 카드 목록에 있는 id만 쓴다. 맞는 카드가 없거나 야구 규칙 질문이 아니면 "none"."""
+
+
+async def route_question(question: str, cards: list[dict]) -> list[str] | None:
+    ids = [c["id"] for c in cards]
+    schema = {"type": "object", "properties": {"id": {"type": "string", "enum": ids + ["none"]}}, "required": ["id"], "additionalProperties": False}
+    listing = "\n".join(f"- {c['id']}: {c['name']}" for c in cards)
+    res = await _json_call(ROUTE_SYSTEM, f"[카드 목록]\n{listing}\n[질문] {question}", schema, max_tokens=200)
+    if res is None:
+        return None
+    return [res["id"]] if res.get("id") in ids else []
+
+
 async def ask(question: str, level: str, state_text: str, cards: list[dict], rulebook: list[dict]) -> dict | None:
     parts = [f"[시청자 수준] {'입문자' if level == 'beginner' else '중급자'}", f"[현재 경기 상황] {state_text or '없음'}"]
     for c in cards:

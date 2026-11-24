@@ -71,6 +71,7 @@ const Api = (() => {
       return json("/api/videos", { method: "POST", body: fd });
     },
 
+    openLocal: (video, roi) => post("/api/videos/local", { video, roi, cache: true }),
     stream(videoId, onMessage) {
       const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/videos/${videoId}`);
       ws.onmessage = (e) => onMessage(JSON.parse(e.data));
@@ -81,7 +82,9 @@ const Api = (() => {
     caption: (ctx) => post("/api/caption", ctx),
     /** 해설 문장 → [{id, quote}] (LLM 분류기). 룰카드 목록을 함께 보내 선택지를 맞춤 */
     classify: (text) =>
-      post("/api/classify", { text, rules: Object.entries(RULES).map(([id, r]) => ({ id, name: r.name })) }).then((r) => r.rules),
+      post("/api/classify", { text, rules: Object.entries(RULES).filter(([, r]) => !r.basic).map(([id, r]) => ({ id, name: r.name })) }).then((r) => r.rules),
+    /** 질문 → 맞는 카드 id (LLM은 고르기만 함) */
+    route: (question, cards) => post("/api/route", { question, cards }).then((r) => r.ids),
     ask: (question, level, stateText, cards) => post("/api/ask", { question, level, state_text: stateText, cards }),
   };
 })();

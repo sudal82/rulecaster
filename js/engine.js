@@ -390,7 +390,9 @@ const Captioner = (() => {
     return {
       ruleId: event.type,
       title: r.name,
-      text: typeof L.caption === "function" ? L.caption(s, prev) : L.caption,
+      // 입문: 점수판 사실로 만든 장면 설명이 있으면 그것을 (explain.js)
+      text: (level === "beginner" && typeof Explain !== "undefined" && Explain.caption(event.type, s, prev)) ||
+        (typeof L.caption === "function" ? L.caption(s, prev) : L.caption),
       detail: L.detail,
       ref: r.ref,
       related: event.related.map((id) => ({ id, name: RULES[id].name })),

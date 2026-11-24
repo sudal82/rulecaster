@@ -44,6 +44,9 @@ OLLAMA_MODEL = os.getenv("RULECASTER_OLLAMA_MODEL", "qwen2.5vl:7b")
 #             (Claude 같은 큰 모델용 기본값. 탈락하면 템플릿 자막 유지)
 #   auto    : 로컬이면 compose, Claude면 judge
 CAPTION_MODE = os.getenv("RULECASTER_CAPTION_MODE", "auto")
+# 자막 앞 AI 한마디 — 실제 중계(WC 1차전)에서 "생일 선보에 삽질!"처럼 틀리거나 부적절한 말이 나와 기본 꺼짐.
+# 상황 설명은 점수판 사실로 만들고(js/explain.js), AI는 질문하기에서 규칙 근거로 답함
+CAPTION_AI = os.getenv("RULECASTER_CAPTION_AI", "0") == "1"
 
 # 영상 처리
 SAMPLE_FPS = float(os.getenv("RULECASTER_SAMPLE_FPS", "2"))  # 초당 분석 프레임 수

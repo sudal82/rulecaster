@@ -28,7 +28,7 @@ from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from config import CAPTION_MODE, FRONTEND_DIR, ROI_DIR, RULEBOOK_DIR, UPLOAD_DIR, USE_CLASSIFIER, USE_VLM
+from config import CAPTION_AI, CAPTION_MODE, FRONTEND_DIR, ROI_DIR, RULEBOOK_DIR, UPLOAD_DIR, USE_CLASSIFIER, USE_VLM
 from pipeline import llm
 from pipeline.jobs import Job, grab_frames
 from pipeline.rag import RuleIndex
@@ -59,6 +59,7 @@ def health():
         "stt": "whisper" if whisper_available() else "srt-only",
         "rulebook_chunks": len(rule_index.chunks),
         "use_vlm": USE_VLM,
+        "caption_ai": CAPTION_AI,
         "use_classifier": USE_CLASSIFIER,
         "roi": sorted(p.stem for p in ROI_DIR.glob("*.json")),
     }
@@ -91,7 +92,7 @@ def put_roi(name: str, roi: dict):
 # ---------------- 영상 ----------------
 @app.post("/api/videos")
 async def upload_video(video: UploadFile = File(...), srt: UploadFile | None = File(None), roi: str = Form("demo")):
-    if not SAFE_NAME.match(roi) or not (ROI_DIR / f"{roi}.json").exists():
+    if roi != "auto" and (not SAFE_NAME.match(roi) or not (ROI_DIR / f"{roi}.json").exists()):
         raise HTTPException(400, f"ROI 설정 '{roi}'가 없습니다. calibrate.html에서 먼저 만드세요.")
     suffix = "." + re.sub(r"[^A-Za-z0-9]", "", (video.filename or "v.mp4").rsplit(".", 1)[-1])[:5]
     vid_path = UPLOAD_DIR / f"{uuid.uuid4().hex[:12]}{suffix}"
@@ -130,7 +131,7 @@ def _local_file(rel: str) -> Path:
 
 @app.post("/api/videos/local")
 async def local_video(req: LocalVideoReq):
-    if not SAFE_NAME.match(req.roi) or not (ROI_DIR / f"{req.roi}.json").exists():
+    if req.roi != "auto" and (not SAFE_NAME.match(req.roi) or not (ROI_DIR / f"{req.roi}.json").exists()):
         raise HTTPException(400, f"ROI 설정 '{req.roi}'가 없습니다.")
     job = Job(_local_file(req.video), _local_file(req.srt) if req.srt else None, req.roi, asyncio.get_running_loop(), cache=req.cache, stt_sample=max(0, min(req.stt_sample, 9)))
     jobs[job.id] = job
@@ -261,6 +262,20 @@ async def classify(req: ClassifyReq):
     if res is None:
         raise HTTPException(503, llm.status.get("error") or "해설 분류 실패")
     return {"rules": res}
+
+
+class RouteReq(BaseModel):
+    question: str
+    cards: list[dict]  # [{"id","name"}]
+
+
+@app.post("/api/route")
+async def route(req: RouteReq):
+    """질문에 맞는 규칙 카드 고르기 — 설명은 프론트가 카드 문장 그대로 보여 줌 (7B 모델이 규칙을 지어내지 않게)"""
+    ids = await llm.route_question(req.question[:300], req.cards)
+    if ids is None:
+        raise HTTPException(503, llm.status.get("error") or "카드 고르기 실패")
+    return {"ids": ids}
 
 
 class AskReq(BaseModel):
