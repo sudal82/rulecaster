@@ -82,8 +82,15 @@ def _load_model(WhisperModel, name: str):
 
     try:
         if sys.platform == "win32":
-            ctypes.CDLL("cublas64_12.dll")
-        return WhisperModel(name, device="cuda", compute_type="float16")
+            for d in (Path(os.getenv("LOCALAPPDATA", "")) / "Programs/Ollama/lib/ollama/cuda_v12",):
+                if (d / "cublas64_12.dll").exists():
+                    os.add_dll_directory(str(d))
+                    os.environ["PATH"] = f"{d}{os.pathsep}{os.environ['PATH']}"
+                    ctypes.CDLL(str(d / "cublas64_12.dll"))
+                    break
+            else:
+                ctypes.CDLL("cublas64_12.dll")
+        return WhisperModel(name, device="cuda", compute_type="int8_float16")
     except Exception as e:
         log.info("Whisper GPU 사용 불가 → CPU로 실행 (%s)", e)
         return WhisperModel(name, device="cpu", compute_type="int8", cpu_threads=8)

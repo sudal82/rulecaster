@@ -157,7 +157,7 @@ async def ws_live(ws: WebSocket):
     await ws.accept()
     first = await ws.receive_json()
     roi = first.get("roi", "auto")
-    if roi != "auto" and (not SAFE_NAME.match(roi) or not (ROI_DIR / f"{roi}.json").exists()):
+    if roi not in ("auto", "none") and (not SAFE_NAME.match(roi) or not (ROI_DIR / f"{roi}.json").exists()):
         await ws.send_json({"type": "error", "message": f"점수판 설정 '{roi}'가 없습니다."})
         await ws.close()
         return
@@ -354,6 +354,11 @@ def _html_with_version(name: str) -> HTMLResponse:
 @app.get("/")
 def index():
     return _html_with_version("index.html")
+
+
+@app.get("/listen.html")
+def listen_page():
+    return _html_with_version("listen.html")  # 해설 우선 화면
 
 
 @app.get("/eval.html")

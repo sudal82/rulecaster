@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RuleCaster</title>
+  <style>
+    :root { --bg: #0d1620; --panel: #14212f; --panel2: #1b2c3d; --line: #2b3f54; --ink: #f2efe6; --muted: #a5b4c3; --accent: #f2b632; --accent-ink: #1c1503; --blue: #7db9f2; --green: #63c48b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif; line-height: 1.5; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    [hidden] { display: none !important; }
+    header { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+    .brand { font-size: 22px; font-weight: 800; }
+    .brand small { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 8px; }
+    .src { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+    .b { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 9px 14px; font-weight: 600; }
+    .b.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .b:disabled { opacity: .45; cursor: not-allowed; }
+    .b:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 16px; padding: 16px 20px 24px; max-width: 1500px; margin: 0 auto; }
+    @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding: 12px 16px; } }
+    .step { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 16px 20px; margin-bottom: 12px; transition: border-color .3s; }
+    .step.lit { border-color: var(--accent); }
+    .lab { font-size: 14px; color: var(--muted); display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+    .lab b { color: var(--accent); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+    .dot.live { background: #ff5d5d; animation: pulse 1.4s infinite; }
+    @keyframes pulse { 50% { opacity: .35; } }
+    @media (prefers-reduced-motion: reduce) { .dot.live { animation: none; } }
+    #heard { font-size: clamp(20px, 2.2vw, 30px); min-height: 1.6em; }
+    #heard .old { color: #74879a; font-size: .72em; display: block; }
+    #heard .ing { color: var(--muted); }
+    #heard mark { background: rgba(242, 182, 50, .28); color: inherit; border-radius: 5px; padding: 0 3px; }
+    #sit { font-size: clamp(32px, 4.2vw, 58px); font-weight: 800; line-height: 1.2; }
+    #sitx { color: var(--blue); min-height: 1.5em; }
+    #line { font-size: clamp(22px, 2.5vw, 34px); font-weight: 700; line-height: 1.4; }
+    #extra { font-size: 20px; color: var(--accent); margin-top: 6px; }
+    #detail { font-size: 18px; color: #d7dde3; margin-top: 10px; }
+    #ref { font-size: 14px; color: var(--muted); margin-top: 10px; }
+    aside { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .box { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+    .box h2 { margin: 0 0 8px; font-size: 16px; }
+    #log { list-style: none; margin: 0; padding: 0; max-height: 46vh; overflow: auto; }
+    #log li { border-top: 1px solid var(--line); padding: 8px 0; }
+    #log button { background: none; border: 0; text-align: left; padding: 0; width: 100%; }
+    #log .n { font-weight: 700; } #log .t { color: var(--muted); font-size: 13px; float: right; }
+    #log .q { color: var(--muted); font-size: 14px; }
+    form { display: flex; gap: 8px; }
+    input { flex: 1; min-width: 0; font: inherit; color: inherit; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+    #ans { white-space: pre-wrap; font-size: 15px; margin-top: 8px; color: #d7dde3; }
+    #msg { color: var(--muted); font-size: 14px; padding: 0 20px; max-width: 1500px; margin: 10px auto 0; }
+    #tab { width: 100%; border-radius: 12px; background: #000; margin-bottom: 12px; max-height: 40vh; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">⚾ RuleCaster<small>해설을 듣고, 상황을 알아채고, 규칙을 설명해요</small></div>
+    <div class="src">
+      <button class="b" id="demoBtn">▶ 시연 보기</button>
+      <button class="b" id="micBtn">🎤 해설 듣기 (마이크)</button>
+      <button class="b" id="tabBtn">📺 중계 탭 듣기</button>
+    </div>
+  </header>
+  <p id="msg">▶ 시연 보기: 가상 중계 해설을 소리로 들려주며 동작을 보여줘요. 🎤 마이크: TV나 노트북에서 나오는 실제 해설을 들어요(크롬).</p>
+  <main>
+    <section>
+      <video id="tab" playsinline muted hidden></video>
+      <div class="step" id="s1">
+        <div class="lab"><span class="dot" id="dot"></span><b>1</b> 들은 해설</div>
+        <div id="heard" aria-live="polite"></div>
+      </div>
+      <div class="step" id="s2">
+        <div class="lab"><b>2</b> 알아챈 상황</div>
+        <div id="sit">–</div>
+        <div id="sitx"></div>
+      </div>
+      <div class="step" id="s3">
+        <div class="lab"><b>3</b> 설명</div>
+        <div id="line">해설이 들리면 여기에 설명이 나와요.</div>
+        <div id="extra"></div>
+        <div id="detail"></div>
+        <div id="ref"></div>
+      </div>
+    </section>
+    <aside>
+      <div class="box"><h2>지금까지의 상황</h2><ul id="log"></ul></div>
+      <div class="box"><h2>질문하기</h2>
+        <form id="qf"><input id="q" placeholder="예: 방금 왜 아웃이야? / 태그 업이 뭐야?" autocomplete="off" aria-label="질문" /><button class="b">묻기</button></form>
+        <div id="ans"></div>
+      </div>
+    </aside>
+  </main>
+  <script src="js/rules.js"></script>
+  <script src="js/glossary.js"></script>
+  <script src="js/official.js"></script>
+  <script src="js/commentary.js"></script>
+  <script src="js/situation.js"></script>
+  <script src="js/live.js"></script>
+  <script src="js/listen.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+/**
+ * 해설에서 들은 경기 상황(아웃·주자·볼카운트)을 기억하고, 상황별 한 줄 설명을 만듦 (점수판 없이)
+ */
+const Situation = (() => {
+  const OUT = [[/무사|노\s?아웃/, 0], [/원\s?아웃|1\s?사(?!구)|1\s?아웃/, 1], [/투\s?아웃|2\s?사(?!구)|2\s?아웃|투아우/, 2]];
+  const NUM = { 원: 1, 투: 2, 쓰리: 3, 스리: 3, 노: 0, 1: 1, 2: 2, 3: 3, 0: 0 };
+
+  function create() {
+    let s = {};
+    return {
+      get: () => s,
+      reset: () => (s = {}),
+      hear(text) {
+        for (const [re, n] of OUT) if (re.test(text)) s.outs = n;
+        if (/만루|모든 베이스/.test(text)) s.bases = "만루";
+        else if (/(주자|자자)[^.]{0,6}1\s?[,·\s]\s?2루|1\s?[,·]\s?2루|1루와 2루/.test(text)) s.bases = "주자 1·2루";
+        else if (/1\s?[,·]\s?3루|1루와 3루/.test(text)) s.bases = "주자 1·3루";
+        else if (/2\s?[,·]\s?3루|2루와 3루/.test(text)) s.bases = "주자 2·3루";
+        else if (/주자\s?(는\s?)?([123])루|([123])루\s?주자|([무원투12])\s?(사|아웃)\s?(에\s?)?(주자\s?)?([123])루/.test(text)) {
+          const m = text.match(/([123])루/);
+          if (m) s.bases = `주자 ${m[1]}루`;
+        } else if (/주자\s?(는\s?)?없|주자 없는/.test(text)) s.bases = "주자 없음";
+        if (/풀\s?카운트/.test(text)) s.count = "3볼 2스트라이크";
+        const c = text.match(/(노|원|투|쓰리|스리|[0-3])\s?볼\s?(노|원|투|[0-2])\s?스트라이크/) || text.match(/(노|원|투|쓰리|스리) 앤 (노|원|투)/);
+        if (c) s.count = `${NUM[c[1]]}볼 ${NUM[c[2]]}스트라이크`;
+        return s;
+      },
+      /** 상황이 일어난 뒤 달라지는 것 */
+      after(type) {
+        s.count = undefined;
+        const out = ["strikeout", "ground_out", "fly_out", "field_out", "sac_bunt", "sac_fly", "force_out", "infield_fly"].includes(type) ? 1 : type === "double_play" ? 2 : 0;
+        if (out && s.outs != null) s.outs = s.outs + out >= 3 ? undefined : s.outs + out;
+        if (type === "home_run") s.bases = "주자 없음";
+        if (type === "inning_end") s = {};
+      },
+      text: () => [s.outs != null ? ["무사", "1사", "2사"][s.outs] : null, s.bases, s.count].filter(Boolean).join(" · "),
+    };
+  }
+
+  const LINE = {
+    strikeout: "세 번째 스트라이크! 타자는 삼진(스트라이크 아웃)으로 물러나요.",
+    walk: "볼 4개로 볼넷! 타자는 아웃될 염려 없이 1루로 나가요.",
+    hbp: "투구에 맞아 사구! 타자는 1루로 나가고, 자리를 비워 줘야 하는 주자는 진루해요.",
+    hit: "안타! 야수가 처리하지 못해 타자가 안전하게 베이스에 나갔어요.",
+    home_run: "홈런! 타구가 펜스를 넘어 타자와 나가 있던 주자가 모두 득점해요.",
+    ground_out: "땅볼 아웃! 타자가 1루에 닿기 전에 공을 잡은 야수가 1루에 태그했어요.",
+    fly_out: "플라이 아웃! 땅에 닿기 전에 타구를 잡으면 타자는 아웃이에요.",
+    field_out: "타구 아웃! 플라이 볼이 잡혔거나 1루에 닿기 전에 태그됐어요.",
+    double_play: "더블 플레이(병살)! 연결된 동작으로 두 명을 아웃시켰어요.",
+    sac_bunt: "희생번트! 타자는 아웃되고 주자를 다음 베이스로 보냈어요.",
+    sac_fly: "희생플라이! 플라이 볼이 잡힌 뒤 주자가 홈에 들어왔어요.",
+    stolen_base: "도루! 주자가 안타나 실책의 도움 없이 다음 베이스로 갔어요.",
+    wild_pitch: "폭투! 포수가 보통 수비로 처리할 수 없는 투구라 주자가 진루해요.",
+    dropped_third_strike: "낫아웃! 포수가 제3스트라이크를 잡지 못해 타자가 1루로 뛸 수 있어요.",
+    infield_fly: "인필드 플라이! 선고되는 순간 타자는 아웃이에요.",
+    balk: "보크! 투수의 반칙투구행위로 모든 주자가 한 베이스씩 진루해요.",
+    tag_up: "태그 업(리터치)! 플라이 볼이 잡힌 뒤 주자가 베이스를 밟고 출발했어요.",
+    force_out: "포스 아웃! 꼭 진루해야 하는 주자보다 먼저 그 베이스에 태그했어요.",
+    error: "실책! 처리할 수 있는 공을 놓치거나 잘못 던져 주자가 살았어요.",
+    inning_end: "3아웃으로 공수교대! 공격과 수비가 바뀌어요.",
+    video_review: "비디오 판독! 판정을 영상으로 다시 확인해요. 구단당 2번 신청할 수 있어요.",
+    foul: "파울 볼! 2스트라이크 전이면 스트라이크로 세어요.",
+    foul_two_strike: "2스트라이크 뒤의 파울 볼은 스트라이크로 세지 않아요.",
+    pitch_clock: "피치클락 위반! 투수·포수가 위반하면 볼, 타자가 위반하면 스트라이크예요.",
+    abs: "자동 투구 판정 시스템(ABS)이 볼과 스트라이크를 판정해요.",
+  };
+  /** 들은 상황을 이용한 덧붙임 */
+  function extra(type, s) {
+    if (type === "walk" || type === "hbp") {
+      if (s.bases === "만루") return "만루라서 3루 주자가 밀려 들어와 1점이 나요(밀어내기).";
+      if (s.bases === "주자 1루") return "1루 주자는 자리를 비워 줘야 해서 2루로 가요.";
+      if (s.bases === "주자 1·2루") return "1·2루 주자가 한 베이스씩 밀려 만루가 돼요.";
+      if (s.bases === "주자 2루" || s.bases === "주자 3루") return "1루가 비어 있어 주자는 그대로예요.";
+    }
+    if (type === "strikeout" && s.outs === 2) return "2사였으니 3아웃, 이닝이 끝나요.";
+    if (type === "sac_bunt" && s.outs === 2) return "";
+    if (type === "infield_fly") return s.bases ? `${s.outs === 1 ? "1사" : "무사"} ${s.bases} 상황이라 조건에 맞아요.` : "";
+    if (type === "home_run" && s.bases) return { 만루: "만루 홈런이라 4점이에요.", "주자 없음": "주자가 없어 1점이에요.", "주자 1루": "주자 한 명과 함께 2점이에요.", "주자 2루": "주자 한 명과 함께 2점이에요.", "주자 3루": "주자 한 명과 함께 2점이에요.", "주자 1·2루": "주자 두 명과 함께 3점이에요.", "주자 1·3루": "주자 두 명과 함께 3점이에요.", "주자 2·3루": "주자 두 명과 함께 3점이에요." }[s.bases] || "";
+    if (type === "double_play" && s.bases === "주자 1루") return "1루 주자가 2루로 꼭 가야 해서, 2루와 1루에서 차례로 아웃시킬 수 있어요.";
+    return "";
+  }
+  return { create, LINE, extra };
+})();

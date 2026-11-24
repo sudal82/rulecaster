@@ -43,7 +43,7 @@ const LiveInput = (() => {
       g.drawImage(video, c.x * W, c.y * H, c.w * W, c.h * H, 0, 0, cv.width, cv.height);
       cv.toBlob(async (b) => b && ws.readyState === 1 && ws.send(pack(0, t, await b.arrayBuffer())), "image/jpeg", 0.9);
     };
-    const timer = setInterval(grab, 1000 / FPS);
+    const timer = roi === "none" ? null : setInterval(grab, 1000 / FPS);
 
     // 소리: 16kHz 모노 PCM, 0.5초씩
     let ctx = null;

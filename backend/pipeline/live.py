@@ -49,6 +49,10 @@ class LiveJob(Job):
         self.closed = False
 
     def start(self):
+        if self.roi_name == "none":  # 해설만 듣기
+            threading.Thread(target=self._drop_frames, daemon=True).start()
+            threading.Thread(target=self._run_stt, daemon=True).start()
+            return
         threading.Thread(target=self._run_auto if self.roi_name == "auto" else lambda: self._run_frames(load_roi(ROI_DIR / f"{self.roi_name}.json")), daemon=True).start()
         threading.Thread(target=self._run_stt, daemon=True).start()
 
@@ -69,6 +73,10 @@ class LiveJob(Job):
         self.closed = True
         self.frames.put(None)
         self.pcm.put(None)
+
+    def _drop_frames(self):
+        while self.frames.get() is not None:
+            pass
 
     def _next_frame(self):
         while True:
@@ -145,7 +153,7 @@ class LiveJob(Job):
                         continue
                 if n >= RATE:
                     audio = np.concatenate(buf).astype(np.float32) / 32768.0
-                    segs, _ = model.transcribe(audio, language="ko", vad_filter=True, beam_size=2, temperature=0.0, condition_on_previous_text=False, log_prob_threshold=None, no_speech_threshold=None)
+                    segs, _ = model.transcribe(audio, language="ko", vad_filter=True, beam_size=5, temperature=0.0, condition_on_previous_text=False, log_prob_threshold=None, no_speech_threshold=None)
                     for s in segs:
                         text = stt_mod.normalize(s.text.strip())
                         if text:
