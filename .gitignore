@@ -5,3 +5,5 @@ backend/data/uploads/
 tools/out/
 videos/
 backend/data/cache/
+
+data_ext/
