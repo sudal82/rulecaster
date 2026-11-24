@@ -30,7 +30,9 @@ log = logging.getLogger(__name__)
 
 
 class Job:
-    def __init__(self, video: Path, srt: Path | None, roi_name: str, loop: asyncio.AbstractEventLoop, cache: bool = False, stt_sample: int = 0):
+    hidden_rate = 0.0  # 점수판이 안 보이는 시간을 합치기 시간으로 셀 비율 (저장 영상 0 — 리플레이를 한 플레이로 봄)
+
+    def __init__(self, video: Path | None, srt: Path | None, roi_name: str, loop: asyncio.AbstractEventLoop, cache: bool = False, stt_sample: int = 0):
         self.id = uuid.uuid4().hex[:10]
         self.stt_sample = stt_sample
         self.video, self.srt, self.roi_name, self.loop, self.cache = video, srt, roi_name, loop, cache
@@ -157,7 +159,7 @@ class Job:
                         self.publish({"type": "kgraphic", "t": round(t, 2), "text": k_text})
                     last_k_t = t
                 # 합치기 시간은 '스코어보드가 보이는 시간'만 셈 (리플레이 공백은 한 플레이 안으로 봄)
-                merger.tick(dt, visible=s is not None)
+                merger.tick(dt if s is not None else dt * self.hidden_rate, visible=s is not None or self.hidden_rate > 0)
                 if s is None:  # 스코어보드 없는 화면(그래픽·리플레이 등) → 건너뜀
                     cand_key, cand_n = None, 0
                     progress(t)

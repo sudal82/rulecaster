@@ -234,7 +234,7 @@
       : `<span class="sub">호출 안 함${result.candidates.length ? " (OCR+STT로 충분)" : ""}</span>`;
 
     // 18종 규칙이 아니면 안타·아웃·홈런 같은 기본 플레이 설명 (입문 수준만)
-    const basic = !result.event && app.level === "beginner" && !step.sttOnly ? Plays.basic(prev, cur, stt) : null;
+    const basic = !result.event && app.level === "beginner" && !step.sttOnly && !step.noStrikeout ? Plays.basic(prev, cur, stt) : null;
     if (basic) {
       const entry = { t: step.t, event: basic, vlm: { called: false }, state: cur, prev, stt, secondary: true };
       app.logs.push(entry);
@@ -394,6 +394,8 @@
     const feed = app.feed;
     const { steps, lag } = feed;
     // 스코어보드 스텝과 '해설만 있는 이벤트'를 시간 순서대로 섞어서 처리
+    // 실시간: 그 장면의 해설까지 받아쓴 뒤 판단 (소리가 없거나 많이 밀리면 최대 7초만 기다림)
+    const ready = (at) => !app.live || !app.live.hasAudio || feed.sttT >= at + lag || t - at > lag + 7;
     for (;;) {
       const cut = nextCut(t);
       if (cut) {
@@ -412,13 +414,13 @@
         });
         continue;
       }
-      const step = app.idx < steps.length && steps[app.idx].t + lag <= t ? steps[app.idx] : null;
+      const step = app.idx < steps.length && steps[app.idx].t + lag <= t && ready(steps[app.idx].t) ? steps[app.idx] : null;
       const seg = feed.kind === "live" ? nextSttOnlySeg(t) : null;
       if (!step && !seg) break;
       if (step && (!seg || step.t <= seg.start)) {
         app.idx++;
         const since = step.since ?? step.t;
-        if (feed.kind === "live" && feed.kDone.some((k) => k < step.t && since >= k - 4 && since <= k + 4)) step.noStrikeout = true;
+        if (feed.kind === "live" && feed.kDone.some((k) => (since >= k - 4 && since <= k + 4) || Math.abs(step.t - k) <= 4)) step.noStrikeout = true;
         processStep(step, silent && t - (step.t + lag) > 1.5);
       } else {
         feed.segIdx++;
@@ -442,6 +444,7 @@
       lag: LIVE_LAG,
       done: false,
       segIdx: 0,
+      sttT: -1, // 해설을 받아쓴 시각 (실시간)
       k: [], // 탈삼진 그래픽 시각
       kIdx: 0,
       kDone: [],
@@ -482,6 +485,10 @@
     if (m.type === "step") {
       feed.steps.push({ t: m.t, since: m.since, state: m.state });
       feed.analyzedT = Math.max(feed.analyzedT, m.t);
+    } else if (m.type === "stt_t") {
+      feed.sttT = m.t;
+    } else if (m.type === "searching") {
+      el.progress.textContent = "점수판을 아직 못 찾았어요. 중계 영상이 화면에 꽉 차지 않으면 '영상 영역 맞추기'로 영상 부분을 드래그해 주세요.";
     } else if (m.type === "roi") {
       el.progress.textContent = `점수판 모양: ${m.name} (자동)`;
     } else if (m.type === "kgraphic") {
@@ -509,7 +516,75 @@
   /** 내 PC에 있는 영상 바로 열기: index.html?video=videos/이름.mp4&roi=tving (시연용, 분석 결과 재사용) */
   const loadLocal = (path, roi) => loadVideo(null, null, { path, roi });
 
+  /* ---------------- 실시간 중계 ---------------- */
+  async function startLive(stream = null) {
+    stopLive();
+    setPlaying(false);
+    if (app.ws) app.ws.close();
+    el.progress.textContent = "중계가 나오는 탭을 고르고 '탭 오디오 공유'를 켜 주세요";
+    el.video.removeAttribute("src");
+    app.videoMode = true;
+    el.stage.classList.add("has-video");
+    const feed = liveFeed(null);
+    app.feed = feed;
+    resetFeed();
+    app.t = 0;
+    try {
+      app.live = await LiveInput.start({
+        roi: el.roi.value || "auto", video: el.video, stream,
+        onMessage: (m) => onLiveMessage(feed, m),
+        onEnd: () => {
+          app.live = null;
+          setPlaying(false);
+          $("#liveBtn").textContent = "📺 실시간 중계 보기";
+          $("#cropBtn").hidden = true;
+          el.progress.textContent = "실시간 보기를 끝냈어요";
+        },
+      });
+    } catch (e) {
+      el.progress.textContent = e.name === "NotAllowedError" ? "화면 공유를 취소했어요" : `⚠ 실시간 시작 실패: ${e.message}`;
+      return;
+    }
+    $("#liveBtn").textContent = "■ 실시간 끝내기";
+    $("#cropBtn").hidden = false;
+    el.progress.textContent = `점수판을 찾는 중…${app.live.hasAudio ? "" : " (소리가 공유되지 않아 해설 없이 점수판만 봐요)"}`;
+    setPlaying(true);
+  }
+  function stopLive() {
+    if (app.live) app.live.stop();
+  }
+
+  /** 공유 화면에서 영상 부분을 드래그로 지정 */
+  function pickCrop() {
+    const box = document.createElement("div"), sel = document.createElement("div");
+    box.className = "crop-layer";
+    sel.className = "crop-sel";
+    box.append(sel);
+    el.stage.append(box);
+    let a = null;
+    const at = (e) => {
+      // 영상이 stage 안에서 비율 맞춰(contain) 그려지는 부분 기준 0~1
+      const r = el.video.getBoundingClientRect(), k = Math.min(r.width / el.video.videoWidth, r.height / el.video.videoHeight);
+      const w = el.video.videoWidth * k, h = el.video.videoHeight * k, x0 = r.left + (r.width - w) / 2, y0 = r.top + (r.height - h) / 2;
+      return { x: Math.min(1, Math.max(0, (e.clientX - x0) / w)), y: Math.min(1, Math.max(0, (e.clientY - y0) / h)), px: e.clientX, py: e.clientY };
+    };
+    box.onpointerdown = (e) => ((a = at(e)), box.setPointerCapture(e.pointerId));
+    box.onpointermove = (e) => {
+      if (!a) return;
+      const r = box.getBoundingClientRect();
+      Object.assign(sel.style, { left: `${Math.min(a.px, e.clientX) - r.left}px`, top: `${Math.min(a.py, e.clientY) - r.top}px`, width: `${Math.abs(e.clientX - a.px)}px`, height: `${Math.abs(e.clientY - a.py)}px` });
+    };
+    box.onpointerup = (e) => {
+      const b = at(e);
+      box.remove();
+      if (!app.live || !a || Math.abs(b.x - a.x) < 0.1 || Math.abs(b.y - a.y) < 0.1) return;
+      app.live.crop = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
+      el.progress.textContent = "영상 영역을 맞췄어요. 점수판을 다시 찾는 중…";
+    };
+  }
+
   async function loadVideo(videoFile, srtFile, local = null) {
+    stopLive();
     setPlaying(false);
     if (app.ws) app.ws.close();
     el.video.src = local ? `/${local.path}` : URL.createObjectURL(videoFile);
@@ -543,7 +618,9 @@
 
   function tick(now) {
     if (!app.playing) return;
-    if (app.videoMode) {
+    if (app.live) {
+      advanceTo(app.live.now());
+    } else if (app.videoMode) {
       advanceTo(el.video.currentTime);
       if (el.video.ended) return setPlaying(false);
     } else {
@@ -559,7 +636,7 @@
   function setPlaying(on) {
     app.playing = on;
     el.play.textContent = on ? "❚❚ 일시정지" : "▶ 재생";
-    if (app.videoMode) on ? el.video.play() : el.video.pause();
+    if (app.videoMode && (el.video.src || el.video.srcObject)) on ? el.video.play() : el.video.pause();
     if (on) {
       if (!app.videoMode && app.t >= app.feed.duration) {
         resetFeed();
@@ -665,7 +742,7 @@
   };
   // 탭이 백그라운드여도 영상은 계속 재생되므로 timeupdate로도 진행 (rAF는 백그라운드에서 멈춤)
   el.video.ontimeupdate = () => {
-    if (app.videoMode && !el.video.seeking && el.video.currentTime > app.t) advanceTo(el.video.currentTime);
+    if (app.videoMode && !app.live && !el.video.seeking && el.video.currentTime > app.t) advanceTo(el.video.currentTime);
   };
   el.video.onended = () => app.playing && setPlaying(false);
   el.speed.onchange = () => {
@@ -716,12 +793,24 @@
     e.target.value = "";
   };
 
+  $("#liveBtn").onclick = () => (app.live ? stopLive() : startLive());
+  $("#cropBtn").onclick = pickCrop;
+
   /* ---------------- 시작 ---------------- */
   el.seek.max = app.feed.duration;
   advanceTo(0);
   Api.init().then(() => {
     renderBackendStatus();
     const q = new URLSearchParams(location.search);
+    // 시험용: ?simlive=videos/이름.mp4 → 녹화 영상을 재생하며 화면 공유처럼 실시간으로 보냄
+    if (q.get("simlive")) {
+      const v = document.createElement("video");
+      v.src = `/${q.get("simlive")}`;
+      v.muted = q.get("sound") !== "1";
+      v.currentTime = +(q.get("from") || 0);
+      v.play().then(() => startLive(v.captureStream()));
+      window.__sim = v;
+    }
     if (q.get("video")) loadLocal(q.get("video"), q.get("roi") || "auto");
   });
   // 30초마다 백엔드 상태 갱신 (LLM이 일시적으로 꺼졌다가 복구되면 다시 사용)

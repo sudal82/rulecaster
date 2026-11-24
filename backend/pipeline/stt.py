@@ -86,7 +86,7 @@ def _load_model(WhisperModel, name: str):
         return WhisperModel(name, device="cuda", compute_type="float16")
     except Exception as e:
         log.info("Whisper GPU 사용 불가 → CPU로 실행 (%s)", e)
-        return WhisperModel(name, device="cpu", compute_type="int8")
+        return WhisperModel(name, device="cpu", compute_type="int8", cpu_threads=8)
 
 
 def _ts(s: str) -> float:

@@ -54,6 +54,7 @@ const Explain = (() => {
       const r = same(s, p) && runs(s, p) > 0 ? `, +${runs(s, p)}점` : "";
       return name === "안타" ? `안타! 수비가 아웃시키기 전에 타자가 1루에 도착했어요 (${basesText(s)}${r}).` : `${name}! 한 번에 ${name[0]}루까지 갔어요 (${basesText(s)}${r}).`;
     },
+    home_run: (s, p) => `홈런! 공이 담장을 넘어 타자와 주자가 모두 홈으로 들어와요${same(s, p) && runs(s, p) > 0 ? ` (+${runs(s, p)}점)` : ""}.`,
     inning_end: (s) => `아웃 3개가 되어 공격과 수비가 바뀌어요. 이제 ${half(s)}.`,
   };
 

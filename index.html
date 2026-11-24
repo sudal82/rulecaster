@@ -23,6 +23,8 @@
         <button data-level="beginner" class="on">입문</button>
         <button data-level="intermediate">중급</button>
       </div>
+      <button class="btn primary" id="liveBtn" title="중계가 나오는 탭이나 창을 공유하면 실시간으로 규칙을 설명해요">📺 실시간 중계 보기</button>
+      <button class="btn ghost" id="cropBtn" hidden title="공유한 화면에서 중계 영상 부분만 드래그로 지정">영상 영역 맞추기</button>
       <label class="btn ghost file-btn" title="영상과 함께 해설 자막(.srt)을 같이 선택할 수 있어요">
         🎬 영상 불러오기
         <input type="file" id="videoInput" accept="video/*,.srt" multiple hidden />
@@ -152,6 +154,7 @@
   <script src="js/rules.js"></script>
   <script src="js/learned.js"></script>
   <script src="js/glossary.js"></script>
+  <script src="js/live.js"></script>
   <script src="js/explain.js"></script>
   <script src="js/plays_model.js"></script>
   <script src="js/plays.js"></script>

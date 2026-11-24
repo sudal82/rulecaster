@@ -31,6 +31,7 @@ from pydantic import BaseModel
 from config import CAPTION_AI, CAPTION_MODE, FRONTEND_DIR, ROI_DIR, RULEBOOK_DIR, UPLOAD_DIR, USE_CLASSIFIER, USE_VLM
 from pipeline import llm
 from pipeline.jobs import Job, grab_frames
+from pipeline.live import LiveJob
 from pipeline.rag import RuleIndex
 from pipeline.scoreboard import ocr_available
 from pipeline.stt import whisper_available
@@ -148,6 +149,39 @@ def frame(vid: str, t: float = 0.0, w: int = 1280):
     if not imgs:
         raise HTTPException(404, "프레임 없음")
     return Response(imgs[0], media_type="image/jpeg")
+
+
+@app.websocket("/ws/live")
+async def ws_live(ws: WebSocket):
+    """실시간 화면 공유: 브라우저가 프레임·소리를 보내고, 같은 연결로 분석 결과를 받음 (이 PC에서만 접속)"""
+    await ws.accept()
+    first = await ws.receive_json()
+    roi = first.get("roi", "auto")
+    if roi != "auto" and (not SAFE_NAME.match(roi) or not (ROI_DIR / f"{roi}.json").exists()):
+        await ws.send_json({"type": "error", "message": f"점수판 설정 '{roi}'가 없습니다."})
+        await ws.close()
+        return
+    job = LiveJob(roi, asyncio.get_running_loop())
+    _, q = job.subscribe()
+    job.start()
+
+    async def pump():
+        while True:
+            await ws.send_json(await q.get())
+
+    task = asyncio.create_task(pump())
+    try:
+        while True:
+            m = await ws.receive()
+            if m.get("type") == "websocket.disconnect":
+                break
+            if m.get("bytes"):
+                job.feed(m["bytes"])
+    except WebSocketDisconnect:
+        pass
+    finally:
+        task.cancel()
+        job.close()
 
 
 @app.websocket("/ws/videos/{vid}")

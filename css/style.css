@@ -184,3 +184,9 @@ a.btn { text-decoration: none; color: inherit; }
 .chat-form input { flex: 1; min-width: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
 
 .foot { color: var(--muted); font-size: 12px; text-align: center; padding: 8px 16px 20px; }
+
+/* 실시간: 영상 영역 지정 */
+.crop-layer { position: absolute; inset: 0; cursor: crosshair; background: rgba(0,0,0,.25); z-index: 30; }
+.crop-sel { position: absolute; border: 2px dashed var(--accent); background: rgba(255,200,40,.15); }
+/* 밝은 중계 화면 위에서도 예고 자막이 읽히게 */
+.stage.has-video .hint { background: rgba(10, 24, 44, .88); }

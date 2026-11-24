@@ -26,7 +26,7 @@ const Plays = (() => {
   const W = {
     home_run: /홈런|호런|투런|쓰리런|담장을? ?넘|넘어갑니다/,
     hit: /안타|한타|안탈|2루타|3루타|적시타|빠져나|앞에 떨어|뺍니다/,
-    ground_out: /땅볼|땅벌|바운드|1루에서|1루로|베이스 ?터치|직접 처리/,
+    ground_out: /땅볼|땅벌|바운드|1루에서|1루로|일로 |베이스 ?터치|직접 처리/,
     fly_out: /뜬 ?공|떴습니다|플라이|파울 ?라인|좌익수|중견수|우익수|중견|뻗어|잡힙니다|워닝/,
     error: /실책|에러|악송구|놓치|놓쳤|빠트|빠뜨/,
   };
@@ -36,7 +36,8 @@ const Plays = (() => {
    */
   function basic(prev, cur, stt = "") {
     if (/비디오 ?판독/.test(stt)) return { type: "video_review", conf: 0.8, ocr: [], stt: ["'비디오 판독'"], related: [], also: [] };
-    const p = prev && cur && prev !== cur ? probs(prev, cur) : null;
+    // 다음 타자의 투구가 이미 진행됐으면 화면에 안 나온 타석 → 설명하지 않음 (편집으로 건너뜀)
+    const p = prev && cur && prev !== cur && cur.balls + cur.strikes <= 1 ? probs(prev, cur) : null;
     if (!p) return null;
     const bump = (re, v) => (re.test(stt) ? 1 - (1 - v) * 0.4 : v);
     const hit = p.single + p.double + p.triple, out = p.field_out + p.fielders_choice;
