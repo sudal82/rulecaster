@@ -205,6 +205,12 @@ class ScoreboardReader:
         """GameState를 반환. 스코어보드가 없는 화면(그래픽·리플레이 등)이면 None."""
         regions = self.roi["regions"]
 
+        # 카운트 숫자도 화살표 색도 없는 그래픽(SBS)용: 바탕색이 맞을 때만 스코어보드로 봄 (ROI에 presence가 있을 때만 동작)
+        for p in self.roi.get("presence", []):
+            hsv = cv2.cvtColor(_crop(frame, p["box"]), cv2.COLOR_BGR2HSV)
+            if cv2.inRange(hsv, np.array(p["hsv_min"]), np.array(p["hsv_max"])).mean() < 255 * p.get("ratio", 0.9):
+                return None
+
         # 카운트가 숫자로 표시되는 방송(예: TVING): 매 프레임 OCR, 못 읽으면 스코어보드 없는 화면
         count = None
         if "count" in regions:

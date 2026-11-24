@@ -121,6 +121,30 @@ const Eval = (() => {
       // eval_results/test8_ground_truth.json — v8 커밋 후, 시스템 결과를 보기 전에 작성
       truth: [[11, "inning_end"], [41, "strikeout"], [45, "strikeout"], [45, "inning_end"], [138, "inning_end"], [191, "inning_end"], [234, "inning_end"]],
     },
+    test9a: {
+      name: "9차 시험 a (PO 2차전 KIA vs 삼성 5~10분, 새 그래픽)",
+      video: "videos/po2_5to10min.mp4",
+      srt: null,
+      roi: "tving_po2",
+      // eval_results/test9a_ground_truth.json — 방식 고정 후, 시스템 결과를 보기 전에 작성
+      truth: [[15, "sac_bunt"], [195, "inning_end"], [223, "strikeout"], [244, "inning_end"], [279, "walk"], [287, "hbp"]],
+    },
+    test9b: {
+      name: "9차 시험 b (준PO 2차전 LG vs KIA 5~10분, SBS 제작 새 그래픽)",
+      video: "videos/spo2_5to10min.mp4",
+      srt: null,
+      roi: "sbs",
+      // eval_results/test9b_ground_truth.json — 방식 고정 후, 시스템 결과를 보기 전에 작성
+      truth: [[116, "inning_end"], [153, "hbp"], [169, "inning_end"], [208, "strikeout"], [270, "inning_end"], [283, "strikeout"], [299, "strikeout"]],
+    },
+    test9c: {
+      name: "9차 시험 c (WC 1차전 두산 vs LG 5~10분, 하단 스코어바)",
+      video: "videos/wc1_5to10min.mp4",
+      srt: null,
+      roi: "tving",
+      // eval_results/test9c_ground_truth.json — 방식 고정 후, 시스템 결과를 보기 전에 작성
+      truth: [[28, "walk"], [80, "strikeout"], [96, "strikeout"], [142, "strikeout"], [166, "inning_end"], [192, "strikeout"], [207, "inning_end"], [214, "walk"], [241, "stolen_base"], [264, "inning_end"], [270, "strikeout"], [291, "strikeout"]],
+    },
   };
 
   /* ---------- 데이터 준비: 백엔드에서 스코어보드 스텝 + 해설 받기 ---------- */
