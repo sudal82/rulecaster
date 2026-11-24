@@ -236,6 +236,18 @@ const Engine = (() => {
         }
       }
     }
+    // opts.lr: 점수판 확률 × 해설 우도비 (베이즈, 결합_계획.md). 점수판 후보가 있는 6종만, 옛 결합값을 대체
+    if (lp && opts.lr) {
+      const ev = (id) => {
+        const k = kw.find(([x]) => x === id);
+        if (k) return k[1] >= 0.6 ? "exact" : "fuzzy";
+        if (llmIds.some((x) => x.id === id)) return "fuzzy"; // LLM 분류는 세어 본 자료가 없어 약한 근거로 봄
+        return stt && (RULES[id].against || []).some((w) => stt.includes(w)) ? "against" : "none";
+      };
+      const w = Object.fromEntries(Learned.SIX.map((id) => [id, lp[id] * opts.lr[ev(id)]]));
+      const z = 1 - Learned.SIX.reduce((a, id) => a + lp[id], 0) + Object.values(w).reduce((a, b) => a + b, 0);
+      for (const id of Learned.SIX) if (cand[id] && cand[id].ocr.length) Object.assign(cand[id], { conf: w[id] / z, ev: ev(id), prior: lp[id] });
+    }
     // 공수교대는 다른 규칙과 겹치면 보조 정보로 밀어냄
     const rank = (c) => c.conf - (c.type === "inning_end" ? 0.1 : 0);
     return Object.values(cand).sort((a, b) => rank(b) - rank(a));

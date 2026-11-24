@@ -43,5 +43,74 @@ const EvalBatch = (() => {
       errors: Object.fromEntries(keys.map((k) => [k, r[k][modes[0]].errors.join(", ")])),
     };
   }
-  return { run, report, feed, cache };
+  /* ---------- 해설 결합 실험 (결합_계획.md) ----------
+   *   await EvalBatch.fusion()      // 경기 하나 빼기: 기존 / 학습+옛 식 / 학습+우도비
+   */
+  const GAMES = { ks4: ["real", "heldout", "test2", "test3"], ks5: ["test4"], ks3: ["test5"], ks2: ["test6"], ks1: ["test7"], po1: ["test8"] };
+  const EVS = ["exact", "fuzzy", "against", "none"];
+  const ONE = { exact: 1, fuzzy: 1, against: 1, none: 1 };
+  /** 점수판 후보마다 (해설 근거 종류, 그 규칙이 맞는지) */
+  async function samples(key, sample = 0) {
+    const f = await feed(key, sample), got = [], orig = Engine.detectAsync;
+    Engine.detectAsync = async (p, c, ...rest) => {
+      const r = await orig(p, c, ...rest);
+      const step = f.steps.find((x) => x.state === c);
+      if (step && p !== c) for (const x of r.candidates) if (x.ev) got.push({ key, t: step.t, type: x.type, ev: x.ev, prior: x.prior });
+      return r;
+    };
+    try {
+      await Eval.detectAll(f, "F", [], { learned: true, lr: ONE });
+    } finally {
+      Engine.detectAsync = orig;
+    }
+    const near = (g) => Eval.DATASETS[key].truth.filter(([t, y]) => y === g.type && Math.abs(t - g.t) <= Eval.TOL);
+    for (const g of got) {
+      const n = near(g);
+      // 같은 정답에 후보가 여럿이면 가장 가까운 하나만 '맞음', 나머지는 세지 않음
+      const best = n.some(([t]) => !got.some((h) => h !== g && h.type === g.type && Math.abs(h.t - t) < Math.abs(g.t - t)));
+      g.y = n.length ? (best ? 1 : null) : 0;
+    }
+    return got.filter((g) => g.y !== null);
+  }
+  function fitLR(S) {
+    const n = (y, e) => S.filter((s) => s.y === y && (e == null || s.ev === e)).length;
+    const table = Object.fromEntries(EVS.map((e) => [e, [n(1, e), n(0, e)]]));
+    const lr = Object.fromEntries(EVS.map((e) => [e, (n(1, e) + 1) / (n(1) + 4) / ((n(0, e) + 1) / (n(0) + 4))]));
+    return { table, lr };
+  }
+  const sum = (rs) => {
+    const T = { tp: 0, fp: 0, fn: 0 };
+    for (const r of rs) for (const k of ["tp", "fp", "fn"]) T[k] += r[k];
+    return `${((2 * T.tp) / (2 * T.tp + T.fp + T.fn)).toFixed(3)} (${T.tp}/${T.fp}/${T.fn})`;
+  };
+  async function fusion(sample = 0) {
+    await Api.init();
+    const keys = Object.values(GAMES).flat();
+    const S = [];
+    for (const k of keys) S.push(...(await samples(k, sample)));
+    const out = { all: fitLR(S), logo: {}, total: {}, per: {}, errors: {} };
+    const one = async (k, m, o) => {
+      const { events } = await Eval.detectAll(await feed(k, sample), m, [], o);
+      return Eval.score(Eval.DATASETS[k].truth, events);
+    };
+    const arms = { 기존: () => ({}), "학습+옛식": () => ({ learned: true }) };
+    for (const tau of [0.5, 0.4, 0.6]) arms[`학습+우도비@${tau}`] = (lr) => ({ learned: true, lr, tau });
+    const rows = {};
+    for (const [g, ks] of Object.entries(GAMES)) {
+      const { lr } = fitLR(S.filter((s) => !ks.includes(s.key)));
+      out.logo[g] = Object.fromEntries(Object.entries(lr).map(([k, v]) => [k, +v.toFixed(2)]));
+      for (const k of ks)
+        for (const [name, mk] of Object.entries(arms))
+          for (const m of ["F", "A"]) {
+            const r = await one(k, m, mk(lr));
+            (rows[`${m} ${name}`] ||= []).push(r);
+            if (m === "F" && (name === "기존" || name.endsWith("@0.5"))) ((out.errors[name] ||= {})[k] = r.rows.filter((x) => x.result !== "TP").map((x) => `${x.result} ${x.t.toFixed(0)} ${x.type}`));
+          }
+    }
+    for (const [k, v] of Object.entries(rows)) out.total[k] = sum(v);
+    for (const [name, mk] of Object.entries(arms)) out.total[`합성 F ${name}`] = sum([await one("synthetic", "F", mk(out.all.lr))]);
+    return out;
+  }
+
+  return { run, report, feed, cache, samples, fitLR, fusion };
 })();
