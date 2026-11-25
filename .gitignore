@@ -7,3 +7,4 @@ videos/
 backend/data/cache/
 
 data_ext/
+eval_cache/
