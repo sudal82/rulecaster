@@ -26,9 +26,9 @@
   }
   function showEvent(e) {
     const r = RULES[e.type];
-    $("#sit").textContent = r.name;
+    $("#sit").textContent = e.variant ? `${r.name.split(" ")[0]} (${e.variant})` : r.name;
     $("#sitx").textContent = e.src === "board" ? `점수판에서 알아챘어요${e.sitText ? ` · ${e.sitText}` : ""}` : `${e.sitText ? `들은 상황: ${e.sitText} · ` : ""}근거: “${e.quote}”${e.ml ? " (소리가 비슷해서 알아챔)" : ""}`;
-    $("#line").textContent = Situation.LINE[e.type] || r.beginner.detail;
+    $("#line").textContent = (e.variant && Situation.VARIANT[e.variant]) || Situation.LINE[e.type] || r.beginner.detail;
     $("#extra").textContent = e.extra || "";
     $("#detail").textContent = r.beginner.detail;
     $("#ref").textContent = `근거: ${r.ref}`;
@@ -222,7 +222,10 @@
             L.step({ t: m.t, since: m.since, state: m.state });
             sit.board(m.state);
           } else if (m.type === "kgraphic") L.kgraphic(m.t);
-          else if (m.type === "roi") msg("해설을 듣고, 점수판도 함께 보고 있어요.");
+          else if (m.type === "hrgraphic") {
+            const e = L.hrgraphic(m.t);
+            if (e) showBoard([e]);
+          } else if (m.type === "roi") msg("해설을 듣고, 점수판도 함께 보고 있어요.");
           else if (m.type === "error") msg(`⚠ ${m.message}`);
         },
         onEnd: () => {

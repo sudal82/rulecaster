@@ -43,6 +43,10 @@ const Listener = (() => {
     let lastRule = null, prevT = null;
     const push = (e) => (log.push(e), e);
 
+    /** 고의4구인지 — 최근 해설에 그렇게 말했으면 이름을 바꿔 설명 */
+    const INTENT = /고의\s?(4|사)구|자동\s?(고의)?(4|사)구|1루를\s?채(우는군|웁니다|웠습니다|우네요)|거릅니다|걸러\s?보냅/;
+    const intentional = (t) => (segs.some((s) => s.start > t - 30 && s.start < t + 4 && INTENT.test(s.text)) ? { variant: "고의4구" } : {});
+
     return {
       log,
       /** 받아쓰기가 정확한 모델(turbo)이면 분류기를 끔 — 오감지만 늘었음 (반복학습/5회_받아쓰기.md) */
@@ -56,7 +60,13 @@ const Listener = (() => {
           wait.push({ ...e, due: (s.at ?? s.end ?? e.t) + 8, needMove: true, voice: true });
           wait.sort((a, b) => a.due - b.due);
           return false;
-        }).map((e) => push({ ...e, src: "voice" }));
+        }).map((e) => push({ ...e, src: "voice", ...(e.type === "walk" && INTENT.test(e.quote) ? { variant: "고의4구" } : {}) }));
+      },
+      /** 'HOME RUN' 그래픽 — 해설이 말하기 전에 바로 */
+      hrgraphic(t) {
+        if (opts.board === false || log.some((x) => x.type === "home_run" && t - x.t < (x.graphic ? 30 : 40))) return null;
+        brain.note("home_run", t);
+        return push({ type: "home_run", t, src: "board", graphic: true, conf: 0.95, quote: "", state: steps.length ? steps[steps.length - 1].state : null });
       },
       kgraphic(t) {
         ks.push(t);
@@ -79,7 +89,10 @@ const Listener = (() => {
         prevT = st.t;
         if (r.event) {
           lastRule = { type: r.event.type, state: st.state };
-          for (const type of [r.event.type, ...(r.event.also || [])]) wait.push({ type, t: st.t, due, conf: r.event.conf, state: st.state, prev: prev.state });
+          const turned = prev.state.inning !== st.state.inning || prev.state.half !== st.state.half;
+          // 이닝을 끝낸 삼진은 다음 이닝 점수판이 아니라 점수판이 마지막으로 보인 때 일어남
+          const at = (type) => (type === "strikeout" && turned && st.t - since > 3 ? since : st.t);
+          for (const type of [r.event.type, ...(r.event.also || [])]) wait.push({ type, t: at(type), due, conf: r.event.conf, state: st.state, prev: prev.state, ...(type === "walk" ? intentional(st.t) : {}) });
         } else if (!o.noStrikeout) {
           const b = Plays.basic(prev.state, st.state, stt);
           if (b) wait.push({ type: b.type, t: st.t, since, due, conf: b.conf, state: st.state, prev: prev.state, weak: true });
@@ -94,7 +107,9 @@ const Listener = (() => {
             continue;
           }
           // 해설이 이미 말한 상황이면 생략. 해설 한 번은 점수판 상황 하나만 덮음 (연속 삼진에서 두 번째가 사라지지 않게)
-          const said = log.filter((x) => !x.matched && samePlay(x.type, w.type) && x.t >= (w.since ?? w.t) - 25 && x.t <= w.t + 10 && (x.type === "inning_end") === (w.type === "inning_end"))
+          // 홈런은 중계가 리플레이·세리머니를 보여 주느라 점수판이 1분 넘게 늦게 바뀌기도 함
+          const back = w.type === "home_run" ? 75 : 25;
+          const said = log.filter((x) => !x.matched && samePlay(x.type, w.type) && x.t >= (w.since ?? w.t) - back && x.t <= w.t + 10 && (x.type === "inning_end") === (w.type === "inning_end"))
             .sort((a, b) => Math.abs(a.t - w.t) - Math.abs(b.t - w.t))[0];
           if (said) {
             said.matched = true;

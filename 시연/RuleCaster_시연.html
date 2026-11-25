@@ -1431,6 +1431,7 @@ const CommentaryML = (() => {
  */
 const Commentary = (() => {
   const SAME = 22; // (연달아 나올 수 있는 볼넷·삼진·사구·안타는 SAME_OFTEN)
+  const SAME_LONG = 75; // 홈런은 회고를 오래 함
   const SAME_OFTEN = 13; // 같은 상황을 다시 내지 않는 시간
   const GAP = 5; // 다른 상황이라도 이보다 붙어 나오면 더 확실한 것 하나만
 
@@ -1447,6 +1448,7 @@ const Commentary = (() => {
     [/(몸|못)\s?맞는/g, "몸에 맞는"],
     [/4-4-9|4\s?4\s?9|사사구/g, "사사구"],
     [/희색\s?번트/g, "희생번트"],
+    [/(3|세|새|선|삼)\s?(자|타자)\s?범\s?(퇴|패|때|테|투)/g, "삼자범퇴"],
     [/포볼/g, "볼넷"],
     [/한타|안탈|한\s?차(?=\s|[.,]|박|입)/g, "안타"],
     [/호런|호노|홈런드|훈련과/g, "홈런"],
@@ -1477,10 +1479,10 @@ const Commentary = (() => {
     ["stolen_base", /도루\s?(성공|입니다|까지|에 성공|를 성공)|2루\s?도루|3루\s?도루|베이스를 훔|도루해/, 0.85],
     ["wild_pitch", /폭투|와일드\s?피치|패스트볼이? (나|로)|공이?\s?뒤로 빠|뒤로 빠졌|뒤쪽으로 빠(졌|뜨|트|집|지)|포수 뒤로/, 0.85],
     ["strikeout", /(헛?스윙|루킹|[삼3]구|탈)\s?삼진|삼진(입니다|으로|\s?아웃|\s?처리|!|\.|$)|스트라이크\s?아웃|연속\s?삼진|째 삼진|삼진(을|도)?\s?(잡아|뽑아|당)/, 0.9],
-    ["walk", /밀어내기\s?볼넷|스트레이트\s?볼넷|볼넷(입니다|으로|이|을|\s?출루|!|\.|$)|걸어\s?나갑|볼넷을? (내|얻|골)|고의\s?(4구|사구)/, 0.85],
+    ["walk", /고의\s?(4|사)구|자동\s?(고의)?(4|사)구|1루를\s?채(우는군|웁니다|웠습니다|우네요)|거릅니다|걸러\s?보냅|밀어내기\s?볼넷|스트레이트\s?볼넷|볼넷(입니다|으로|이|을|\s?출루|!|\.|$)|걸어\s?나갑|볼넷을? (내|얻|골)|고의\s?(4구|사구)/, 0.85],
     ["tag_up", /태그\s?업|리터치|언더\s?베이스|주자는?\s?태그[^.!?]{0,12}(까지|갑니다|뜁)/, 0.85],
     ["force_out", /포스\s?아웃|선행\s?주자\s?(를\s?)?(아웃|잡)|주자만\s?바(뀌|뀝|뀐)|2루에서\s?(먼저\s?)?아웃/, 0.75],
-    ["error", /실책|에러|악송구|송구가\s?(빠|벗어)|놓(쳤|칩|치고|치는)|글러브에서 빠|뒤로 빠트|공을\s?흘/, 0.75],
+    ["error", /처리하지 못했|(글러브|글로브)[^.!?]{0,6}맞고[^.!?]{0,6}떨어|실책|에러|악송구|송구가\s?(빠|벗어)|놓(쳤|칩|치고|치는)|글러브에서 빠|뒤로 빠트|공을\s?흘/, 0.75],
     ["inning_end", /이닝\s?(종료|끝|마무리|을 마)|쓰리\s?아웃|3\s?아웃|삼자\s?범퇴|공수\s?교대|(초|말|이닝|회)(은|는|을|를)? (이렇게 )?마무리/, 0.8],
     ["hit", /(적시|결승|동점|역전|선제)\s?타|2루타|3루타|안타(입니다|로|!|\.|를 (쳐|때|뽑|만)|가 (됐|되|나|됩)|\s?출루|\s?연결|$)|(앞|옆|사이|오중간|좌중간|우중간|왼쪽|오른쪽|중견수|좌익수|우익수)[^.!?]{0,8}(떨어집|떨어지는|떨어졌|빠져나|빠집|가릅|가르는|갈랐|뚫)|유격수 옆을 뺍|사이를 (뺍|빠|뚫)/, 0.8],
     ["ground_out", /땅볼[^.!?]{0,14}(아웃|처리|1루|잡|던)|1루에서\s?(아웃|처리|잡)|1루(로|에)\s?(던|송구|뿌)[^.!?]{0,10}(아웃|잡|처리)|땅볼\s?아웃|땅볼(입니다|\.|!|$)/, 0.75],
@@ -1571,6 +1573,8 @@ const Commentary = (() => {
     let log = [];
     return {
       reset: () => (log = []),
+      /** 다른 곳(점수판 그래픽)에서 이미 알아챈 상황을 알려 줌 — 해설이 같은 말을 해도 되풀이하지 않게 */
+      note: (type, t) => log.push({ type, t }),
       /** 한 덩어리를 말끝에서 나눠 차례로 듣고, 처음 알아챈 상황들을 돌려줌 */
       hearAll(seg) {
         const cs = clauses(seg), ds = cs.map((c) => detect(c.text, opts.sound !== false));
@@ -1588,7 +1592,7 @@ const Commentary = (() => {
           if (m && (!opts.possible || opts.possible(m.type, t))) d = { type: m.type, conf: m.p, quote: seg.text.trim().slice(0, 60), word: null, ml: true };
         }
         if (!d) return null;
-        const recent = log.filter((e) => t - e.t < (["walk", "strikeout", "hbp", "hit"].includes(d.type) ? SAME_OFTEN : SAME));
+        const recent = log.filter((e) => t - e.t < (d.type === "home_run" ? SAME_LONG : ["walk", "strikeout", "hbp", "hit"].includes(d.type) ? SAME_OFTEN : SAME));
         if (recent.some((e) => e.type === d.type)) return null;
         const last = log[log.length - 1];
         if (last && t - last.t < (last.type === "walk" && d.type === "hbp" ? 6 : 12) && SAME_PLAY.some((g) => g.includes(last.type) && g.includes(d.type) && g[0] !== g[1])) return null;
@@ -1649,6 +1653,10 @@ const Listener = (() => {
     let lastRule = null, prevT = null;
     const push = (e) => (log.push(e), e);
 
+    /** 고의4구인지 — 최근 해설에 그렇게 말했으면 이름을 바꿔 설명 */
+    const INTENT = /고의\s?(4|사)구|자동\s?(고의)?(4|사)구|1루를\s?채(우는군|웁니다|웠습니다|우네요)|거릅니다|걸러\s?보냅/;
+    const intentional = (t) => (segs.some((s) => s.start > t - 30 && s.start < t + 4 && INTENT.test(s.text)) ? { variant: "고의4구" } : {});
+
     return {
       log,
       /** 받아쓰기가 정확한 모델(turbo)이면 분류기를 끔 — 오감지만 늘었음 (반복학습/5회_받아쓰기.md) */
@@ -1662,7 +1670,13 @@ const Listener = (() => {
           wait.push({ ...e, due: (s.at ?? s.end ?? e.t) + 8, needMove: true, voice: true });
           wait.sort((a, b) => a.due - b.due);
           return false;
-        }).map((e) => push({ ...e, src: "voice" }));
+        }).map((e) => push({ ...e, src: "voice", ...(e.type === "walk" && INTENT.test(e.quote) ? { variant: "고의4구" } : {}) }));
+      },
+      /** 'HOME RUN' 그래픽 — 해설이 말하기 전에 바로 */
+      hrgraphic(t) {
+        if (opts.board === false || log.some((x) => x.type === "home_run" && t - x.t < (x.graphic ? 30 : 40))) return null;
+        brain.note("home_run", t);
+        return push({ type: "home_run", t, src: "board", graphic: true, conf: 0.95, quote: "", state: steps.length ? steps[steps.length - 1].state : null });
       },
       kgraphic(t) {
         ks.push(t);
@@ -1685,7 +1699,10 @@ const Listener = (() => {
         prevT = st.t;
         if (r.event) {
           lastRule = { type: r.event.type, state: st.state };
-          for (const type of [r.event.type, ...(r.event.also || [])]) wait.push({ type, t: st.t, due, conf: r.event.conf, state: st.state, prev: prev.state });
+          const turned = prev.state.inning !== st.state.inning || prev.state.half !== st.state.half;
+          // 이닝을 끝낸 삼진은 다음 이닝 점수판이 아니라 점수판이 마지막으로 보인 때 일어남
+          const at = (type) => (type === "strikeout" && turned && st.t - since > 3 ? since : st.t);
+          for (const type of [r.event.type, ...(r.event.also || [])]) wait.push({ type, t: at(type), due, conf: r.event.conf, state: st.state, prev: prev.state, ...(type === "walk" ? intentional(st.t) : {}) });
         } else if (!o.noStrikeout) {
           const b = Plays.basic(prev.state, st.state, stt);
           if (b) wait.push({ type: b.type, t: st.t, since, due, conf: b.conf, state: st.state, prev: prev.state, weak: true });
@@ -1700,7 +1717,9 @@ const Listener = (() => {
             continue;
           }
           // 해설이 이미 말한 상황이면 생략. 해설 한 번은 점수판 상황 하나만 덮음 (연속 삼진에서 두 번째가 사라지지 않게)
-          const said = log.filter((x) => !x.matched && samePlay(x.type, w.type) && x.t >= (w.since ?? w.t) - 25 && x.t <= w.t + 10 && (x.type === "inning_end") === (w.type === "inning_end"))
+          // 홈런은 중계가 리플레이·세리머니를 보여 주느라 점수판이 1분 넘게 늦게 바뀌기도 함
+          const back = w.type === "home_run" ? 75 : 25;
+          const said = log.filter((x) => !x.matched && samePlay(x.type, w.type) && x.t >= (w.since ?? w.t) - back && x.t <= w.t + 10 && (x.type === "inning_end") === (w.type === "inning_end"))
             .sort((a, b) => Math.abs(a.t - w.t) - Math.abs(b.t - w.t))[0];
           if (said) {
             said.matched = true;
@@ -1804,7 +1823,8 @@ const Situation = (() => {
     if (type === "double_play" && s.bases === "주자 1루") return "1루 주자가 2루로 꼭 가야 해서, 2루와 1루에서 차례로 아웃시킬 수 있어요.";
     return "";
   }
-  return { create, LINE, extra };
+  const VARIANT = { 고의4구: "고의4구! 수비팀 감독이 의사를 전달하면 투구하지 않아도 타자는 1루로 나가요." };
+  return { create, LINE, VARIANT, extra };
 })();
 
 </script>
@@ -1923,9 +1943,9 @@ const LiveInput = (() => {
   }
   function showEvent(e) {
     const r = RULES[e.type];
-    $("#sit").textContent = r.name;
+    $("#sit").textContent = e.variant ? `${r.name.split(" ")[0]} (${e.variant})` : r.name;
     $("#sitx").textContent = e.src === "board" ? `점수판에서 알아챘어요${e.sitText ? ` · ${e.sitText}` : ""}` : `${e.sitText ? `들은 상황: ${e.sitText} · ` : ""}근거: “${e.quote}”${e.ml ? " (소리가 비슷해서 알아챔)" : ""}`;
-    $("#line").textContent = Situation.LINE[e.type] || r.beginner.detail;
+    $("#line").textContent = (e.variant && Situation.VARIANT[e.variant]) || Situation.LINE[e.type] || r.beginner.detail;
     $("#extra").textContent = e.extra || "";
     $("#detail").textContent = r.beginner.detail;
     $("#ref").textContent = `근거: ${r.ref}`;
@@ -2119,7 +2139,10 @@ const LiveInput = (() => {
             L.step({ t: m.t, since: m.since, state: m.state });
             sit.board(m.state);
           } else if (m.type === "kgraphic") L.kgraphic(m.t);
-          else if (m.type === "roi") msg("해설을 듣고, 점수판도 함께 보고 있어요.");
+          else if (m.type === "hrgraphic") {
+            const e = L.hrgraphic(m.t);
+            if (e) showBoard([e]);
+          } else if (m.type === "roi") msg("해설을 듣고, 점수판도 함께 보고 있어요.");
           else if (m.type === "error") msg(`⚠ ${m.message}`);
         },
         onEnd: () => {

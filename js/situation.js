@@ -83,5 +83,6 @@ const Situation = (() => {
     if (type === "double_play" && s.bases === "주자 1루") return "1루 주자가 2루로 꼭 가야 해서, 2루와 1루에서 차례로 아웃시킬 수 있어요.";
     return "";
   }
-  return { create, LINE, extra };
+  const VARIANT = { 고의4구: "고의4구! 수비팀 감독이 의사를 전달하면 투구하지 않아도 타자는 1루로 나가요." };
+  return { create, LINE, VARIANT, extra };
 })();

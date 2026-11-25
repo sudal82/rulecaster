@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import queue
+import re
 import struct
 import threading
 
@@ -54,6 +55,31 @@ def _light_ocr():
         sb._light = True
     except Exception as e:
         log.info("가벼운 OCR 설정 실패, 기본값 사용: %s", e)
+
+
+_line_ocr = None
+HR_BAND = (0.15, 0.925, 0.40, 0.075)  # 하단 점수바 자리 (tving 모양)
+
+
+def hr_text(frame, hidden=True):
+    """점수바 자리에 흐르는 'HOME RUN' 그래픽이 보이면 그 글자, 아니면 "" (선명한 색 띠, 또는 점수판이 가려진 동안의 검은 띠가 아니면 None — OCR도 하지 않음)"""
+    from pipeline import scoreboard as sb
+
+    crop = sb._crop(frame, HR_BAND)
+    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
+    vivid = (hsv[..., 1] > 110) & (hsv[..., 2] > 70)
+    dark = hsv[..., 2] < 60  # KT처럼 검은 띠
+    white = (hsv[..., 1] < 60) & (hsv[..., 2] > 200)
+    if not (vivid.mean() >= 0.45 or hidden and dark.mean() >= 0.4) or not 0.02 < white.mean() < 0.5:
+        return None
+    # 한 줄 글자라 위치 찾기 없이 인식만 (1.1초 → 0.03초). use_det는 객체에 남으므로 점수판용 OCR과 따로 둠
+    global _line_ocr
+    if _line_ocr is None:
+        from rapidocr import RapidOCR  # type: ignore
+
+        _line_ocr = RapidOCR(params={"EngineConfig.onnxruntime.intra_op_num_threads": 2, "EngineConfig.onnxruntime.inter_op_num_threads": 1})
+    text = "".join(_line_ocr(crop, use_det=False, use_cls=False).txts or []).upper().replace(" ", "")
+    return text if re.search(r"HOME|ERUN|RUNHO", text) else ""
 
 
 class LiveJob(Job):
@@ -140,7 +166,7 @@ class LiveJob(Job):
 
     def _frame_readings(self, roi: dict):
         reader = ScoreboardReader(roi)
-        prev_t = None
+        prev_t, hr_t, hr_check = None, -99.0, -99.0
         while True:
             item = self._next_frame()
             if item is None:
@@ -149,6 +175,17 @@ class LiveJob(Job):
             dt = min(2.0, t - prev_t) if prev_t is not None else 1 / SAMPLE_FPS
             prev_t = t
             s = reader.read(img)
+            # 'HOME RUN' 그래픽 확인 (하단 점수바 모양, 1초에 한 번). 흐르는 글자가 점수판으로 잘못 읽힐 수 있어 s와 무관하게 봄
+            if self.roi_name == "tving" and t - hr_check >= 0.9:
+                hr_check = t
+                try:
+                    seen = hr_text(img, s is None)
+                except Exception as e:  # OCR이 없어도 나머지는 그대로
+                    seen, hr_check = "", 1e9
+                    log.info("HOME RUN 그래픽 확인 끔: %s", e)
+                if seen and t - hr_t > 30:
+                    hr_t = t
+                    self.publish({"type": "hrgraphic", "t": round(t, 2)})
             yield t, dt, s, reader.k_text
 
     def _run_stt(self):

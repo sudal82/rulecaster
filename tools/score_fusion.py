@@ -49,10 +49,11 @@ const CommentaryML={detect:(x,tau=0.6)=>{const r=(ML[KEY]||{})[x];return r&&r[1]
 for (const [arm, o] of Object.entries(__ARMS__)) { out[arm]={};
   for (const k of Object.keys(S)) {
     KEY=k; const L=Listener.create(o), ev=[];
-    const items=[...F[k].map(s=>({at:(s.at??s.end)+0.8,seg:s})), ...S[k].steps.map(s=>({at:s.t+5.5,step:s})), ...S[k].k.map(t=>({at:t+0.5,k:t}))].sort((a,b)=>a.at-b.at);
+    const items=[...F[k].map(s=>({at:(s.at??s.end)+0.8,seg:s})), ...S[k].steps.map(s=>({at:s.t+5.5,step:s})), ...S[k].k.map(t=>({at:t+0.5,k:t})), ...(S[k].hr||[]).map(t=>({at:t+0.6,hr:t}))].sort((a,b)=>a.at-b.at);
     for (const it of items) {
       for (const e of L.tick(it.at)) ev.push({...e,shown:it.at});
       if (it.seg) { for (const e of L.seg(it.seg)) ev.push({...e,shown:it.at}); }
+      else if (it.hr!=null) { const e=L.hrgraphic(it.hr); if(e) ev.push({...e,shown:it.at}); }
       else if (it.step) L.step(it.step); else if (o.board!==false) L.kgraphic(it.k);
     }
     for (const e of L.tick(1e9)) ev.push({...e,shown:306});
