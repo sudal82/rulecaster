@@ -8,7 +8,9 @@ import sys
 import time
 from pathlib import Path
 
-import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gentle  # noqa: E402
+import numpy as np  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
@@ -50,7 +52,9 @@ def run_chunk(m, audio, kw):
     for a, b in chunks(audio):
         if b - a < RATE:
             continue
-        segs, _ = m.transcribe(audio[a:b], **{**BASE, **kw})
+        t0 = time.time()
+        segs = list(m.transcribe(audio[a:b], **{**BASE, **kw})[0])
+        gentle.rest(time.time() - t0)
         for s in segs:
             t = stt.normalize(s.text.strip())
             if t:
@@ -66,7 +70,9 @@ def run_slide(m, audio, kw, win=12, step=5, keep=1.0):
     while i / RATE < total:
         i = min(i + step * RATE, len(audio))
         a = max(0, i - win * RATE)
-        segs, _ = m.transcribe(audio[a:i], **{**BASE, **kw})
+        t0 = time.time()
+        segs = list(m.transcribe(audio[a:i], **{**BASE, **kw})[0])
+        gentle.rest(time.time() - t0)
         last = i >= len(audio)
         for s in segs:
             st, en = a / RATE + s.start, a / RATE + s.end
@@ -90,14 +96,16 @@ def main(names):
     os.add_dll_directory(str(d))
     os.environ["PATH"] = f"{d}{os.pathsep}{os.environ['PATH']}"
     ctypes.CDLL(str(d / "cublas64_12.dll"))
-    m = WhisperModel("small", device="cuda", compute_type="int8_float16")
+    m = WhisperModel("small", device="cuda", compute_type="int8_float16", cpu_threads=2)
     audio = {k: stt._decode_audio(ROOT / "videos" / f"{v}.mp4") for k, v in CLIPS.items()}
     for n in names:
         kw, how = CONF[n]
         t0 = time.time()
         for k, a in audio.items():
-            segs = run_chunk(m, a, kw) if how == "chunk" else run_slide(m, a, kw, win=24 if how == "slide24" else 12, step=4 if how == "slide24" else 5)
             p = ROOT / "eval_cache" / "live_stt" / n / f"{k}.json"
+            if p.exists():
+                continue
+            segs = run_chunk(m, a, kw) if how == "chunk" else run_slide(m, a, kw, win=24 if how == "slide24" else 12, step=4 if how == "slide24" else 5)
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(json.dumps(segs, ensure_ascii=False), encoding="utf-8")
         print(n, f"{time.time() - t0:.0f}초 / {sum(len(a) for a in audio.values()) / RATE:.0f}초", flush=True)

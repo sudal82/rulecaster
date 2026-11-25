@@ -25,6 +25,10 @@ const Situation = (() => {
         if (c) s.count = `${NUM[c[1]]}볼 ${NUM[c[2]]}스트라이크`;
         return s;
       },
+      /** 점수판을 읽었으면 그것이 정확함 */
+      board(st) {
+        s = { outs: st.outs, bases: basesText(st), count: `${st.balls}볼 ${st.strikes}스트라이크` };
+      },
       /** 상황이 일어난 뒤 달라지는 것 */
       after(type) {
         s.count = undefined;

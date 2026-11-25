@@ -36,6 +36,22 @@ def _model():
     return _whisper
 
 
+def _light_ocr():
+    """실시간에서는 OCR이 CPU를 2개만 쓰게 (기본은 모든 코어를 써서 PC가 버벅임)"""
+    from pipeline import scoreboard as sb
+
+    if getattr(sb, "_light", False):
+        return
+    try:
+        from rapidocr import RapidOCR  # type: ignore
+
+        sb._ocr = RapidOCR(params={"EngineConfig.onnxruntime.intra_op_num_threads": 2, "EngineConfig.onnxruntime.inter_op_num_threads": 1})
+        sb._ocr_checked = True
+        sb._light = True
+    except Exception as e:
+        log.info("가벼운 OCR 설정 실패, 기본값 사용: %s", e)
+
+
 class LiveJob(Job):
     """Job과 같은 처리 순서(안정 확인 → 합치기 → 발행)를 쓰되, 프레임·소리를 파일 대신 큐에서 받음"""
 
@@ -53,6 +69,7 @@ class LiveJob(Job):
             threading.Thread(target=self._drop_frames, daemon=True).start()
             threading.Thread(target=self._run_stt, daemon=True).start()
             return
+        _light_ocr()
         threading.Thread(target=self._run_auto if self.roi_name == "auto" else lambda: self._run_frames(load_roi(ROI_DIR / f"{self.roi_name}.json")), daemon=True).start()
         threading.Thread(target=self._run_stt, daemon=True).start()
 

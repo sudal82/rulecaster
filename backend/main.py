@@ -47,7 +47,8 @@ caption_stats = {"accepted": 0, "rejected": 0}
 
 @app.on_event("startup")
 async def _warmup():
-    asyncio.create_task(llm.warmup())  # 로컬 모델이면 미리 GPU에 올려둠 (서버 시작은 막지 않음)
+    if CAPTION_AI or USE_VLM or USE_CLASSIFIER:  # LLM을 늘 쓰는 설정일 때만. 아니면 해설 받아쓰기(Whisper)가 GPU를 쓰게 비워 둠
+        asyncio.create_task(llm.warmup())  # 로컬 모델이면 미리 GPU에 올려둠 (서버 시작은 막지 않음)
 
 
 # ---------------- 상태 ----------------

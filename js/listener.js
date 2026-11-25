@@ -1,0 +1,100 @@
+/**
+ * 해설 우선 + 점수판 보조 — 화면(listen.js)과 평가(tools/score_fusion.py)가 똑같이 쓰는 판단 순서
+ *   const L = Listener.create({ ml, board });
+ *   L.seg(seg)            : 해설 한 문장 → 바로 낼 상황 또는 null
+ *   L.step(step)          : 점수판이 바뀜 (확정된 스텝)
+ *   L.kgraphic(t)         : 탈삼진 그래픽
+ *   L.tick(now)           : 기다린 점수판 상황 중 낼 것들
+ * 점수판 상황은 WAIT초 기다렸다가, 그동안 해설이 같은 상황을 말했으면 내지 않음 (해설이 1순위)
+ */
+const Listener = (() => {
+  const WAIT = 4;
+  const GROUP = [["hit", "error", "fielders_choice"], ["ground_out", "fly_out", "field_out", "force_out", "double_play"], ["fly_out", "field_out", "sac_fly", "tag_up", "infield_fly"], ["home_run", "hit"], ["sac_bunt", "ground_out", "field_out"], ["walk", "hbp"], ["strikeout", "dropped_third_strike", "field_out"], ["stolen_base", "wild_pitch", "balk"]];
+  const samePlay = (a, b) => a === b || GROUP.some((g) => g.includes(a) && g.includes(b));
+
+  function create(opts = {}) {
+    const segs = [], steps = [], ks = [], wait = [], log = [];
+    /** 점수판이 보이면, 규칙상 있을 수 없는 상황은 해설로도 내지 않음 (최근 15초의 상태 중 하나라도 맞으면 인정) */
+    const NEED = {
+      inning_end: (s) => s.outs === 2,
+      double_play: (s) => s.outs < 2 && s.bases.some(Boolean),
+      sac_bunt: (s) => s.outs < 2 && s.bases.some(Boolean),
+      sac_fly: (s) => s.outs < 2 && s.bases[2],
+      infield_fly: (s) => s.outs < 2 && s.bases[0] && s.bases[1],
+      tag_up: (s) => s.outs < 2 && s.bases.some(Boolean),
+      stolen_base: (s) => s.bases.some(Boolean),
+      wild_pitch: (s) => s.bases.some(Boolean),
+      balk: (s) => s.bases.some(Boolean),
+      force_out: (s) => s.bases[0],
+      dropped_third_strike: (s) => s.outs === 2 || !s.bases[0],
+    };
+    function possible(type, t) {
+      if (opts.board === false || !NEED[type] || !steps.length) return true;
+      const near = [...steps.filter((x) => x.t <= t).slice(-1), ...steps.filter((x) => x.t > t - 15)];
+      // 점수판이 60초 넘게 그대로면(안 보이는 동안) 판단하지 않음
+      if (!near.length || t - Math.max(...near.map((x) => x.t)) > 60) return true;
+      return near.some((x) => NEED[type](x.state));
+    }
+    const brain = Commentary.create({ ...opts, possible });
+    let lastRule = null, prevT = null;
+    const push = (e) => (log.push(e), e);
+
+    return {
+      log,
+      state: () => (steps.length ? steps[steps.length - 1].state : null),
+      seg(s) {
+        segs.push(s);
+        const e = brain.hear(s);
+        if (!e) return null;
+        // 점수판이 이미 설명한 같은 플레이면 되풀이하지 않음
+        if (log.some((x) => x.src === "board" && samePlay(x.type, e.type) && Math.abs(x.t - e.t) < 25)) return null;
+        return push({ ...e, src: "voice" });
+      },
+      kgraphic(t) {
+        ks.push(t);
+        wait.push({ type: "strikeout", t, due: t + WAIT, conf: 0.9 });
+      },
+      step(st) {
+        const prev = steps[steps.length - 1];
+        steps.push(st);
+        if (opts.board === false || !prev) {
+          prevT = st.t;
+          return;
+        }
+        const i = steps.length - 1, due = st.t + WAIT;
+        const cut = FeedLogic.cutStrikeout(steps, i, segs);
+        if (cut) wait.push({ type: "strikeout", t: cut.t, due, conf: cut.conf, state: cut.state, prev: cut.state });
+        const stt = FeedLogic.sttFor(segs, st, prevT, FeedLogic.LAG);
+        const since = st.since ?? st.t;
+        const o = { learned: opts.learned !== false, last: lastRule, noStrikeout: !!cut || ks.some((k) => (since >= k - 4 && since <= k + 4) || Math.abs(st.t - k) <= 4) };
+        const r = Engine.detect(prev.state, st.state, stt, null, false, o);
+        prevT = st.t;
+        if (r.event) {
+          lastRule = { type: r.event.type, state: st.state };
+          for (const type of [r.event.type, ...(r.event.also || [])]) wait.push({ type, t: st.t, due, conf: r.event.conf, state: st.state, prev: prev.state });
+        } else if (!o.noStrikeout) {
+          const b = Plays.basic(prev.state, st.state, stt);
+          if (b) wait.push({ type: b.type, t: st.t, since, due, conf: b.conf, state: st.state, prev: prev.state, weak: true });
+        }
+      },
+      tick(now) {
+        const out = [];
+        while (wait.length && wait[0].due <= now) {
+          const w = wait.shift();
+          // 해설이 이미 말한 상황이면 생략. 해설 한 번은 점수판 상황 하나만 덮음 (연속 삼진에서 두 번째가 사라지지 않게)
+          const said = log.filter((x) => !x.matched && samePlay(x.type, w.type) && x.t >= (w.since ?? w.t) - 25 && x.t <= w.t + 10 && (x.type === "inning_end") === (w.type === "inning_end"))
+            .sort((a, b) => Math.abs(a.t - w.t) - Math.abs(b.t - w.t))[0];
+          if (said) {
+            said.matched = true;
+            continue;
+          }
+          // 기본 플레이는 근처에 다른 설명이 있으면 내지 않음
+          if (w.weak && log.some((x) => Math.abs(x.t - w.t) < 12)) continue;
+          out.push(push({ ...w, src: "board", quote: "", matched: true }));
+        }
+        return out;
+      },
+    };
+  }
+  return { create, samePlay };
+})();

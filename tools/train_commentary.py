@@ -10,7 +10,9 @@ import zlib
 from collections import defaultdict
 from pathlib import Path
 
-import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gentle  # noqa: E402,F401
+import numpy as np  # noqa: E402
 from scipy.sparse import csr_matrix, vstack
 from sklearn.linear_model import LogisticRegression
 
@@ -108,7 +110,8 @@ def synth(rng, n_pos=160, n_neg=2200):
 
 
 def load(mode):
-    return {k: json.loads((ROOT / "eval_cache/live_stt" / mode / f"{k}.json").read_text(encoding="utf-8")) for k in GAME}
+    f = lambda k: ROOT / "eval_cache/live_stt" / mode / f"{k}.json"
+    return {k: json.loads(f(k).read_text(encoding="utf-8")) if f(k).exists() else [] for k in GAME}
 
 
 def silver():
@@ -118,7 +121,7 @@ def silver():
 
 
 def fit(X, y, w, C):
-    m = LogisticRegression(C=C, max_iter=300)
+    m = LogisticRegression(C=C, max_iter=120, tol=1e-3)
     m.fit(X, y, sample_weight=w)
     P = np.full((len(CLS), DIM), 0, np.float32)
     b = np.full(len(CLS), -20, np.float32)
@@ -193,12 +196,18 @@ def detect_ml(M, F, tau):
 
 
 def merge(rule, ml):
-    """규칙이 낸 것이 먼저. 학습은 앞뒤 12초 안에 규칙이 낸 것이 없을 때만"""
-    out = list(rule)
-    for e in ml:
-        if not any(abs(r["t"] - e["t"]) < 12 and (not r["basic"] or e["basic"]) for r in rule) and not any(r["type"] == e["type"] and abs(r["t"] - e["t"]) < 22 for r in out):
-            out.append(e)
-    return sorted(out, key=lambda e: e["t"])
+    """화면과 같은 순서(앞으로 나올 문장은 모름): 학습은 앞 12초 안에 낸 것이 없을 때만, 규칙은 같은 종류 22초·다른 종류 5초 안이면 생략"""
+    log = []
+    for e in sorted([(x["t"], 0, x) for x in rule] + [(x["t"], 1, x) for x in ml], key=lambda z: z[:2]):
+        t, is_ml, x = e
+        if any(r["type"] == x["type"] and t - r["t"] < 22 for r in log):
+            continue
+        if is_ml and any(t - r["t"] < 12 for r in log):
+            continue
+        if not is_ml and any(r.get("p") and t - r["t"] < 5 for r in log):
+            continue
+        log.append(x)
+    return log
 
 
 def prf(res, T, skip_inning=False):
@@ -224,37 +233,30 @@ def pick_tau(f, T):
     return best[1]
 
 
-def main(mode, extra):
+def main(mode, extra, taus=(0.5, 0.6, 0.7)):
+    """경기 하나 빼기. 주 결과는 τ=0.6 (첫 실행에서 학습 경기 안에서 가장 많이 골라진 값), 나머지는 참고"""
     T, S = sl.truth(), silver()
     F = load(mode)
     feeds = {m: load(m) for m in [mode] + extra}
-    rule = sl.run_js({"x": F})["x"]
-    games = sorted(set(GAME.values()))
-    ml, both, taus = {}, {}, {}
-    for g in games:
-        tr = [k for k in GAME if GAME[k] != g]
-        # τ: 학습 경기 안에서 다시 하나씩 빼며 (3묶음)
-        inner = defaultdict(dict)
-        gs = [x for x in games if x != g]
-        for fold in range(3):
-            hold = [k for k in tr if gs.index(GAME[k]) % 3 == fold]
-            M = train(feeds, T, S, [k for k in tr if k not in hold])
-            for k in hold:
-                inner["M"][k] = M
-        Ti = {k: T[k] for k in tr}
-        t_ml = pick_tau(lambda t: {k: detect_ml(inner["M"][k], F[k], t) for k in tr}, Ti)
-        t_b = pick_tau(lambda t: {k: merge(rule[k], detect_ml(inner["M"][k], F[k], t)) for k in tr}, Ti)
-        M = train(feeds, T, S, tr)
-        taus[g] = (t_ml, t_b)
-        for k in GAME:
-            if GAME[k] == g:
-                ml[k] = detect_ml(M, F[k], t_ml)
-                both[k] = merge(rule[k], detect_ml(M, F[k], t_b))
-        print(g, taus[g], flush=True)
-    for n, r in (("규칙", rule), ("학습", ml), ("규칙+학습", both)):
+    rule = sl.run_js({"x": F}, "{ml:false}")["x"]
+    res = {("학습", t): {} for t in taus} | {("규칙+학습", t): {} for t in taus}
+    raw = {}
+    for g in sorted(set(GAME.values())):
+        M = train(feeds, T, S, [k for k in GAME if GAME[k] != g], rounds=3)
+        for k in (k for k in GAME if GAME[k] == g):
+            P = proba(M, matrix([x["text"] for x in F[k]]))
+            raw[k] = {x["text"]: [CLS[int(p[1:].argmax()) + 1], float(p[1:].max())] for x, p in zip(F[k], P)}
+            for t in taus:
+                d = detect_ml(M, F[k], t)
+                res["학습", t][k] = d
+                res["규칙+학습", t][k] = merge(rule[k], d)
+        print(g, flush=True)
+    res["규칙", 0] = rule
+    for (n, t), r in sorted(res.items(), key=lambda x: str(x[0])):
         a, b = prf(r, T), prf(r, T, True)
-        print(f"{n:8s} 전체 {f1(a):.3f} {a} | 공수교대 제외 {f1(b):.3f} {b} 정밀도 {b[0] / max(1, b[0] + b[1]):.2f}")
-    json.dump({"rule": rule, "ml": ml, "both": both, "taus": taus}, open(ROOT / f"eval_cache/commentary_logo_{mode}.json", "w", encoding="utf-8"), ensure_ascii=False)
+        print(f"{n} τ{t:<4} 전체 {f1(a):.3f} {a} | 공수교대 제외 {f1(b):.3f} {b} 정밀도 {b[0] / max(1, b[0] + b[1]):.2f}")
+    json.dump(raw, open(ROOT / f"eval_cache/ml_logo_{mode}.json", "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump({f"{n}@{t}": r for (n, t), r in res.items()}, open(ROOT / f"eval_cache/commentary_logo_{mode}.json", "w", encoding="utf-8"), ensure_ascii=False)
 
 
 if __name__ == "__main__":

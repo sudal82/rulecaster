@@ -7,7 +7,8 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const brain = Commentary.create(), sit = Situation.create();
+  const sit = Situation.create();
+  let L = Listener.create({ board: false });
   const log = [];
   let t0 = performance.now(), mode = null, lines = [];
   const now = () => (performance.now() - t0) / 1000;
@@ -26,7 +27,7 @@
   function showEvent(e) {
     const r = RULES[e.type];
     $("#sit").textContent = r.name;
-    $("#sitx").textContent = `${e.sitText ? `들은 상황: ${e.sitText} · ` : ""}근거: “${e.quote}”`;
+    $("#sitx").textContent = e.src === "board" ? `점수판에서 알아챘어요${e.sitText ? ` · ${e.sitText}` : ""}` : `${e.sitText ? `들은 상황: ${e.sitText} · ` : ""}근거: “${e.quote}”${e.ml ? " (소리가 비슷해서 알아챔)" : ""}`;
     $("#line").textContent = Situation.LINE[e.type] || r.beginner.detail;
     $("#extra").textContent = e.extra || "";
     $("#detail").textContent = r.beginner.detail;
@@ -37,7 +38,7 @@
     }
   }
   function renderLog() {
-    $("#log").innerHTML = log.map((e, i) => `<li><button data-i="${i}"><span class="t">${fmt(e.t)}</span><span class="n">${esc(RULES[e.type].name)}</span><div class="q">“${esc(e.quote)}”</div></button></li>`).reverse().join("");
+    $("#log").innerHTML = log.map((e, i) => `<li><button data-i="${i}"><span class="t">${fmt(e.t)}</span><span class="n">${esc(RULES[e.type].name)}</span><div class="q">${e.src === "board" ? "점수판" : `“${esc(e.quote)}”`}</div></button></li>`).reverse().join("");
   }
   $("#log").onclick = (ev) => {
     const b = ev.target.closest("button");
@@ -50,7 +51,7 @@
     if (!text) return null;
     sit.hear(Commentary.clean(text));
     const before = { ...sit.get() }, sitText = sit.text();
-    const e = brain.hear({ start: t, end: t, text });
+    const e = L.seg({ start: t, end: t + 2, text });
     showHeard(text, { word: e && text.includes(e.word) ? e.word : null });
     lines.push(text);
     if (!e) return null;
@@ -62,6 +63,20 @@
     renderLog();
     return e;
   }
+
+  /* ---------- 점수판 보조 (중계 탭) ---------- */
+  const boardText = (s) => `${s.inning}회${s.half === "top" ? "초" : "말"} ${["무사", "1사", "2사"][s.outs] || ""} · ${basesText(s)}`;
+  function showBoard(list) {
+    for (const e of list) {
+      e.sitText = e.state ? boardText(e.state) : "";
+      e.extra = e.prev && e.state && e.prev !== e.state ? Explain.why(e.type, e.state, e.prev).split("\n").pop() : "";
+      log.push(e);
+      log.sort((a, b) => a.t - b.t);
+      showEvent(e);
+      renderLog();
+    }
+  }
+  setInterval(() => mode === "tab" && showBoard(L.tick(now())), 400);
 
   /* ---------- 입력 공통 ---------- */
   let stopFn = null;
@@ -80,7 +95,7 @@
     $("#dot").classList.toggle("live", !!m);
     if (m) {
       t0 = performance.now();
-      brain.reset();
+      L = Listener.create({ board: m === "tab" && $("#boardOn").checked });
       sit.reset();
       log.length = 0;
       lines = [];
@@ -196,9 +211,14 @@
     let s = null;
     try {
       s = await LiveInput.start({
-        roi: "none", video: v, stream,
+        roi: $("#boardOn").checked ? "auto" : "none", video: v, stream,
         onMessage: (m) => {
           if (m.type === "stt") hear(m.text, m.start);
+          else if (m.type === "step") {
+            L.step({ t: m.t, since: m.since, state: m.state });
+            sit.board(m.state);
+          } else if (m.type === "kgraphic") L.kgraphic(m.t);
+          else if (m.type === "roi") msg("해설을 듣고, 점수판도 함께 보고 있어요.");
           else if (m.type === "error") msg(`⚠ ${m.message}`);
         },
         onEnd: () => {
@@ -252,7 +272,7 @@
   if (window.speechSynthesis) speechSynthesis.getVoices();
 
   // 시험용
-  window.__listen = { hear, startTab, SCRIPT, log };
+  window.__listen = { hear, startTab, SCRIPT, log, L: () => L };
   const q = new URLSearchParams(location.search);
   if (q.get("sim")) {
     const v = document.createElement("video");

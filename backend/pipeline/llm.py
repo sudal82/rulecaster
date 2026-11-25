@@ -109,7 +109,7 @@ async def warmup():
     if PROVIDER != "ollama":
         return
     try:
-        await asyncio.to_thread(_ollama_post, {"model": OLLAMA_MODEL, "messages": [], "keep_alive": "30m", "stream": False})
+        await asyncio.to_thread(_ollama_post, {"model": OLLAMA_MODEL, "messages": [], "keep_alive": "2m", "stream": False})
         status.update(state="ok", error=None)
         log.info("로컬 모델 준비 완료: %s", OLLAMA_MODEL)
     except urllib.error.HTTPError as e:
@@ -136,7 +136,7 @@ async def _ollama_json_call(system: str, content, schema: dict) -> dict | None:
         # temperature 0: 같은 입력이면 같은 판단 (실제 영상 테스트에서 VLM 판단이 실행마다 달랐음)
         # num_predict·repeat_penalty: 같은 구절을 무한 반복하다 중단되는 현상 방지
         "options": {"temperature": 0, "num_predict": 400, "repeat_penalty": 1.15},
-        "keep_alive": "30m",
+        "keep_alive": "2m",
     }
     try:
         try:

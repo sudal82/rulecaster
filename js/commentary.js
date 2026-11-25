@@ -36,7 +36,7 @@ const Commentary = (() => {
   const clean = (t) => FIX.reduce((s, [re, to]) => s.replace(re, to), t);
 
   /** 지금 상황이 아닌 말: 기록·회고·가정·의도 */
-  const NOT_NOW = /오히려[^.!?]{0,4}(더블|병살)|중요한 변수|것 같아요$|처럼|줄 알았|치는 선수들/.source + "|" + /(지난|어제|앞선|전날|첫 타석|두 번째 타석|세 번째 타석|시즌|통산|평균|기록|역대|이번 시리즈|1차전|2차전|3차전|4차전|5차전)[^.!?]{0,18}(삼진|볼넷|안타|홈런|도루|실책|병살|번트)|(삼진|볼넷|안타|홈런|도루|실책|병살|번트|땅볼|뜬공)[^.!?]{0,6}(\d+|한|두|세|네|다섯)\s?(개|번|차례)|(삼진|볼넷|안타|홈런|병살|번트|도루|땅볼|뜬공)[^.!?]{0,12}(위해|위한|노리|노려|기대|필요|생각|라면|으면|면은|거든|잖아|지 않|않았|못 하|안 나|나와야|쳐야|잡아야|도 쉽지|사인|자세|같은 경우|한다면|경우에)/.source;
+  const NOT_NOW = /(이|가)?\s?아니(다|라|고|지만|에요)|오히려[^.!?]{0,4}(더블|병살)|중요한 변수|것 같아요$|처럼|줄 알았|치는 선수들/.source + "|" + /(지난|어제|앞선|전날|첫 타석|두 번째 타석|세 번째 타석|시즌|통산|평균|기록|역대|이번 시리즈|1차전|2차전|3차전|4차전|5차전)[^.!?]{0,18}(삼진|볼넷|안타|홈런|도루|실책|병살|번트)|(삼진|볼넷|안타|홈런|도루|실책|병살|번트|땅볼|뜬공)[^.!?]{0,6}(\d+|한|두|세|네|다섯)\s?(개|번|차례)|(삼진|볼넷|안타|홈런|병살|번트|도루|땅볼|뜬공)[^.!?]{0,12}(위해|위한|노리|노려|기대|필요|생각|라면|으면|면은|거든|잖아|지 않|않았|못 하|안 나|나와야|쳐야|잡아야|도 쉽지|사인|자세|같은 경우|한다면|경우에)/.source;
   const NOT_NOW_RE = new RegExp(NOT_NOW);
 
   // [종류, 결과를 말하는 꼴, 확실함]. 위에 있을수록 먼저
@@ -132,9 +132,15 @@ const Commentary = (() => {
     return {
       reset: () => (log = []),
       hear(seg) {
-        const d = detect(seg.text, opts.sound !== false);
-        if (!d) return null;
+        let d = detect(seg.text, opts.sound !== false);
         const t = seg.start;
+        // 규칙이 못 찾은 문장만 학습한 분류기로 (앞 12초 안에 규칙이 낸 것이 없을 때)
+        if (d && opts.possible && !opts.possible(d.type, t)) d = null;
+        if (!d && opts.ml !== false && !NOT_NOW_RE.test(seg.text) && typeof CommentaryML !== "undefined" && !log.some((e) => t - e.t < 12)) {
+          const m = CommentaryML.detect(seg.text, opts.tau);
+          if (m && (!opts.possible || opts.possible(m.type, t))) d = { type: m.type, conf: m.p, quote: seg.text.trim().slice(0, 60), word: null, ml: true };
+        }
+        if (!d) return null;
         const recent = log.filter((e) => t - e.t < SAME);
         if (recent.some((e) => e.type === d.type)) return null;
         const last = log[log.length - 1];
