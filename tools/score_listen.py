@@ -28,7 +28,7 @@ def run_js(feeds, extra_js=""):
     code = "\n".join((ROOT / "js" / f).read_text(encoding="utf-8") for f in ("rules.js", "commentary.js"))
     js = f"""const F={json.dumps(feeds, ensure_ascii=False)};const out={{}};
 for(const [n,cs] of Object.entries(F)){{out[n]={{}};for(const [k,segs] of Object.entries(cs)){{const c=Commentary.create({extra_js});
-out[n][k]=segs.map(s=>{{const e=c.hear(s);return e&&{{t:e.t,type:e.type,basic:!!(RULES[e.type]||{{}}).basic,quote:e.quote,at:s.at}}}}).filter(Boolean);}}}}
+out[n][k]=segs.flatMap(s=>c.hearAll(s).map(e=>({{t:e.t,type:e.type,basic:!!(RULES[e.type]||{{}}).basic,quote:e.quote,at:s.at}})));}}}}
 document.body.textContent='RESULT'+JSON.stringify(out)+'END';"""
     tmp = Path(tempfile.mkdtemp())
     page = tmp / "p.html"

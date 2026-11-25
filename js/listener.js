@@ -1,7 +1,7 @@
 /**
  * 해설 우선 + 점수판 보조 — 화면(listen.js)과 평가(tools/score_fusion.py)가 똑같이 쓰는 판단 순서
  *   const L = Listener.create({ ml, board });
- *   L.seg(seg)            : 해설 한 문장 → 바로 낼 상황 또는 null
+ *   L.seg(seg)            : 해설 한 문장 → 바로 낼 상황들 (없으면 빈 배열)
  *   L.step(step)          : 점수판이 바뀜 (확정된 스텝)
  *   L.kgraphic(t)         : 탈삼진 그래픽
  *   L.tick(now)           : 기다린 점수판 상황 중 낼 것들
@@ -35,20 +35,28 @@ const Listener = (() => {
       if (!near.length || t - Math.max(...near.map((x) => x.t)) > 60) return true;
       return near.some((x) => NEED[type](x.state));
     }
-    const brain = Commentary.create({ ...opts, possible });
+    const brainOpts = { ...opts, possible };
+    const brain = Commentary.create(brainOpts);
+    /** 폭투·도루·보크는 주자가 움직여야 성립 — 점수판에서 t 무렵 주자가 바뀌었는지 */
+    const MOVE = new Set(["wild_pitch", "stolen_base", "balk"]);
+    const moved = (t) => steps.some((s, i) => i && s.t > t - 15 && s.t < t + 12 && s.state.inning === steps[i - 1].state.inning && s.state.half === steps[i - 1].state.half && (s.state.bases.join() !== steps[i - 1].state.bases.join() || s.state.score.away + s.state.score.home !== steps[i - 1].state.score.away + steps[i - 1].state.score.home));
     let lastRule = null, prevT = null;
     const push = (e) => (log.push(e), e);
 
     return {
       log,
+      /** 받아쓰기가 정확한 모델(turbo)이면 분류기를 끔 — 오감지만 늘었음 (반복학습/5회_받아쓰기.md) */
+      setMl: (on) => (brainOpts.ml = on),
       state: () => (steps.length ? steps[steps.length - 1].state : null),
       seg(s) {
         segs.push(s);
-        const e = brain.hear(s);
-        if (!e) return null;
         // 점수판이 이미 설명한 같은 플레이면 되풀이하지 않음
-        if (log.some((x) => x.src === "board" && samePlay(x.type, e.type) && Math.abs(x.t - e.t) < 25)) return null;
-        return push({ ...e, src: "voice" });
+        return brain.hearAll(s).filter((e) => !log.some((x) => x.src === "board" && samePlay(x.type, e.type) && Math.abs(x.t - e.t) < 25)).filter((e) => {
+          if (opts.board === false || !steps.length || !MOVE.has(e.type) || moved(e.t)) return true;
+          wait.push({ ...e, due: (s.at ?? s.end ?? e.t) + 8, needMove: true, voice: true });
+          wait.sort((a, b) => a.due - b.due);
+          return false;
+        }).map((e) => push({ ...e, src: "voice" }));
       },
       kgraphic(t) {
         ks.push(t);
@@ -81,6 +89,10 @@ const Listener = (() => {
         const out = [];
         while (wait.length && wait[0].due <= now) {
           const w = wait.shift();
+          if (w.voice) {
+            if (moved(w.t) && !log.some((x) => x.type === w.type && Math.abs(x.t - w.t) < 25)) out.push(push({ ...w, src: "voice" }));
+            continue;
+          }
           // 해설이 이미 말한 상황이면 생략. 해설 한 번은 점수판 상황 하나만 덮음 (연속 삼진에서 두 번째가 사라지지 않게)
           const said = log.filter((x) => !x.matched && samePlay(x.type, w.type) && x.t >= (w.since ?? w.t) - 25 && x.t <= w.t + 10 && (x.type === "inning_end") === (w.type === "inning_end"))
             .sort((a, b) => Math.abs(a.t - w.t) - Math.abs(b.t - w.t))[0];

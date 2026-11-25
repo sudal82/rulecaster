@@ -109,9 +109,28 @@ def synth(rng, n_pos=160, n_neg=2200):
     return X, y
 
 
+END = re.compile(r"(?:(?<=니다)|(?<=어요)|(?<=아요)|(?<=해요)|(?<=예요)|(?<=에요)|(?<=네요)|(?<=데요)|(?<=거든요)|(?<=까요)|(?<=고요)|(?<=세요)|(?<=군요)|(?<=지요)|(?<=죠)|(?<=[.!?]))\s+")
+
+
+def clauses(s):
+    """js/commentary.js clauses()와 같은 규칙"""
+    parts = []
+    for p in END.split(s["text"].strip()):
+        if parts and len(parts[-1]) < 5:
+            parts[-1] += " " + p
+        elif p:
+            parts.append(p)
+    total, dur, done, out = sum(map(len, parts)) or 1, max(0, s.get("end", s["start"]) - s["start"]), 0, []
+    for p in parts:
+        st = s["start"] + dur * done / total
+        done += len(p)
+        out.append({**s, "text": p, "start": st, "end": s["start"] + dur * done / total})
+    return out
+
+
 def load(mode):
     f = lambda k: ROOT / "eval_cache/live_stt" / mode / f"{k}.json"
-    return {k: json.loads(f(k).read_text(encoding="utf-8")) if f(k).exists() else [] for k in GAME}
+    return {k: [c for s in json.loads(f(k).read_text(encoding="utf-8")) for c in clauses(s)] if f(k).exists() else [] for k in GAME}
 
 
 def silver():

@@ -52,7 +52,7 @@ for (const [arm, o] of Object.entries(__ARMS__)) { out[arm]={};
     const items=[...F[k].map(s=>({at:(s.at??s.end)+0.8,seg:s})), ...S[k].steps.map(s=>({at:s.t+5.5,step:s})), ...S[k].k.map(t=>({at:t+0.5,k:t}))].sort((a,b)=>a.at-b.at);
     for (const it of items) {
       for (const e of L.tick(it.at)) ev.push({...e,shown:it.at});
-      if (it.seg) { const e=L.seg(it.seg); if(e) ev.push({...e,shown:it.at}); }
+      if (it.seg) { for (const e of L.seg(it.seg)) ev.push({...e,shown:it.at}); }
       else if (it.step) L.step(it.step); else if (o.board!==false) L.kgraphic(it.k);
     }
     for (const e of L.tick(1e9)) ev.push({...e,shown:306});
@@ -86,7 +86,7 @@ if __name__ == "__main__":
         dump_steps()
     else:
         import score_listen as sl
-        T, R = run(sys.argv[1], {"해설 규칙": {"ml": False, "board": False}, "해설 규칙+학습*": {"board": False}, "점수판만 보조": {"ml": False}, "전부(기록확률 끔)*": {"learned": False}, "전부*": {}})
+        T, R = run(sys.argv[1], {"해설 규칙": {"ml": False, "board": False}, "해설 규칙+학습*": {"board": False}, "점수판만 보조": {"ml": False}, "전부 τ0.85*": {"tau": 0.85}, "전부*": {}})
         for a, r in R.items():
             sl.report(a, r, T, "--errors" in sys.argv and a == "전부*")
             lat = sorted(e["shown"] - e["t"] for k in r for e in r[k])

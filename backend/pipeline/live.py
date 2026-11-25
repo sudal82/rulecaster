@@ -15,7 +15,7 @@ import threading
 import cv2
 import numpy as np
 
-from config import ROI_DIR, SAMPLE_FPS, WHISPER_MODEL
+from config import LIVE_WHISPER, ROI_DIR, SAMPLE_FPS, WHISPER_MODEL
 from pipeline import stt as stt_mod
 from pipeline.jobs import Job
 from pipeline.scoreboard import ScoreboardReader, load_roi, ocr_available, state_key
@@ -32,7 +32,11 @@ def _model():
         if _whisper is None:
             from faster_whisper import WhisperModel  # type: ignore
 
-            _whisper = stt_mod._load_model(WhisperModel, WHISPER_MODEL)
+            _whisper = stt_mod._load_model(WhisperModel, LIVE_WHISPER)
+            _whisper.rc_name = "turbo" if "turbo" in LIVE_WHISPER else LIVE_WHISPER
+            if _whisper.model.device != "cuda" and "turbo" in LIVE_WHISPER:  # CPU로는 실시간이 안 됨
+                _whisper = stt_mod._load_model(WhisperModel, WHISPER_MODEL)
+                _whisper.rc_name = WHISPER_MODEL
     return _whisper
 
 
@@ -155,7 +159,7 @@ class LiveJob(Job):
             return
         try:
             model = _model()
-            self.publish({"type": "source", "stt": "whisper(live)"})
+            self.publish({"type": "source", "stt": "whisper(live)", "model": getattr(model, "rc_name", "")})
             buf, t0, n = [], 0.0, 0
             while True:
                 item = self.pcm.get()

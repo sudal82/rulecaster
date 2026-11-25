@@ -46,22 +46,25 @@
   };
 
   /* ---------- 핵심: 해설 한 문장 → 상황 → 설명 ---------- */
-  function hear(text, t = now()) {
+  function hear(text, t = now(), end = t + 2) {
     text = text.trim();
     if (!text) return null;
     sit.hear(Commentary.clean(text));
     const before = { ...sit.get() }, sitText = sit.text();
-    const e = L.seg({ start: t, end: t + 2, text });
-    showHeard(text, { word: e && text.includes(e.word) ? e.word : null });
+    const es = L.seg({ start: t, end, at: now(), text });
+    const last = es[es.length - 1];
+    showHeard(text, { word: last && text.includes(last.word) ? last.word : null });
     lines.push(text);
-    if (!e) return null;
-    e.sitText = sitText;
-    e.extra = Situation.extra(e.type, before);
-    sit.after(e.type);
-    log.push(e);
-    showEvent(e);
-    renderLog();
-    return e;
+    for (const e of es) {
+      e.sitText = sitText;
+      e.extra = Situation.extra(e.type, before);
+      sit.after(e.type);
+      log.push(e);
+    }
+    // 한 번에 둘이면 차례로 (예: 삼진 → 4초 뒤 공수교대)
+    es.forEach((e, i) => (i ? setTimeout(() => log.includes(e) && showEvent(e), 4000 * i) : showEvent(e)));
+    if (es.length) renderLog();
+    return last || null;
   }
 
   /* ---------- 점수판 보조 (중계 탭) ---------- */
@@ -208,12 +211,13 @@
   async function startTab(stream = null) {
     const v = $("#tab");
     v.hidden = false;
-    let s = null;
+    let s = null, turbo = false;
     try {
       s = await LiveInput.start({
         roi: $("#boardOn").checked ? "auto" : "none", video: v, stream,
         onMessage: (m) => {
-          if (m.type === "stt") hear(m.text, m.start);
+          if (m.type === "source" && m.model === "turbo") turbo = true, L.setMl(false);
+          else if (m.type === "stt") hear(m.text, m.start, m.end);
           else if (m.type === "step") {
             L.step({ t: m.t, since: m.since, state: m.state });
             sit.board(m.state);
@@ -232,6 +236,7 @@
       return;
     }
     setMode("tab", () => s.stop());
+    if (turbo) L.setMl(false);
     msg(s.hasAudio ? "중계 탭의 해설을 듣고 있어요. 설명은 보통 몇 초 뒤에 나와요." : "⚠ 소리가 공유되지 않았어요. 다시 누르고 ‘탭 오디오 공유’를 켜 주세요.");
   }
 

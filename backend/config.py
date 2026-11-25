@@ -60,3 +60,6 @@ MERGE_WINDOW = float(os.getenv("RULECASTER_MERGE_WINDOW", "4"))
 USE_VLM = os.getenv("RULECASTER_VLM", "0") == "1"
 USE_CLASSIFIER = os.getenv("RULECASTER_CLASSIFIER", "0") == "1"
 WHISPER_MODEL = os.getenv("RULECASTER_WHISPER", "small")
+# 실시간 해설 듣기용: 더 정확한 large-v3-turbo를 받아 두었으면 그것 (GPU가 없으면 small로 바꿈). 저장 영상 분석은 기존 캐시와 맞게 small 유지
+_TURBO = FRONTEND_DIR / "data_ext" / "whisper-large-v3-turbo"
+LIVE_WHISPER = os.getenv("RULECASTER_LIVE_WHISPER") or (str(_TURBO) if (_TURBO / "model.bin").exists() else WHISPER_MODEL)
