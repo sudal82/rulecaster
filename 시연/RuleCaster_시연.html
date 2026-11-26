@@ -1442,6 +1442,8 @@ const Commentary = (() => {
     [/세인\s?섬진|서서?\s?윈\s?섬진|수인\s?섬진/g, "스윙 삼진"],
     [/[3삼]\s?(진|전|제|섬진)(?![가-힣]*루)/g, "삼진"],
     [/섬진|선진|상진/g, "삼진"],
+    [/(생|셍|헛)\s?삼진/g, "헛스윙 삼진"],
+    [/(평|병|정)\s?(설|살)\s?(타|탕)/g, "병살타"],
     [/삼진\s?암/g, "삼진 아웃"],
     [/볼\s?(넛|렛|런|른|란|르십|러시|러 시)/g, "볼넷"],
     [/보\s?(울|을)\s?렛|벌\s?렛/g, "볼넷"],
@@ -1666,8 +1668,8 @@ const Listener = (() => {
       seg(s) {
         segs.push(s);
         // 점수판이 이미 설명한 같은 플레이면 되풀이하지 않음
-        // 단, 점수판이 '낫아웃'으로 추론했는데 해설이 또렷이 "삼진"이라 하면 해설을 믿음
-        return brain.hearAll(s).filter((e) => !log.some((x) => x.src === "board" && samePlay(x.type, e.type) && Math.abs(x.t - e.t) < 25 && !(x.type === "dropped_third_strike" && e.type === "strikeout" && e.word))).filter((e) => {
+        // 단, 점수판은 일반적인 설명(아웃)이나 추론(낫아웃)만 냈는데 해설이 규칙 상황(인필드 플라이·삼진 등)을 또렷이 말하면 해설을 믿음
+        return brain.hearAll(s).filter((e) => !log.some((x) => x.src === "board" && samePlay(x.type, e.type) && Math.abs(x.t - e.t) < 25 && !(e.word && x.type !== e.type && !(RULES[e.type] || {}).basic && ((RULES[x.type] || {}).basic || x.type === "dropped_third_strike")))).filter((e) => {
           if (opts.board === false || !steps.length || !MOVE.has(e.type) || moved(e.t)) return true;
           wait.push({ ...e, due: (s.at ?? s.end ?? e.t) + 8, needMove: true, voice: true });
           wait.sort((a, b) => a.due - b.due);

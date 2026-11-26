@@ -67,6 +67,15 @@ def _ocr_text(img: np.ndarray) -> str:
     return "".join(getattr(out, "txts", None) or [])  # rapidocr (신버전)
 
 
+def _k_band(frame: np.ndarray, kb: dict) -> bool:
+    def hsv(box):
+        return cv2.cvtColor(_crop(frame, box), cv2.COLOR_BGR2HSV)
+
+    def yellow(h):
+        return ((h[..., 0] >= 15) & (h[..., 0] <= 40) & (h[..., 1] > 90) & (h[..., 2] > 150)).mean()
+    band, k = hsv(kb["band"]), hsv(kb["k"])
+    return yellow(band) > 0.45 and (k[..., 2] < 80).mean() > 0.45 and yellow(k) > 0.15
+
 class _OcrMemo:
     """같은 자리의 잘라낸 이미지가 직전과 거의 같으면 OCR을 다시 하지 않고 직전 결과를 씀.
     OCR 1회 약 0.14초 × 매 프레임 카운트 판독이 분석 시간의 대부분이었음 (5분 영상 OCR 930회, 140초)."""
@@ -221,6 +230,10 @@ class ScoreboardReader:
         """GameState를 반환. 스코어보드가 없는 화면(그래픽·리플레이 등)이면 None."""
         regions = self.roi["regions"]
         self.k_text = None  # 탈삼진 그래픽('3K')이 보이면 그 글자 — 상태와 따로 알림 (1회 반복 학습 R2)
+        # SBS: 점수판 아래 줄이 '검은 칸의 노란 K + 노란 STRIKEOUT 띠'로 바뀜 → 색으로 확인 (반복학습 8회)
+        kb = self.roi.get("k_band")
+        if kb and _k_band(frame, kb):
+            self.k_text = "K"
 
         # 카운트 숫자도 화살표 색도 없는 그래픽(SBS)용: 바탕색이 맞을 때만 스코어보드로 봄 (ROI에 presence가 있을 때만 동작)
         for p in self.roi.get("presence", []):
