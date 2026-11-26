@@ -95,4 +95,5 @@ def score():
     print(json.dumps(out, ensure_ascii=False, indent=1))
 
 
-{"prep": prep, "score": score}[sys.argv[1]]()
+if __name__ == "__main__":
+    {"prep": prep, "score": score}[sys.argv[1]]()

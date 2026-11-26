@@ -1462,7 +1462,7 @@ const Commentary = (() => {
   const clean = (t) => FIX.reduce((s, [re, to]) => s.replace(re, to), t);
 
   /** 지금 상황이 아닌 말: 기록·회고·가정·의도 */
-  const NOT_NOW = /(이|가)?\s?아니(다|라|고|지만|에요)|오히려[^.!?]{0,4}(더블|병살)|많아지|중요한 변수|\d+\s?개\s?(의\s?)?(탈\s?)?삼진|것 같아요$|처럼|줄 알았|치는 선수들/.source + "|" + /(지난|어제|앞선|전날|첫 타석|두 번째 타석|세 번째 타석|시즌|통산|평균|기록|역대|이번 시리즈|1차전|2차전|3차전|4차전|5차전)[^.!?]{0,18}(삼진|볼넷|안타|홈런|도루|실책|병살|번트)|(삼진|볼넷|안타|홈런|도루|실책|병살|번트|땅볼|뜬공)[^.!?]{0,6}(\d+|한|두|세|네|다섯)\s?(개|번|차례)|(삼진|볼넷|안타|홈런|병살|번트|도루|땅볼|뜬공)[^.!?]{0,12}(위해|위한|노리|노려|기대|필요|생각|라면|으면|면은|거든|잖아|지 않|않았|못 하|안 나|나와야|쳐야|잡아야|도 쉽지|사인|자세|같은 경우|한다면|경우에)/.source;
+  const NOT_NOW = /(이|가)?\s?아니(다|라|고|지만|에요)|오히려[^.!?]{0,4}(더블|병살)|많아지|중요한 변수|\d+\s?개\s?(의\s?)?(탈\s?)?삼진|것 같아요$|처럼|줄 알았|치는 선수들/.source + "|" + /(지난|어제|앞선|전날|첫 타석|두 번째 타석|세 번째 타석|시즌|통산|평균|기록|역대|이번 시리즈|1차전|2차전|3차전|4차전|5차전)[^.!?]{0,18}(삼진|볼넷|안타|홈런|도루|실책|병살|번트)|(삼진|볼넷|안타|홈런|도루|실책|병살|번트|땅볼|뜬공)[^.!?]{0,6}(\d+|한|두|세|네|다섯)\s?(개|번|차례)|(삼진|볼넷|안타|홈런|도루|실책|병살|번트)[^.!?]{0,4}(나왔던|있었던|했던|쳤던|당했던|나온 이번)|(삼진|볼넷|안타|홈런|병살|번트|도루|땅볼|뜬공)[^.!?]{0,12}(위해|위한|노리|노려|기대|필요|생각|라면|으면|면은|거든|잖아|지 않|않았|못 하|안 나|나와야|쳐야|잡아야|도 쉽지|사인|자세|같은 경우|한다면|경우에)/.source;
   const NOT_NOW_RE = new RegExp(NOT_NOW);
 
   // [종류, 결과를 말하는 꼴, 확실함]. 위에 있을수록 먼저
@@ -1539,7 +1539,8 @@ const Commentary = (() => {
           best = { type, conf, quote: s.trim().slice(0, 60), word: m[0] };
         }
       }
-      if (!best && sound) {
+      // 볼 판정·페어·파울을 말한 문장은 발음 비교 안 함 ("페어볼입니다" ≠ "볼넷입니다")
+      if (!best && sound && !/페어|파울|볼입니다|볼이에요|볼\s?카운트/.test(s)) {
         const b = bySound(s);
         if (b) best = { type: b.type, conf: 0.7, quote: s.trim().slice(0, 60), word: null, like: b.word };
       }
@@ -1665,7 +1666,8 @@ const Listener = (() => {
       seg(s) {
         segs.push(s);
         // 점수판이 이미 설명한 같은 플레이면 되풀이하지 않음
-        return brain.hearAll(s).filter((e) => !log.some((x) => x.src === "board" && samePlay(x.type, e.type) && Math.abs(x.t - e.t) < 25)).filter((e) => {
+        // 단, 점수판이 '낫아웃'으로 추론했는데 해설이 또렷이 "삼진"이라 하면 해설을 믿음
+        return brain.hearAll(s).filter((e) => !log.some((x) => x.src === "board" && samePlay(x.type, e.type) && Math.abs(x.t - e.t) < 25 && !(x.type === "dropped_third_strike" && e.type === "strikeout" && e.word))).filter((e) => {
           if (opts.board === false || !steps.length || !MOVE.has(e.type) || moved(e.t)) return true;
           wait.push({ ...e, due: (s.at ?? s.end ?? e.t) + 8, needMove: true, voice: true });
           wait.sort((a, b) => a.due - b.due);

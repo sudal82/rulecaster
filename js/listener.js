@@ -55,7 +55,8 @@ const Listener = (() => {
       seg(s) {
         segs.push(s);
         // 점수판이 이미 설명한 같은 플레이면 되풀이하지 않음
-        return brain.hearAll(s).filter((e) => !log.some((x) => x.src === "board" && samePlay(x.type, e.type) && Math.abs(x.t - e.t) < 25)).filter((e) => {
+        // 단, 점수판이 '낫아웃'으로 추론했는데 해설이 또렷이 "삼진"이라 하면 해설을 믿음
+        return brain.hearAll(s).filter((e) => !log.some((x) => x.src === "board" && samePlay(x.type, e.type) && Math.abs(x.t - e.t) < 25 && !(x.type === "dropped_third_strike" && e.type === "strikeout" && e.word))).filter((e) => {
           if (opts.board === false || !steps.length || !MOVE.has(e.type) || moved(e.t)) return true;
           wait.push({ ...e, due: (s.at ?? s.end ?? e.t) + 8, needMove: true, voice: true });
           wait.sort((a, b) => a.due - b.due);
