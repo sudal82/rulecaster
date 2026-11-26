@@ -44,6 +44,7 @@
       ]
     }
   ],
+  "digit_ocr": "rec",
   "regions": {
     "away_score": {
       "box": [

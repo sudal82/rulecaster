@@ -130,6 +130,22 @@ def _read_digits(img: np.ndarray) -> int | None:
     return int(m.group()) if m else None
 
 
+_rec_ocr = None
+
+
+def _read_digits_rec(img: np.ndarray) -> int | None:
+    """작은 숫자 한 줄: 글자 위치 찾기 없이 인식만 (SBS 이닝 숫자에서 찾기가 자주 실패해 빈 값이 나왔음, 반복학습 8회).
+    use_det는 객체에 남으므로 점수판용 OCR과 따로 둠"""
+    global _rec_ocr
+    if not ocr_available() or img.size == 0:
+        return None
+    if _rec_ocr is None:
+        _rec_ocr = type(_ocr)(params={"EngineConfig.onnxruntime.intra_op_num_threads": 2, "EngineConfig.onnxruntime.inter_op_num_threads": 1})
+    img = cv2.copyMakeBorder(cv2.resize(img, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC), 8, 8, 8, 8, cv2.BORDER_REPLICATE)
+    m = re.search(r"\d+", "".join(getattr(_rec_ocr(img, use_det=False, use_cls=False), "txts", None) or []))
+    return int(m.group()) if m else None
+
+
 def _read_count(img: np.ndarray) -> tuple[int, int] | None:
     """'2-1' 같은 볼-스트라이크 숫자 표기 읽기. 형식이 안 맞으면 None (스코어보드 없는 화면으로 간주)."""
     text = _ocr_text(img)
@@ -247,7 +263,7 @@ class ScoreboardReader:
                 r = regions.get(key)
                 if r:
                     crop = _crop(frame, r["box"])
-                    val = self._memo.get(key, crop, _read_digits)
+                    val = self._memo.get(key, crop, _read_digits_rec if self.roi.get("digit_ocr") == "rec" else _read_digits)
                     if self._mono:
                         val = self._mono.fix(key, crop, val)
                     if val is not None:
