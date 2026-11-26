@@ -176,7 +176,11 @@ def _arrow_half(img: np.ndarray, color: str = "red") -> str | None:
     if img.size == 0:
         return None
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    if color == "dark":
+    if color == "white":  # MBC 하단 바: 검은 바탕의 흰 화살표
+        mask = (hsv[..., 2] > 170) & (hsv[..., 1] < 60)
+        if mask.mean() > 0.6:
+            return None
+    elif color == "dark":
         mask = (hsv[..., 2] < 90)
         if mask.mean() > 0.6:  # 바탕까지 어두움 = 흰 스코어보드가 아닌 화면
             return None

@@ -11,7 +11,7 @@ from config import ROI_DIR  # noqa: E402
 from pipeline.jobs import Job  # noqa: E402
 from pipeline.scoreboard import load_roi  # noqa: E402
 
-for n, v in (("test10", "spo1_5to10min"), ("test11", "spo3_5to15min"), ("test12", "po3_5to15min")):
+for n, v in (("test10", "spo1_5to10min"), ("test11", "spo3_5to15min"), ("test12", "po3_5to15min"), ("test13", "po4_5to15min")):
     p = ROOT / f"eval_cache/{n}/steps.json"
     old = json.loads(p.read_text(encoding="utf-8"))
     got = {**old, "steps": [], "k": []}
