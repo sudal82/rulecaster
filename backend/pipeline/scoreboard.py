@@ -270,6 +270,10 @@ class ScoreboardReader:
         for key in LIT_KEYS:
             r = regions.get(key)
             lit[key] = bool(r) and _is_lit(_crop(frame, r["box"]), r.get("mode", "color"), r)
+        # 볼·스트라이크·아웃·주자 칸이 모두 켜짐 = 점수판이 아니라 밝은 화면(리플레이·이닝 그래픽) (반복학습 10회)
+        cells = [k for k in LIT_KEYS[:10] if k in regions]
+        if len(cells) >= 8 and all(lit[k] for k in cells):
+            return None
 
         # 숫자 OCR은 비싸므로: 불빛 패턴이 바뀐 순간(득점·이닝 변화가 같이 일어날 가능성 큼) + 주기적으로만
         pattern = (tuple(lit.values()), count, arrow)

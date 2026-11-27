@@ -22,27 +22,27 @@ read = lambda p: subprocess.run([GIT, "show", f"HEAD:{p}"], cwd=ROOT, capture_ou
 js = lambda f: read(f"js/{f}") if OLD or f in SKIP else (ROOT / "js" / f).read_text(encoding="utf-8")
 
 T = sl.truth()
-for n in ("test10", "test11", "test12", "test13"):
+for n in ("test10", "test11", "test12", "test13", "test14"):
     T[n] = [[e["t"], e["type"]] for e in json.loads((ROOT / f"eval_results/{n}_ground_truth.json").read_text(encoding="utf-8"))["events"]]
 S = json.loads(sf.STEPS.read_text(encoding="utf-8"))
-for n in ("test10", "test11", "test12", "test13"):
+for n in ("test10", "test11", "test12", "test13", "test14"):
     S[n] = json.loads((ROOT / f"eval_cache/{n}/steps.json").read_text(encoding="utf-8"))
 hr = ROOT / "eval_cache/hr.json"
 if hr.exists() and "--nohr" not in sys.argv and not OLD:
     for k, h in json.loads(hr.read_text(encoding="utf-8")).items():
-        if k in ("test11", "test12", "test13"):
+        if k in ("test11", "test12", "test13", "test14"):
             continue
         first = []
         for t, _ in h:
             if not first or t - first[-1] > 30:
                 first.append(t)
         S[k]["hr"] = first
-feed = lambda m, k: json.loads((ROOT / (f"eval_cache/{k}/{"small" if m == "now" else m}.json" if k in ("test10", "test11", "test12", "test13") else f"eval_cache/live_stt/{m}/{k}.json")).read_text(encoding="utf-8"))
+feed = lambda m, k: json.loads((ROOT / (f"eval_cache/{k}/{"small" if m == "now" else m}.json" if k in ("test10", "test11", "test12", "test13", "test14") else f"eval_cache/live_stt/{m}/{k}.json")).read_text(encoding="utf-8"))
 files = ["rules.js", "learned.js", "plays_model.js", "plays.js", "engine.js", "feed.js", "commentary.js", "listener.js"]
 code = "\n".join(js(f) for f in files)
 ARMS = {"전부": {"ml": False}, "해설만": {"ml": False, "board": False}}
 from run_test11 import score_any  # noqa: E402
-OPT = {"test12": [(o["t"], o["type"]) for o in json.loads((ROOT / "eval_results/test12_ground_truth.json").read_text(encoding="utf-8")).get("optional", [])]}
+OPT = {n: [(o["t"], o["type"]) for o in json.loads((ROOT / f"eval_results/{n}_ground_truth.json").read_text(encoding="utf-8")).get("optional", [])] for n in ("test12", "test14")}
 res = {}
 for mode in ("turbo", "now"):
     F = {k: feed(mode, k) for k in T}
@@ -57,7 +57,7 @@ for mode in ("turbo", "now"):
     assert m, r.stdout[-800:]
     R = json.loads(m.group(1))
     for arm in ARMS:
-        for grp, ks in (("개발12", [k for k in T if not k.startswith("test1")]), ("준PO1", ["test10"]), ("준PO3", ["test11"]), ("PO3", ["test12"]), ("PO4", ["test13"])):
+        for grp, ks in (("개발12", [k for k in T if not k.startswith("test1")]), ("준PO1", ["test10"]), ("준PO3", ["test11"]), ("PO3", ["test12"]), ("PO4", ["test13"]), ("PO5", ["test14"])):
             a = b = c = 0
             for k in ks:
                 opt = OPT.get(k, [])

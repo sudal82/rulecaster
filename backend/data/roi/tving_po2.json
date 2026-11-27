@@ -6,6 +6,7 @@
   },
   "stable_frames": 3,
   "note": "PO 2차전 그래픽 (1280x720, 좌상단 흰 상자). B/S/O 불빛, 이닝 옆 빨간 ▲▼ 한 칸. 9차 시험 정답 커밋 뒤 위치만 잡음",
+  "digit_ocr": "rec",
   "regions": {
     "away_score": {
       "box": [
