@@ -41,6 +41,12 @@
     aside { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .box { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 14px 16px; min-width: 0; }
     .box h2 { margin: 0 0 8px; font-size: 16px; }
+    #nowSrc { font-weight: 400; font-size: 13px; color: var(--muted); }
+    #nowT { font-size: 20px; font-weight: 800; }
+    #nowL { margin: 8px 0 0; padding-left: 18px; }
+    #nowL li { margin: 6px 0; line-height: 1.5; }
+    #nowL .r { color: var(--muted); font-size: 12px; }
+    #nowBox.lit { border-color: var(--accent); }
     #log { list-style: none; margin: 0; padding: 0; max-height: 46vh; overflow: auto; }
     #log li { border-top: 1px solid var(--line); padding: 8px 0; }
     #log button { background: none; border: 0; text-align: left; padding: 0; width: 100%; }
@@ -85,6 +91,10 @@
       </div>
     </section>
     <aside>
+      <div class="box" id="nowBox"><h2>지금 경기 상황 <span id="nowSrc"></span></h2>
+        <div id="nowT">아직 몰라요 — 해설이 "1사 1·2루", "풀카운트"처럼 말하거나 점수판이 보이면 알려 줘요.</div>
+        <ul id="nowL"></ul>
+      </div>
       <div class="box"><h2>지금까지의 상황</h2><ul id="log"></ul></div>
       <div class="box"><h2>질문하기</h2>
         <form id="qf"><input id="q" placeholder="예: 방금 왜 아웃이야? / 태그 업이 뭐야?" autocomplete="off" aria-label="질문" /><button class="b">묻기</button></form>

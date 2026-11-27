@@ -41,6 +41,12 @@
     aside { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .box { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 14px 16px; min-width: 0; }
     .box h2 { margin: 0 0 8px; font-size: 16px; }
+    #nowSrc { font-weight: 400; font-size: 13px; color: var(--muted); }
+    #nowT { font-size: 20px; font-weight: 800; }
+    #nowL { margin: 8px 0 0; padding-left: 18px; }
+    #nowL li { margin: 6px 0; line-height: 1.5; }
+    #nowL .r { color: var(--muted); font-size: 12px; }
+    #nowBox.lit { border-color: var(--accent); }
     #log { list-style: none; margin: 0; padding: 0; max-height: 46vh; overflow: auto; }
     #log li { border-top: 1px solid var(--line); padding: 8px 0; }
     #log button { background: none; border: 0; text-align: left; padding: 0; width: 100%; }
@@ -85,6 +91,10 @@
       </div>
     </section>
     <aside>
+      <div class="box" id="nowBox"><h2>지금 경기 상황 <span id="nowSrc"></span></h2>
+        <div id="nowT">아직 몰라요 — 해설이 "1사 1·2루", "풀카운트"처럼 말하거나 점수판이 보이면 알려 줘요.</div>
+        <ul id="nowL"></ul>
+      </div>
       <div class="box"><h2>지금까지의 상황</h2><ul id="log"></ul></div>
       <div class="box"><h2>질문하기</h2>
         <form id="qf"><input id="q" placeholder="예: 방금 왜 아웃이야? / 태그 업이 뭐야?" autocomplete="off" aria-label="질문" /><button class="b">묻기</button></form>
@@ -1191,6 +1201,8 @@ const Explain = (() => {
  */
 const GLOSSARY = {
   g_count: { name: "볼과 스트라이크", ref: "용어의 정의", ask: ["볼카운트", "카운트", "스트라이크가", "스트라이크란", "스트라이크는", "볼이 뭐", "볼은", "스트라이크존", "존"], detail: "투수의 공이 스트라이크 존을 지나거나 타자가 헛스윙하면 스트라이크, 존을 벗어났는데 타자가 치지 않으면 볼이에요. 스트라이크 3개면 삼진, 볼 4개면 볼넷이에요. 화면의 '2-1'은 2볼 1스트라이크라는 뜻이에요." },
+  g_fullcount: { name: "풀카운트 (볼카운트)", ref: "야구규칙 9.07 [주2] (볼카운트 3B-2S)", ask: ["풀카운트", "풀 카운트", "쓰리 투", "3볼 2스트"], detail: "볼카운트가 3볼 2스트라이크인 상태를 풀카운트라고 해요. 다음 공이 볼이면 볼넷, 스트라이크면 삼진이고, 파울이면 카운트가 그대로예요." },
+  g_outcount: { name: "무사·1사·2사 (아웃카운트)", ref: "용어의 정의 – 이닝", ask: ["무사", "1사", "2사", "일사", "이사", "원아웃", "투아웃", "노아웃", "아웃카운트"], detail: "그 이닝에 공격팀이 아웃된 수를 말해요. 아웃이 없으면 무사, 하나면 1사(원아웃), 둘이면 2사(투아웃)예요. 3아웃이 되면 공격과 수비가 바뀌어요." },
   g_inning: { name: "이닝 (회)", ref: "용어의 정의", ask: ["이닝", "몇 회", "초가", "말이", "초말", "회초", "회말", "9회", "연장"], detail: "한 번씩 공격과 수비를 주고받는 단위가 이닝(회)이에요. 원정팀이 먼저 공격하는 것을 '초', 홈팀이 공격하는 것을 '말'이라고 해요. 정규 경기는 9회까지예요." },
   g_out: { name: "아웃", ref: "야구규칙 5.09", ask: ["아웃이 뭐", "아웃은", "아웃이란", "어떻게 아웃", "왜 아웃", "쳤는데"], detail: "타자나 주자가 공격할 권리를 잃는 것이 아웃이에요. 타자는 삼진, 뜬공이 잡혔을 때, 땅볼 공이 1루에 먼저 도착했을 때 아웃돼요. 주자는 베이스를 벗어나 태그되거나, 꼭 가야 하는 베이스에 공이 먼저 도착하면 아웃돼요. 아웃 3개면 공수가 바뀌어요." },
   g_base: { name: "베이스와 득점", ref: "야구규칙 5.06", ask: ["베이스", "득점", "점수", "몇 점", "홈에", "만루"], detail: "주자가 1루, 2루, 3루를 차례로 돌아 홈을 밟으면 1점이에요. 1·2·3루에 주자가 모두 있는 상황을 만루라고 해요. 만루에서 볼넷이나 사구가 나오면 3루 주자가 밀려 들어와 1점이 나요(밀어내기)." },
@@ -1746,7 +1758,7 @@ const Listener = (() => {
  * 해설에서 들은 경기 상황(아웃·주자·볼카운트)을 기억하고, 상황별 한 줄 설명을 만듦 (점수판 없이)
  */
 const Situation = (() => {
-  const OUT = [[/무사|노\s?아웃/, 0], [/원\s?아웃|1\s?사(?!구)|1\s?아웃/, 1], [/투\s?아웃|2\s?사(?!구)|2\s?아웃|투아우/, 2]];
+  const OUT = [[/무사(?!말)|노\s?아웃/, 0], [/원\s?아웃|1\s?사(?!구)|일사(?!구)|1\s?아웃/, 1], [/투\s?아웃|2\s?사(?!구)|이사(?!구|를|가)|2\s?아웃|투아우/, 2]];
   const NUM = { 원: 1, 투: 2, 쓰리: 3, 스리: 3, 노: 0, 1: 1, 2: 2, 3: 3, 0: 0 };
 
   function create() {
@@ -1756,17 +1768,26 @@ const Situation = (() => {
       reset: () => (s = {}),
       hear(text) {
         for (const [re, n] of OUT) if (re.test(text)) s.outs = n;
-        if (/만루|모든 베이스/.test(text)) s.bases = "만루";
-        else if (/(주자|자자)[^.]{0,6}1\s?[,·\s]\s?2루|1\s?[,·]\s?2루|1루와 2루/.test(text)) s.bases = "주자 1·2루";
-        else if (/1\s?[,·]\s?3루|1루와 3루/.test(text)) s.bases = "주자 1·3루";
-        else if (/2\s?[,·]\s?3루|2루와 3루/.test(text)) s.bases = "주자 2·3루";
+        // 결과를 말하는 문장 속 주자("만루 홈런", "3루 주자 홈으로")는 지금 상황이 아님 (반복학습 11회)
+        // 문장마다 따져서, 결과를 말하지 않는 문장만 씀 ("무사 주자 3루. 외야로 큰 타구… 홈으로!")
+        const calm = text.split(/(?<=[.!?])\s+/).filter((x) => !/홈런|홈으로|홈인|득점|들어옵|들어왔|밟습|홍락|넘어갑/.test(x)).join(" ");
+        const result = !calm;
+        text = calm || text;
+        if (result) {
+          // 주자는 건너뜀
+        } else if (/만루|모든 베이스/.test(text)) s.bases = "만루";
+        else if (/(주자|자자)[^.]{0,6}1\s?[,·\s]\s?2루|1\s?[,·]\s?2루|1루와 2루|2루와 1루|1루\s?2루\s?주자|2루\s?1루\s?주자/.test(text)) s.bases = "주자 1·2루";
+        else if (/1\s?[,·]\s?3루|1루와 3루|3루와 1루|양\s?코너/.test(text)) s.bases = "주자 1·3루";
+        else if (/2\s?[,·]\s?3루|2루와 3루|3루와 2루|3루\s?주자\s?2루\s?주자|2루\s?주자\s?3루\s?주자/.test(text)) s.bases = "주자 2·3루";
         else if (/주자\s?(는\s?)?([123])루|([123])루\s?주자|([무원투12])\s?(사|아웃)\s?(에\s?)?(주자\s?)?([123])루/.test(text)) {
           const m = text.match(/([123])루/);
           if (m) s.bases = `주자 ${m[1]}루`;
         } else if (/주자\s?(는\s?)?없|주자 없는/.test(text)) s.bases = "주자 없음";
         if (/풀\s?카운트/.test(text)) s.count = "3볼 2스트라이크";
         const c = text.match(/(노|원|투|쓰리|스리|[0-3])\s?볼\s?(노|원|투|[0-2])\s?스트라이크/) || text.match(/(노|원|투|쓰리|스리) 앤 (노|원|투)/);
-        if (c) s.count = `${NUM[c[1]]}볼 ${NUM[c[2]]}스트라이크`;
+        // "원투에서 스윙 삼진"처럼 숫자 둘 + '에서'도 볼카운트 (볼이 먼저)
+        const c2 = !c && text.match(/(노|원|투|쓰리|스리)\s?(노|원|투)(에서|\s카운트)/);
+        if (c || c2) { const m = c || c2; s.count = `${NUM[m[1]]}볼 ${NUM[m[2]]}스트라이크`; }
         return s;
       },
       /** 점수판을 읽었으면 그것이 정확함 */
@@ -1827,8 +1848,47 @@ const Situation = (() => {
     if (type === "double_play" && s.bases === "주자 1루") return "1루 주자가 2루로 꼭 가야 해서, 2루와 1루에서 차례로 아웃시킬 수 있어요.";
     return "";
   }
+  /* ---------- 지금 상황 설명 (반복학습 11회) ----------
+     상황(아웃·주자·볼카운트)마다 '다음에 무엇이 일어날 수 있고 왜 그런지'. 각 줄에 근거 카드(rules.js)를 붙임 */
+  const BASES = { "주자 없음": [0, 0, 0], "주자 1루": [1, 0, 0], "주자 2루": [0, 1, 0], "주자 3루": [0, 0, 1], "주자 1·2루": [1, 1, 0], "주자 1·3루": [1, 0, 1], "주자 2·3루": [0, 1, 1], 만루: [1, 1, 1] };
+  function explain(s) {
+    // [우선순위, 문장, 근거 카드] — 작은 수가 먼저, 최대 3줄
+    const items = [], add = (pri, text, card) => items.push({ pri, text, card });
+    const m = (s.count || "").match(/(\d)볼 (\d)스트라이크/), b = m ? +m[1] : null, k = m ? +m[2] : null;
+    const base = BASES[s.bases], outs = s.outs, full = base && base[0] && base[1] && base[2];
+    let name = "";
+    if (b === 3 && k === 2) {
+      name = "풀카운트";
+      add(1, "풀카운트(3볼 2스트라이크): 다음 공이 볼이면 볼넷, 스트라이크면 삼진이에요. 파울이면 카운트는 그대로예요.", "walk");
+    } else if (b === 3) {
+      name = "3볼";
+      add(1, `${b}볼 ${k}스트라이크: 볼 하나만 더 나오면 볼넷으로 타자가 1루에 나가요.`, "walk");
+    } else if (k === 2) {
+      name = "2스트라이크";
+      add(1, `${b}볼 2스트라이크: 스트라이크 하나면 삼진이에요. 파울은 카운트가 그대로지만, 번트가 파울이 되면 삼진이에요.`, "foul_two_strike");
+    }
+    if (full) add(2, "만루: 타자가 주자가 되면 모든 주자가 다음 베이스로 가야 해요(포스 상태). 그래서 볼넷이나 몸에 맞는 공이면 3루 주자가 밀려 들어와 1점(밀어내기), 땅볼이면 홈에서 포스 아웃시킬 수 있어요.", "force_out");
+    if (outs === 2) {
+      add(3, `2사: 아웃 하나만 더 잡으면 3아웃으로 공수교대예요.${base && base.some(Boolean) ? " 뜬공이 잡혀도 이닝이 끝나 희생플라이는 나올 수 없어요." : ""}`, "inning_end");
+    } else if (outs != null && base) {
+      const o = outs ? "1사" : "무사";
+      if (base[0] && base[1]) add(3, `${o} ${s.bases}: 내야에 높이 뜬 공이면 심판이 인필드 플라이를 선고해 타자가 바로 아웃돼요(주자 보호).`, "infield_fly");
+      if (base[2]) add(4, `${o} 3루 주자: 외야 뜬공이 잡혀도 3루 주자가 베이스를 밟고 출발해 홈에 들어오면 희생플라이로 1점이에요.`, "sac_fly");
+      if (base[0] && !full) add(5, "타자가 땅볼을 치면 1루 주자는 2루로 꼭 가야 해요. 그래서 땅볼 하나로 두 명이 아웃되는 병살이 나올 수 있어요.", "double_play");
+      if (outs === 0 && base.some(Boolean) && !base[2]) add(7, "무사에 주자가 있으면, 타자가 아웃되는 대신 주자를 보내는 희생번트를 대기도 해요.", "sac_bunt");
+    }
+    if (base && (base[1] || base[2]) && !full) add(6, "2루나 3루 주자는 안타 하나면 홈에 들어올 수 있는 자리예요(득점권).", "hit");
+    if (k === 2 && base) {
+      if (!base[0] || outs === 2) add(8, `${!base[0] ? "1루가 비어 있어서" : "2사라서"} 포수가 세 번째 스트라이크를 놓치면 타자가 1루로 뛸 수 있어요(낫아웃).`, "dropped_third_strike");
+      else if (outs != null) add(8, "1루에 주자가 있고 2사 전이라, 포수가 세 번째 스트라이크를 놓쳐도 타자는 그대로 아웃이에요.", "dropped_third_strike");
+    }
+    if (outs != null && !items.length) add(9, `아웃 3개가 되면 공수교대예요. 지금은 아웃 ${outs}개(${["무사", "1사", "2사"][outs]})예요.`, "inning_end");
+    const title = [outs != null ? ["무사", "1사", "2사"][outs] : null, s.bases, name || (m && (b || k) ? `${b}볼 ${k}스트라이크` : null)].filter(Boolean).join(" · ");
+    return { title, items: items.sort((x, y) => x.pri - y.pri).slice(0, 3) };
+  }
+
   const VARIANT = { 고의4구: "고의4구! 수비팀 감독이 의사를 전달하면 투구하지 않아도 타자는 1루로 나가요." };
-  return { create, LINE, VARIANT, extra };
+  return { create, LINE, VARIANT, extra, explain };
 })();
 
 </script>
@@ -1966,11 +2026,27 @@ const LiveInput = (() => {
     if (b) showEvent(log[+b.dataset.i]);
   };
 
+  /* ---------- 지금 경기 상황 (무사·풀카운트 등) — 점수판이 보이면 점수판, 아니면 들은 해설로 ---------- */
+  let nowKey = "";
+  function renderNow(src) {
+    const x = Situation.explain(sit.get());
+    const key = x.title + x.items.map((i) => i.text).join();
+    if (key === nowKey) return;
+    nowKey = key;
+    $("#nowT").textContent = x.title || "아직 몰라요";
+    $("#nowSrc").textContent = x.title ? (src === "board" ? "· 점수판" : "· 해설에서 들음") : "";
+    $("#nowL").innerHTML = x.items.map((i) => `<li>${esc(i.text)} <span class="r">(${esc(RULES[i.card].ref)})</span></li>`).join("");
+    $("#nowBox").classList.add("lit");
+    clearTimeout(renderNow.k);
+    renderNow.k = setTimeout(() => $("#nowBox").classList.remove("lit"), 2500);
+  }
+
   /* ---------- 핵심: 해설 한 문장 → 상황 → 설명 ---------- */
   function hear(text, t = now(), end = t + 2) {
     text = text.trim();
     if (!text) return null;
     sit.hear(Commentary.clean(text));
+    renderNow("voice");
     const before = { ...sit.get() }, sitText = sit.text();
     const es = L.seg({ start: t, end, at: now(), text });
     const last = es[es.length - 1];
@@ -1981,6 +2057,7 @@ const LiveInput = (() => {
       e.extra = Situation.extra(e.type, before);
       sit.after(e.type);
       log.push(e);
+      setTimeout(() => renderNow("voice"), 3500);
     }
     // 한 번에 둘이면 차례로 (예: 삼진 → 4초 뒤 공수교대)
     es.forEach((e, i) => (i ? setTimeout(() => log.includes(e) && showEvent(e), 4000 * i) : showEvent(e)));
@@ -2021,6 +2098,8 @@ const LiveInput = (() => {
       t0 = performance.now();
       L = Listener.create({ board: m === "tab" && $("#boardOn").checked });
       sit.reset();
+      nowKey = "";
+      renderNow();
       log.length = 0;
       lines = [];
       renderLog();
@@ -2142,6 +2221,7 @@ const LiveInput = (() => {
           else if (m.type === "step") {
             L.step({ t: m.t, since: m.since, state: m.state });
             sit.board(m.state);
+            renderNow("board");
           } else if (m.type === "kgraphic") L.kgraphic(m.t);
           else if (m.type === "hrgraphic") {
             const e = L.hrgraphic(m.t);

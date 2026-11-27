@@ -45,11 +45,27 @@
     if (b) showEvent(log[+b.dataset.i]);
   };
 
+  /* ---------- 지금 경기 상황 (무사·풀카운트 등) — 점수판이 보이면 점수판, 아니면 들은 해설로 ---------- */
+  let nowKey = "";
+  function renderNow(src) {
+    const x = Situation.explain(sit.get());
+    const key = x.title + x.items.map((i) => i.text).join();
+    if (key === nowKey) return;
+    nowKey = key;
+    $("#nowT").textContent = x.title || "아직 몰라요";
+    $("#nowSrc").textContent = x.title ? (src === "board" ? "· 점수판" : "· 해설에서 들음") : "";
+    $("#nowL").innerHTML = x.items.map((i) => `<li>${esc(i.text)} <span class="r">(${esc(RULES[i.card].ref)})</span></li>`).join("");
+    $("#nowBox").classList.add("lit");
+    clearTimeout(renderNow.k);
+    renderNow.k = setTimeout(() => $("#nowBox").classList.remove("lit"), 2500);
+  }
+
   /* ---------- 핵심: 해설 한 문장 → 상황 → 설명 ---------- */
   function hear(text, t = now(), end = t + 2) {
     text = text.trim();
     if (!text) return null;
     sit.hear(Commentary.clean(text));
+    renderNow("voice");
     const before = { ...sit.get() }, sitText = sit.text();
     const es = L.seg({ start: t, end, at: now(), text });
     const last = es[es.length - 1];
@@ -60,6 +76,7 @@
       e.extra = Situation.extra(e.type, before);
       sit.after(e.type);
       log.push(e);
+      setTimeout(() => renderNow("voice"), 3500);
     }
     // 한 번에 둘이면 차례로 (예: 삼진 → 4초 뒤 공수교대)
     es.forEach((e, i) => (i ? setTimeout(() => log.includes(e) && showEvent(e), 4000 * i) : showEvent(e)));
@@ -100,6 +117,8 @@
       t0 = performance.now();
       L = Listener.create({ board: m === "tab" && $("#boardOn").checked });
       sit.reset();
+      nowKey = "";
+      renderNow();
       log.length = 0;
       lines = [];
       renderLog();
@@ -221,6 +240,7 @@
           else if (m.type === "step") {
             L.step({ t: m.t, since: m.since, state: m.state });
             sit.board(m.state);
+            renderNow("board");
           } else if (m.type === "kgraphic") L.kgraphic(m.t);
           else if (m.type === "hrgraphic") {
             const e = L.hrgraphic(m.t);
