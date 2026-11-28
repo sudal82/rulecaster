@@ -1770,7 +1770,7 @@ const Situation = (() => {
         for (const [re, n] of OUT) if (re.test(text)) s.outs = n;
         // 결과를 말하는 문장 속 주자("만루 홈런", "3루 주자 홈으로")는 지금 상황이 아님 (반복학습 11회)
         // 문장마다 따져서, 결과를 말하지 않는 문장만 씀 ("무사 주자 3루. 외야로 큰 타구… 홈으로!")
-        const calm = text.split(/(?<=[.!?])\s+/).filter((x) => !/홈런|홈으로|홈인|득점|들어옵|들어왔|밟습|홍락|넘어갑/.test(x)).join(" ");
+        const calm = text.split(/(?<=[.!?])\s+/).filter((x) => !/홈런|홈으로|홈인|득점|들어옵|들어왔|밟습|홍락|넘어갑|(가|이|로)\s?(됩니다|됐습니다|되었습니다|되네요|만들어|채워)/.test(x)).join(" ");
         const result = !calm;
         text = calm || text;
         if (result) {
@@ -1800,6 +1800,11 @@ const Situation = (() => {
         const out = ["strikeout", "ground_out", "fly_out", "field_out", "sac_bunt", "sac_fly", "force_out", "infield_fly"].includes(type) ? 1 : type === "double_play" ? 2 : 0;
         if (out && s.outs != null) s.outs = s.outs + out >= 3 ? undefined : s.outs + out;
         if (type === "home_run") s.bases = "주자 없음";
+        // 볼넷·사구: 1루부터 밀려 있는 주자만 한 베이스씩 (규칙대로 계산할 수 있는 것만)
+        else if ((type === "walk" || type === "hbp") && BASES[s.bases]) {
+          const [a, b, c] = BASES[s.bases], nb = [1, a ? 1 : b, a && b ? 1 : c];
+          s.bases = Object.keys(BASES).find((k) => BASES[k].join() === nb.join());
+        } else if (!["strikeout", "foul", "foul_two_strike", "pitch_clock", "abs", "video_review", "inning_end"].includes(type)) s.bases = undefined; // 타구 뒤 주자는 알 수 없음
         if (type === "inning_end") s = {};
       },
       text: () => [s.outs != null ? ["무사", "1사", "2사"][s.outs] : null, s.bases, s.count].filter(Boolean).join(" · "),
