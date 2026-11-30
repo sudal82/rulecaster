@@ -1,0 +1,326 @@
+r"""
+실험 1: 해설 문장 이해 — 낱말 규칙 vs 로지스틱 회귀 vs LLM(제로샷·퓨샷) vs 작은 LLM 파인튜닝(LoRA)
+  데이터: 실제 중계 하이라이트를 실시간 조건(8초 조각)으로 받아쓴 문장
+          개발 12구간(931문장, 정답 102개) + 새 경기 시험 10~14차(663문장, 정답 56개)
+  학습:   로지스틱 회귀와 LoRA는 '직접 쓴 문장'(tools/commentary_data.py) + 받아쓰기 오류 흉내로만 학습 → 평가 문장은 학습에 쓰지 않음
+  채점:   해설 시각이 정답 -25~+10초 안이면 맞음 (score_listen과 같음). 기본 플레이(안타·아웃·홈런·실책)는 세지 않음
+
+  python -X utf8 tools\exp_llm_commentary.py rules
+  python -X utf8 tools\exp_llm_commentary.py logreg
+  python -X utf8 tools\exp_llm_commentary.py ollama zero|few
+  python -X utf8 tools\exp_llm_commentary.py lora_train
+  python -X utf8 tools\exp_llm_commentary.py lora_eval base|tuned
+  python -X utf8 tools\exp_llm_commentary.py report
+"""
+import json
+import random
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import commentary_data as cd  # noqa: E402
+import score_listen as sl  # noqa: E402
+import train_commentary as tc  # noqa: E402
+
+OUT = ROOT / "eval_cache/llm_exp"
+OUT.mkdir(parents=True, exist_ok=True)
+DEV = list(tc.GAME)
+TEST = ["test10", "test11", "test12", "test13", "test14"]
+CLS = tc.CLS
+BASIC = tc.BASIC
+QWEN = ROOT / "data_ext/qwen2.5-1.5b-instruct"
+LORA = ROOT / "data_ext/lora_commentary"
+
+KO = {"strikeout": "삼진", "walk": "볼넷(고의4구 포함)", "hbp": "몸에 맞는 볼", "sac_bunt": "희생번트", "sac_fly": "희생플라이", "double_play": "병살",
+      "infield_fly": "인필드 플라이", "stolen_base": "도루", "wild_pitch": "폭투·포일", "tag_up": "태그업 진루", "force_out": "포스 아웃(선행 주자 아웃)",
+      "dropped_third_strike": "낫아웃", "balk": "보크", "home_run": "홈런", "hit": "안타", "out": "땅볼·뜬공 아웃", "inning_end": "이닝 종료(공수교대)", "error": "실책"}
+
+
+def raw(k):
+    p = ROOT / (f"eval_cache/{k}/turbo.json" if k in TEST else f"eval_cache/live_stt/turbo/{k}.json")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def clauses(k):
+    return [c for s in raw(k) for c in tc.clauses(s)]
+
+
+def truth():
+    T = {k: v for k, v in sl.truth().items() if k in DEV}
+    O = {}
+    for n in TEST:
+        g = json.loads((ROOT / f"eval_results/{n}_ground_truth.json").read_text(encoding="utf-8"))
+        T[n] = [[e["t"], e["type"]] for e in g["events"]]
+        O[n] = [[o["t"], o["type"]] for o in g.get("optional", [])]
+    return T, O
+
+
+def score(tr, ev, opt=()):
+    used, tp, fp = set(), [], []
+    for e in ev:
+        j = next((j for j, (t, y) in enumerate(tr) if j not in used and e["type"] in y.split("|") and t - 25 <= e["t"] <= t + 10), None)
+        if j is not None:
+            used.add(j)
+            tp.append(e)
+        elif not any(e["type"] in y.split("|") and t - 25 <= e["t"] <= t + 10 for t, y in opt):
+            fp.append(e)
+    return len(tp), len(fp), len(tr) - len(used)
+
+
+def detect(F, labels):
+    """문장마다 고른 종류 → 장면. 같은 종류 22초, 아무 종류 5초 안이면 다시 내지 않음 (train_commentary.detect_ml과 같음)"""
+    log = []
+    for s, y in zip(F, labels):
+        if y not in CLS or y == "none":
+            continue
+        if any(e["type"] == y and s["start"] - e["t"] < 22 for e in log) or (log and s["start"] - log[-1]["t"] < 5):
+            continue
+        log.append({"t": s["start"], "type": y, "basic": y in BASIC, "quote": s["text"]})
+    return log
+
+
+def save(name, events, meta=None):
+    (OUT / f"{name}.json").write_text(json.dumps({"events": events, "meta": meta or {}}, ensure_ascii=False), encoding="utf-8")
+
+
+# ---------------- 방법들 ----------------
+def run_rules():
+    R = sl.run_js({"x": {k: raw(k) for k in DEV + TEST}}, "{ml:false}")["x"]
+    save("rules", R, {"method": "js/commentary.js 낱말 규칙"})
+
+
+def run_rules_frozen():
+    """시험마다 그 시험 직전에 고정한 규칙(태그 testN-frozen)으로 — 그 경기를 보기 전의 규칙. 개발 구간은 test10-frozen"""
+    import html, re, subprocess, tempfile
+    git = r"C:\Program Files\Git\cmd\git.exe"
+    ev = {}
+    for tag, ks in [("test10-frozen", DEV + ["test10"])] + [(f"{n}-frozen", [n]) for n in TEST[1:]]:
+        code = "\n".join(subprocess.run([git, "show", f"{tag}:js/{f}"], cwd=ROOT, capture_output=True, check=True).stdout.decode("utf-8") for f in ("rules.js", "commentary.js"))
+        feeds = {k: raw(k) for k in ks}
+        js = f"""const F={json.dumps(feeds, ensure_ascii=False)};const out={{}};
+for(const [k,segs] of Object.entries(F)){{const c=Commentary.create({{ml:false}});
+out[k]=segs.flatMap(s=>c.hearAll(s).map(e=>({{t:e.t,type:e.type,basic:!!(RULES[e.type]||{{}}).basic,quote:e.quote}})));}}
+document.body.textContent='RESULT'+JSON.stringify(out)+'END';"""
+        tmp = Path(tempfile.mkdtemp())
+        page = tmp / "p.html"
+        page.write_text('<!doctype html><meta charset="utf-8"><body><script>' + (code + js).replace("</script", "<\\/script") + "</script>", encoding="utf-8")
+        r = subprocess.run([sl.EDGE, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={tmp / 'prof'}", "--virtual-time-budget=20000", "--dump-dom", page.as_uri()], capture_output=True, stdin=subprocess.DEVNULL, timeout=180)
+        m = re.search(r"RESULT(\{.*\})END", html.unescape(r.stdout.decode("utf-8", "replace")), re.S)
+        ev |= json.loads(m.group(1))
+    save("rules_frozen", ev, {"method": "낱말 규칙(각 시험 직전 고정본)"})
+
+
+def run_logreg():
+    rng = random.Random(0)
+    sx, sy = tc.synth(rng)
+    import numpy as np
+    M = tc.fit(tc.matrix(sx), np.array(sy), None, 20.0)
+    ev = {}
+    for k in DEV + TEST:
+        F = clauses(k)
+        P = tc.proba(M, tc.matrix([x["text"] for x in F]))
+        lab = [CLS[int(p[1:].argmax()) + 1] if p[1:].max() >= 0.6 else "none" for p in P]
+        ev[k] = detect(F, lab)
+    save("logreg", ev, {"method": "자모 n-gram + 로지스틱 회귀", "train_n": len(sx), "tau": 0.6})
+
+
+SYSTEM = (
+    "너는 야구 중계 해설을 받아쓴 문장을 읽고, 그 문장이 '지금 막 일어난 플레이의 결과'를 말하는지 판단한다.\n"
+    "- 지금 결과를 말하면 그 종류를 고른다.\n"
+    "- 지난 타석·시즌 기록·가정('~면')·예측·바람·비유·작전 설명·볼카운트나 주자 상황만 말하는 문장은 none.\n"
+    "- 음성 인식 오류로 글자가 틀릴 수 있으니 소리가 비슷한 말은 원래 말로 생각한다.\n"
+    "[종류]\n" + "\n".join(f"{k}: {v}" for k, v in KO.items()) + "\nnone: 결과를 말하지 않음"
+)
+
+
+def few_shot():
+    rng = random.Random(1)
+    lines = []
+    for c, ss in cd.POS.items():
+        for s in ss[:2]:
+            lines.append(f"'{s.format(n=3, m=1, who='김 선수', p='선발 투수')}' → {c}")
+    for s in rng.sample(cd.NEG, 14):
+        lines.append(f"'{s.format(n=3, m=1, who='김 선수', p='선발 투수')}' → none")
+    rng.shuffle(lines)
+    return "\n[예시]\n" + "\n".join(lines)
+
+
+def user_msg(prev, cur):
+    return f"[앞 문장] {prev or '(없음)'}\n[판단할 문장] {cur}"
+
+
+def ollama(system, user, model="qwen2.5vl:7b"):
+    schema = {"type": "object", "properties": {"type": {"type": "string", "enum": CLS}}, "required": ["type"]}
+    body = {"model": model, "stream": False, "format": schema, "keep_alive": "10m", "options": {"temperature": 0, "num_ctx": 4096},
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+    req = urllib.request.Request("http://localhost:11434/api/chat", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        out = json.loads(r.read())
+    try:
+        return json.loads(out["message"]["content"])["type"]
+    except Exception:
+        return "none"
+
+
+def run_ollama(kind):
+    system = SYSTEM + (few_shot() if kind == "few" else "")
+    cache_p = OUT / f"ollama_{kind}_labels.json"
+    cache = json.loads(cache_p.read_text(encoding="utf-8")) if cache_p.exists() else {}
+    ev, secs, n = {}, 0.0, 0
+    for k in DEV + TEST:
+        F = clauses(k)
+        lab = cache.get(k)
+        if lab is None or len(lab) != len(F):
+            lab = []
+            for i, s in enumerate(F):
+                t0 = time.time()
+                lab.append(ollama(system, user_msg(F[i - 1]["text"] if i else "", s["text"])))
+                secs += time.time() - t0
+                n += 1
+            cache[k] = lab
+            cache_p.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+            print(k, len(F), flush=True)
+        ev[k] = detect(F, lab)
+    meta = {"method": f"qwen2.5vl 7B {'퓨샷' if kind == 'few' else '제로샷'} (Ollama)"}
+    if n:
+        meta["sec_per_sentence"] = secs / n
+    old = OUT / f"ollama_{kind}.json"
+    if not n and old.exists():
+        meta = json.loads(old.read_text(encoding="utf-8"))["meta"]
+    save(f"ollama_{kind}", ev, meta)
+
+
+# ---------------- LoRA ----------------
+LORA_SYS = "야구 중계 해설 문장이 지금 일어난 플레이의 결과를 말하면 종류를, 아니면 none을 답한다."
+
+
+def lora_data(seed=0):
+    rng = random.Random(seed)
+    sx, sy = tc.synth(rng)
+    fill = lambda s: s.format(n=rng.randint(1, 9), m=rng.randint(0, 9), who=rng.choice(cd.WHO), p=rng.choice(cd.PIT))
+    out = []
+    for x, y in zip(sx, sy):
+        prev = tc.corrupt(fill(rng.choice(cd.NEG)), rng, 0.06) if rng.random() < 0.7 else ""
+        out.append((user_msg(prev, x), CLS[y]))
+    rng.shuffle(out)
+    return out
+
+
+def lora_train():
+    import torch
+    from peft import LoraConfig, get_peft_model
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(QWEN)
+    model = AutoModelForCausalLM.from_pretrained(QWEN, dtype=torch.bfloat16, device_map="cuda")
+    model.gradient_checkpointing_enable()
+    model.enable_input_require_grads()
+    cfg = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"], task_type="CAUSAL_LM")
+    model = get_peft_model(model, cfg)
+    data = lora_data()
+    ex = []
+    for u, y in data:
+        p = tok.apply_chat_template([{"role": "system", "content": LORA_SYS}, {"role": "user", "content": u}], tokenize=False, add_generation_prompt=True)
+        a, b = tok(p, add_special_tokens=False)["input_ids"], tok(y + "<|im_end|>", add_special_tokens=False)["input_ids"]
+        ex.append((a + b, [-100] * len(a) + b))
+    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=2e-4)
+    BS, EPOCHS = 16, 1
+    steps = EPOCHS * (len(ex) + BS - 1) // BS
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / 20) * max(0.0, 1 - s / steps))
+    model.train()
+    t0, step, losses = time.time(), 0, []
+    for ep in range(EPOCHS):
+        random.Random(ep).shuffle(ex)
+        for i in range(0, len(ex), BS):
+            b = ex[i:i + BS]
+            L = max(len(x) for x, _ in b)
+            ids = torch.tensor([x + [tok.pad_token_id] * (L - len(x)) for x, _ in b], device="cuda")
+            lab = torch.tensor([y + [-100] * (L - len(y)) for _, y in b], device="cuda")
+            att = torch.tensor([[1] * len(x) + [0] * (L - len(x)) for x, _ in b], device="cuda")
+            loss = model(input_ids=ids, attention_mask=att, labels=lab).loss
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step(); sched.step(); opt.zero_grad()
+            losses.append(loss.item()); step += 1
+            if step % 20 == 0:
+                print(f"step {step}/{steps} loss {sum(losses[-20:]) / 20:.4f} {time.time() - t0:.0f}s", flush=True)
+    model.save_pretrained(LORA)
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    total = sum(p.numel() for p in model.parameters())
+    (OUT / "lora_train.json").write_text(json.dumps({"examples": len(ex), "epochs": EPOCHS, "batch": BS, "steps": step, "lr": 2e-4, "lora_r": 16, "lora_alpha": 32,
+        "trainable_params": trainable, "total_params": total, "first_loss": sum(losses[:20]) / 20, "last_loss": sum(losses[-20:]) / 20,
+        "loss_curve": [sum(losses[i:i + 20]) / len(losses[i:i + 20]) for i in range(0, len(losses), 20)], "minutes": (time.time() - t0) / 60}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def lora_eval(kind):
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(QWEN)
+    tok.padding_side = "left"
+    model = AutoModelForCausalLM.from_pretrained(QWEN, dtype=torch.bfloat16, device_map="cuda")
+    system = LORA_SYS
+    if kind == "tuned":
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, LORA)
+    else:
+        system = SYSTEM  # 학습 전 모델에는 종류 설명을 함께 줌 (공정하게)
+    model.eval()
+    ev, secs, n = {}, 0.0, 0
+    for k in DEV + TEST:
+        F = clauses(k)
+        prompts = [tok.apply_chat_template([{"role": "system", "content": system}, {"role": "user", "content": user_msg(F[i - 1]["text"] if i else "", s["text"])}], tokenize=False, add_generation_prompt=True) for i, s in enumerate(F)]
+        lab = []
+        for i in range(0, len(prompts), 16):
+            enc = tok(prompts[i:i + 16], return_tensors="pt", padding=True).to("cuda")
+            t0 = time.time()
+            with torch.no_grad():
+                g = model.generate(**enc, max_new_tokens=8, do_sample=False, pad_token_id=tok.pad_token_id)
+            secs += time.time() - t0
+            n += len(prompts[i:i + 16])
+            for row in g[:, enc["input_ids"].shape[1]:]:
+                s = tok.decode(row, skip_special_tokens=True).strip().split()[0] if tok.decode(row, skip_special_tokens=True).strip() else "none"
+                s = s.strip(".,:'\"")
+                lab.append(s if s in CLS else next((c for c in CLS if c in s), "none"))
+        ev[k] = detect(F, lab)
+        print(k, flush=True)
+    save(f"qwen15_{kind}", ev, {"method": f"Qwen2.5-1.5B {'LoRA 학습 후' if kind == 'tuned' else '학습 전'}", "sec_per_sentence": secs / max(1, n)})
+
+
+# ---------------- 결과 ----------------
+NAMES = [("rules_frozen", "낱말 규칙(시험 전 고정)"), ("rules", "낱말 규칙(시험 후 수정)"), ("logreg", "로지스틱 회귀"), ("ollama_zero", "LLM 7B 제로샷"), ("ollama_few", "LLM 7B 퓨샷"), ("qwen15_base", "LLM 1.5B 학습 전"), ("qwen15_tuned", "LLM 1.5B LoRA 학습 후")]
+
+
+def report():
+    T, O = truth()
+    rows = {}
+    for f, name in NAMES:
+        p = OUT / f"{f}.json"
+        if not p.exists():
+            continue
+        d = json.loads(p.read_text(encoding="utf-8"))
+        r = {}
+        for grp, ks in (("dev", DEV), ("test", TEST)):
+            for skip in (False, True):
+                n = [0, 0, 0]
+                for k in ks:
+                    tr = [x for x in T[k] if not (skip and x[1] == "inning_end")]
+                    ev = [e for e in d["events"].get(k, []) if not e["basic"] and not (skip and e["type"] == "inning_end")]
+                    a = score(tr, ev, O.get(k, ()))
+                    n = [n[i] + a[i] for i in range(3)]
+                r[f"{grp}{'_noinn' if skip else ''}"] = {"tp": n[0], "fp": n[1], "fn": n[2], "f1": round(2 * n[0] / max(1, 2 * n[0] + n[1] + n[2]), 3)}
+        r["meta"] = d.get("meta", {})
+        rows[name] = r
+        print(f"{name:16} 개발 {r['dev']['f1']:.3f} {r['dev']['tp']}/{r['dev']['fp']}/{r['dev']['fn']} | 공수교대 제외 {r['dev_noinn']['f1']:.3f} {r['dev_noinn']['tp']}/{r['dev_noinn']['fp']}/{r['dev_noinn']['fn']}"
+              f" || 새 경기 {r['test']['f1']:.3f} {r['test']['tp']}/{r['test']['fp']}/{r['test']['fn']} | 공수교대 제외 {r['test_noinn']['f1']:.3f} {r['test_noinn']['tp']}/{r['test_noinn']['fp']}/{r['test_noinn']['fn']}  {r['meta'].get('sec_per_sentence', '')}")
+    (OUT / "report.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    a = sys.argv[1]
+    {"rules": run_rules, "rules_frozen": run_rules_frozen, "logreg": run_logreg, "report": report, "lora_train": lora_train}.get(a, lambda: None)()
+    if a == "ollama":
+        run_ollama(sys.argv[2])
+    if a == "lora_eval":
+        lora_eval(sys.argv[2])
