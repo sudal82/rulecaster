@@ -165,6 +165,24 @@ def ollama(system, user, model="qwen2.5vl:7b"):
         return "none"
 
 
+def ollama_batch(system, prev, sents, model="qwen2.5vl:7b"):
+    """문장 여러 개를 한 번에 (호출마다 긴 지시문을 다시 읽는 시간을 줄임). 번호마다 종류 하나"""
+    n = len(sents)
+    schema = {"type": "object", "properties": {"labels": {"type": "array", "items": {"type": "string", "enum": CLS}, "minItems": n, "maxItems": n}}, "required": ["labels"]}
+    user = f"[앞 문장] {prev or '(없음)'}\n[판단할 문장들 — 번호마다 하나씩, 앞뒤 문장은 문맥으로만 참고]\n" + "\n".join(f"{i + 1}. {s}" for i, s in enumerate(sents))
+    body = {"model": model, "stream": False, "format": schema, "keep_alive": "10m", "options": {"temperature": 0, "num_ctx": 4096},
+            "messages": [{"role": "system", "content": system + "\n답은 문장 수와 같은 개수의 종류 목록(labels)으로 한다."}, {"role": "user", "content": user}]}
+    req = urllib.request.Request("http://localhost:11434/api/chat", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        out = json.loads(r.read())
+    try:
+        lab = json.loads(out["message"]["content"])["labels"]
+    except Exception:
+        lab = []
+    lab = [x if x in CLS else "none" for x in lab][:n]
+    return lab + ["none"] * (n - len(lab))
+
+
 def run_ollama(kind):
     system = SYSTEM + (few_shot() if kind == "few" else "")
     cache_p = OUT / f"ollama_{kind}_labels.json"
@@ -175,11 +193,11 @@ def run_ollama(kind):
         lab = cache.get(k)
         if lab is None or len(lab) != len(F):
             lab = []
-            for i, s in enumerate(F):
+            for i in range(0, len(F), 8):
                 t0 = time.time()
-                lab.append(ollama(system, user_msg(F[i - 1]["text"] if i else "", s["text"])))
+                lab += ollama_batch(system, F[i - 1]["text"] if i else "", [s["text"] for s in F[i:i + 8]])
                 secs += time.time() - t0
-                n += 1
+                n += len(F[i:i + 8])
             cache[k] = lab
             cache_p.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
             print(k, len(F), flush=True)
