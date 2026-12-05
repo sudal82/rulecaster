@@ -439,3 +439,170 @@ if __name__ == "__main__":
         lora_train(dev=True)
     if a == "lora_eval":
         lora_eval(sys.argv[2])
+
+
+# ---------------- 12회 반복: 설정을 바꿔 가며 학습 (반복학습/12회_LLM반복_계획.md) ----------------
+def synth_v(rng, cfg):
+    import commentary_data2 as cd2
+    POS = {k: list(v) for k, v in cd.POS.items()}
+    NEG = list(cd.NEG)
+    if cfg.get("pos2"):
+        for k, v in cd2.POS2.items():
+            POS.setdefault(k, []).extend(v)
+    if cfg.get("neg2"):
+        NEG += cd2.NEG2
+    fill = lambda s: s.format(n=rng.randint(1, 9), m=rng.randint(0, 9), who=rng.choice(cd.WHO), p=rng.choice(cd.PIT))
+    lv = [0, 0.06, 0.12, 0.2] if cfg.get("noise", 1) == 1 else [0, 0.08, 0.16, 0.25, 0.32]
+    out = []
+    for c, ss in POS.items():
+        for _ in range(160):
+            s = fill(rng.choice(ss))
+            if rng.random() < 0.35:
+                s = fill(rng.choice(NEG)) + ". " + s
+            if rng.random() < 0.3:
+                s = s + ". " + fill(rng.choice(NEG))
+            out.append((tc.corrupt(s, rng, rng.choice(lv)), c))
+    for _ in range(int(2200 * cfg.get("negx", 1))):
+        s = fill(rng.choice(NEG))
+        if rng.random() < 0.4:
+            s += ". " + fill(rng.choice(NEG))
+        out.append((tc.corrupt(s, rng, rng.choice(lv)), "none"))
+    res = []
+    for x, y in out:
+        prev = tc.corrupt(fill(rng.choice(NEG)), rng, 0.06) if rng.random() < 0.7 else ""
+        res.append((user_msg(prev, x), y))
+    rng.shuffle(res)
+    return res
+
+
+def lora_train_v(name, cfg):
+    import torch
+    from peft import LoraConfig, get_peft_model
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(QWEN)
+    model = AutoModelForCausalLM.from_pretrained(QWEN, dtype=torch.bfloat16, device_map="cuda")
+    model.gradient_checkpointing_enable()
+    model.enable_input_require_grads()
+    r = int(cfg.get("r", 16))
+    model = get_peft_model(model, LoraConfig(r=r, lora_alpha=2 * r, lora_dropout=0.05, target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"], task_type="CAUSAL_LM"))
+    data = synth_v(random.Random(int(cfg.get("seed", 0))), cfg)
+    ex = []
+    for u, y in data:
+        p = tok.apply_chat_template([{"role": "system", "content": LORA_SYS}, {"role": "user", "content": u}], tokenize=False, add_generation_prompt=True)
+        a, b = tok(p, add_special_tokens=False)["input_ids"], tok(y + "<|im_end|>", add_special_tokens=False)["input_ids"]
+        ex.append((a + b, [-100] * len(a) + b))
+    BS, EPOCHS = 16, int(cfg.get("epochs", 1))
+    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=float(cfg.get("lr", 2e-4)))
+    steps = EPOCHS * ((len(ex) + BS - 1) // BS)
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / 20) * max(0.0, 1 - s / steps))
+    model.train()
+    t0, step, losses = time.time(), 0, []
+    for ep in range(EPOCHS):
+        random.Random(100 + ep).shuffle(ex)
+        for i in range(0, len(ex), BS):
+            b = ex[i:i + BS]
+            L = max(len(x) for x, _ in b)
+            ids = torch.tensor([x + [tok.pad_token_id] * (L - len(x)) for x, _ in b], device="cuda")
+            lab = torch.tensor([y + [-100] * (L - len(y)) for _, y in b], device="cuda")
+            att = torch.tensor([[1] * len(x) + [0] * (L - len(x)) for x, _ in b], device="cuda")
+            loss = 0.0
+            for j in range(0, len(b), 8):
+                l = model(input_ids=ids[j:j + 8], attention_mask=att[j:j + 8], labels=lab[j:j + 8]).loss * len(b[j:j + 8]) / len(b)
+                l.backward()
+                loss += l.item()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step(); sched.step(); opt.zero_grad()
+            losses.append(loss); step += 1
+            if step % 40 == 0:
+                print(f"step {step}/{steps} loss {sum(losses[-40:]) / 40:.4f} {time.time() - t0:.0f}s", flush=True)
+    model.save_pretrained(ROOT / f"data_ext/lora_v_{name}")
+    (OUT / f"v_{name}_train.json").write_text(json.dumps({"cfg": cfg, "examples": len(ex), "steps": step, "trainable_params": sum(p.numel() for p in model.parameters() if p.requires_grad),
+        "first_loss": sum(losses[:20]) / 20, "last_loss": sum(losses[-20:]) / 20, "loss_curve": [sum(losses[i:i + 20]) / len(losses[i:i + 20]) for i in range(0, len(losses), 20)],
+        "minutes": (time.time() - t0) / 60}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def lora_eval_v(name):
+    """문장마다 (종류, 확신)을 저장 → 확신 기준은 sweep에서 개발 구간으로 고름"""
+    import torch
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(QWEN)
+    tok.padding_side = "left"
+    model = AutoModelForCausalLM.from_pretrained(QWEN, dtype=torch.bfloat16, device_map="cuda")
+    path = LORA if name == "base1" else ROOT / f"data_ext/lora_v_{name}"
+    model = PeftModel.from_pretrained(model, path)
+    model.eval()
+    raw, secs, n = {}, 0.0, 0
+    for k in DEV + TEST:
+        F = clauses(k)
+        prompts = [tok.apply_chat_template([{"role": "system", "content": LORA_SYS}, {"role": "user", "content": user_msg(F[i - 1]["text"] if i else "", s["text"])}], tokenize=False, add_generation_prompt=True) for i, s in enumerate(F)]
+        rows = []
+        for i in range(0, len(prompts), 16):
+            enc = tok(prompts[i:i + 16], return_tensors="pt", padding=True).to("cuda")
+            t0 = time.time()
+            with torch.no_grad():
+                go = model.generate(**enc, max_new_tokens=8, do_sample=False, pad_token_id=tok.pad_token_id, output_scores=True, return_dict_in_generate=True)
+            secs += time.time() - t0
+            n += len(prompts[i:i + 16])
+            p0 = torch.softmax(go.scores[0].float(), -1).max(-1).values.tolist()
+            for row, c in zip(go.sequences[:, enc["input_ids"].shape[1]:], p0):
+                t = tok.decode(row, skip_special_tokens=True).strip()
+                s = t.split()[0].strip(".,:'\"") if t else "none"
+                rows.append([s if s in CLS else next((x for x in CLS if x in s), "none"), round(c, 4)])
+        raw[k] = rows
+    (OUT / f"v_{name}_raw.json").write_text(json.dumps({"raw": raw, "sec_per_sentence": secs / max(1, n)}, ensure_ascii=False), encoding="utf-8")
+
+
+TAUS_V = [0.5, 0.7, 0.8, 0.9, 0.95, 0.98]
+
+
+def f1n(n):
+    return round(2 * n[0] / max(1, 2 * n[0] + n[1] + n[2]), 3)
+
+
+def counts(evs, keys, T, O):
+    n = [0, 0, 0]
+    for k in keys:
+        a = score(T[k], [e for e in evs.get(k, []) if not e["basic"]], O.get(k, ()))
+        n = [n[i] + a[i] for i in range(3)]
+    return n
+
+
+def combo_events(R, L):
+    ev = {}
+    for k in R:
+        log = list(R[k])
+        for e in L.get(k, []):
+            if any(abs(e["t"] - r["t"]) < 12 or (r["type"] == e["type"] and abs(e["t"] - r["t"]) < 22) for r in log):
+                continue
+            log.append(e)
+        ev[k] = sorted(log, key=lambda x: x["t"])
+    return ev
+
+
+def sweep(name):
+    """개발 구간으로 확신 기준 τ를 고르고(규칙+LoRA 개발 F1 최대), 그 τ의 새 경기 점수를 기록만 함"""
+    T, O = truth()
+    d = json.loads((OUT / f"v_{name}_raw.json").read_text(encoding="utf-8"))
+    R = json.loads((OUT / "rules_frozen.json").read_text(encoding="utf-8"))["events"]
+    rows = []
+    for tau in TAUS_V:
+        L = {k: detect(clauses(k), [y if c >= tau else "none" for y, c in d["raw"][k]]) for k in DEV + TEST}
+        C = combo_events(R, L)
+        rows.append({"tau": tau, "dev_lora": counts(L, DEV, T, O), "dev_combo": counts(C, DEV, T, O), "test_lora": counts(L, TEST, T, O), "test_combo": counts(C, TEST, T, O)})
+    best = max(rows, key=lambda r: (f1n(r["dev_combo"]), f1n(r["dev_lora"])))
+    res = {"name": name, "pick_tau": best["tau"], "dev_lora": f1n(best["dev_lora"]), "dev_combo": f1n(best["dev_combo"]), "test_lora": f1n(best["test_lora"]), "test_combo": f1n(best["test_combo"]),
+           "counts": best, "all": [{**r, **{f"{k}_f1": f1n(r[k]) for k in ("dev_lora", "dev_combo", "test_lora", "test_combo")}} for r in rows], "sec_per_sentence": d["sec_per_sentence"]}
+    (OUT / f"v_{name}_sweep.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"{name}: τ={best['tau']} 개발 LoRA {res['dev_lora']} 규칙+LoRA {res['dev_combo']} || 새 경기(기록만) LoRA {res['test_lora']} 규칙+LoRA {res['test_combo']}")
+
+
+if __name__ == "__main__" and sys.argv[1] in ("lora_v", "eval_v", "sweep"):
+    if sys.argv[1] == "lora_v":
+        cfg = dict(a.split("=") for a in sys.argv[3:])
+        cfg = {k: (float(v) if "." in v else int(v)) if v.replace(".", "").isdigit() else v for k, v in cfg.items()}
+        lora_train_v(sys.argv[2], cfg)
+    elif sys.argv[1] == "eval_v":
+        lora_eval_v(sys.argv[2])
+    else:
+        sweep(sys.argv[2])
