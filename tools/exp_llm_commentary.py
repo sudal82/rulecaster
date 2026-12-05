@@ -506,8 +506,9 @@ def lora_train_v(name, cfg):
             lab = torch.tensor([y + [-100] * (L - len(y)) for _, y in b], device="cuda")
             att = torch.tensor([[1] * len(x) + [0] * (L - len(x)) for x, _ in b], device="cuda")
             loss = 0.0
-            for j in range(0, len(b), 8):
-                l = model(input_ids=ids[j:j + 8], attention_mask=att[j:j + 8], labels=lab[j:j + 8]).loss * len(b[j:j + 8]) / len(b)
+            mb = int(cfg.get("mb", 4))  # 한 번에 GPU에 올리는 문장 수 (다른 프로그램이 GPU를 쓰면 작게)
+            for j in range(0, len(b), mb):
+                l = model(input_ids=ids[j:j + mb], attention_mask=att[j:j + mb], labels=lab[j:j + mb]).loss * len(b[j:j + mb]) / len(b)
                 l.backward()
                 loss += l.item()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
