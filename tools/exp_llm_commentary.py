@@ -665,3 +665,39 @@ def class_select(name, tau):
 
 if __name__ == "__main__" and sys.argv[1] == "classsel":
     class_select(sys.argv[2], float(sys.argv[3]))
+
+
+def verify(name):
+    """작은 LoRA(1.5B)가 규칙에 더하려는 장면을 큰 LLM(7B 퓨샷)이 한 번 더 읽고 같은 종류라고 할 때만 인정. τ는 개발로 고름"""
+    T, O = truth()
+    d = json.loads((OUT / f"v_{name}_raw.json").read_text(encoding="utf-8"))["raw"]
+    R = json.loads((OUT / "rules_frozen.json").read_text(encoding="utf-8"))["events"]
+    system = SYSTEM + few_shot()
+    cache_p = OUT / f"verify_{name}_cache.json"
+    cache = json.loads(cache_p.read_text(encoding="utf-8")) if cache_p.exists() else {}
+    rows = []
+    for tau in [0.5, 0.7, 0.9, 0.95]:
+        L = {}
+        for k in DEV + TEST:
+            F = clauses(k)
+            lab = []
+            for i, (y, c) in enumerate(d[k]):
+                if y == "none" or c < tau or y in BASIC:
+                    lab.append("none")
+                    continue
+                key = f"{k}|{i}"
+                if key not in cache:
+                    cache[key] = ollama(system, user_msg(F[i - 1]["text"] if i else "", F[i]["text"]))
+                lab.append(y if cache[key] == y else "none")
+            L[k] = detect(F, lab)
+        cache_p.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+        C = combo_events(R, L)
+        rows.append({"tau": tau, **{a: f1n(counts(x, ks, T, O)) for a, x, ks in (("dev_lora", L, DEV), ("dev_combo", C, DEV), ("test_lora", L, TEST), ("test_combo", C, TEST))}})
+        print(rows[-1], flush=True)
+    best = max(rows, key=lambda r: (r["dev_combo"], r["dev_lora"]))
+    (OUT / f"verify_{name}.json").write_text(json.dumps({"best": best, "all": rows, "calls": len(cache)}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"verify {name}: τ={best['tau']} 개발 LoRA {best['dev_lora']} 규칙+LoRA {best['dev_combo']} || 새 경기(기록만) LoRA {best['test_lora']} 규칙+LoRA {best['test_combo']} (7B 호출 {len(cache)}번)")
+
+
+if __name__ == "__main__" and sys.argv[1] == "verify":
+    verify(sys.argv[2])
