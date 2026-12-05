@@ -264,13 +264,30 @@
   }
 
   /* ---------- 질문하기 (카드 문장으로만 답함) ---------- */
-  $("#qf").onsubmit = (ev) => {
+  // 서버가 있으면 LLM이 질문을 읽고 카드를 고름 (풀어 쓴 질문 20개 중 키워드 4개 → LLM 15개, 실험 2). 답 문장은 카드 문장 그대로
+  const llmRoute = async (q, cards) => {
+    if (!location.protocol.startsWith("http")) return null;
+    try {
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
+      const r = await fetch("/api/route", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
+        body: JSON.stringify({ question: q, cards: Object.entries(cards).map(([id, c]) => ({ id, name: c.name, detail: (c.detail || (c.beginner || {}).detail || "").slice(0, 60) })) }) });
+      clearTimeout(timer);
+      return r.ok ? ((await r.json()).ids || [])[0] || null : null;
+    } catch (e) {
+      return null;
+    }
+  };
+  $("#qf").onsubmit = async (ev) => {
     ev.preventDefault();
     const q = $("#q").value.trim();
     if (!q) return;
     const cards = { ...RULES, ...GLOSSARY }, flat = q.replace(/\s/g, "");
     let id = null;
     if (/방금|지금|아까|이번|왜 저|뭐야\?*$/.test(q) && log.length && !Object.values(cards).some((r) => [...(r.keywords || []), ...(r.ask || [])].some((k) => flat.includes(k.replace(/\s/g, "")) && !/아웃|왜/.test(k)))) id = log[log.length - 1].type;
+    if (!id && location.protocol.startsWith("http")) {
+      $("#ans").textContent = "질문을 읽는 중이에요…";
+      id = await llmRoute(q, cards);
+    }
     if (!id) {
       let best = 0;
       for (const [k, r] of Object.entries(cards))

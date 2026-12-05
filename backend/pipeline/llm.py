@@ -446,7 +446,7 @@ ROUTE_SYSTEM = """야구 초보의 질문을 읽고, 답이 들어 있을 규칙
 async def route_question(question: str, cards: list[dict]) -> list[str] | None:
     ids = [c["id"] for c in cards]
     schema = {"type": "object", "properties": {"id": {"type": "string", "enum": ids + ["none"]}}, "required": ["id"], "additionalProperties": False}
-    listing = "\n".join(f"- {c['id']}: {c['name']}" for c in cards)
+    listing = "\n".join(f"- {c['id']}: {c['name']}" + (f" — {c['detail'][:60]}" if c.get("detail") else "") for c in cards)
     res = await _json_call(ROUTE_SYSTEM, f"[카드 목록]\n{listing}\n[질문] {question}", schema, max_tokens=200)
     if res is None:
         return None
