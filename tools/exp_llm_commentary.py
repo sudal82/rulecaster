@@ -34,6 +34,7 @@ BASIC = tc.BASIC
 QWEN = ROOT / "data_ext/qwen2.5-1.5b-instruct"
 LORA = ROOT / "data_ext/lora_commentary"
 LORA_REAL = ROOT / "data_ext/lora_commentary_real"
+LORA_DEV = ROOT / "data_ext/lora_commentary_dev"
 
 KO = {"strikeout": "삼진", "walk": "볼넷(고의4구 포함)", "hbp": "몸에 맞는 볼", "sac_bunt": "희생번트", "sac_fly": "희생플라이", "double_play": "병살",
       "infield_fly": "인필드 플라이", "stolen_base": "도루", "wild_pitch": "폭투·포일", "tag_up": "태그업 진루", "force_out": "포스 아웃(선행 주자 아웃)",
@@ -230,7 +231,46 @@ def real_negatives():
     return out
 
 
-def lora_data(seed=0, real=False):
+def real_dev_examples():
+    """수정본(3차) 학습용 실제 해설 — 개발 12구간만 (시험 10~14차는 쓰지 않음)
+    양성: 여러 방법이 낸 장면 중 정답과 종류·시각이 맞은 문장 = 실제로 결과를 말한 문장
+    음성: 정답·점수판 기본 플레이와 먼 문장 + 정답과 어긋난(오감지) 문장 중 기본 플레이 근처가 아닌 것"""
+    T, _ = truth()
+    S = tc.silver()
+    pos, neg = {}, {}
+    for k in DEV:
+        F = clauses(k)
+        basic_t = [t for t, _ in S.get(k, [])]
+        for name in ("rules_frozen", "logreg", "ollama_few", "qwen15_tuned", "qwen15_tuned_real"):
+            p = OUT / f"{name}.json"
+            if not p.exists():
+                continue
+            for e in json.loads(p.read_text(encoding="utf-8"))["events"].get(k, []):
+                if e["basic"]:
+                    continue
+                cand = [i for i, c in enumerate(F) if abs(c["start"] - e["t"]) < 4 and (c["text"] in (e.get("quote") or "") or (e.get("quote") or "#") in c["text"])]
+                if not cand:
+                    continue
+                i = min(cand, key=lambda i: abs(F[i]["start"] - e["t"]))
+                key = (F[i - 1]["text"] if i else "", F[i]["text"])
+                ok = any(e["type"] in y.split("|") and t - 25 <= e["t"] <= t + 10 for t, y in T[k])
+                if ok:
+                    pos[key] = e["type"]
+                elif all(abs(e["t"] - t) > 15 for t in basic_t):
+                    neg.setdefault(key, "none")
+        for prev, x in real_negatives_one(k, F, T, S):
+            neg.setdefault((prev, x), "none")
+    for key in pos:
+        neg.pop(key, None)
+    return pos, neg
+
+
+def real_negatives_one(k, F, T, S):
+    ev = [t for t, _ in T[k]] + [t for t, _ in S.get(k, [])]
+    return [(F[i - 1]["text"] if i else "", s["text"]) for i, s in enumerate(F) if all(not (t - 20 <= s["start"] <= t + 14) for t in ev)]
+
+
+def lora_data(seed=0, real=False, dev=False):
     rng = random.Random(seed)
     sx, sy = tc.synth(rng)
     fill = lambda s: s.format(n=rng.randint(1, 9), m=rng.randint(0, 9), who=rng.choice(cd.WHO), p=rng.choice(cd.PIT))
@@ -241,11 +281,17 @@ def lora_data(seed=0, real=False):
     if real:
         for prev, x in real_negatives() * 2:
             out.append((user_msg(prev, x), "none"))
+    if dev:
+        pos, neg = real_dev_examples()
+        for (prev, x), y in list(pos.items()) * 6:
+            out.append((user_msg(prev, x), y))
+        for (prev, x), y in list(neg.items()) * 2:
+            out.append((user_msg(prev, x), y))
     rng.shuffle(out)
     return out
 
 
-def lora_train(real=False):
+def lora_train(real=False, dev=False):
     import torch
     from peft import LoraConfig, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -255,7 +301,7 @@ def lora_train(real=False):
     model.enable_input_require_grads()
     cfg = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"], task_type="CAUSAL_LM")
     model = get_peft_model(model, cfg)
-    data = lora_data(real=real)
+    data = lora_data(real=real, dev=dev)
     ex = []
     for u, y in data:
         p = tok.apply_chat_template([{"role": "system", "content": LORA_SYS}, {"role": "user", "content": u}], tokenize=False, add_generation_prompt=True)
@@ -285,10 +331,10 @@ def lora_train(real=False):
             losses.append(loss); step += 1
             if step % 20 == 0:
                 print(f"step {step}/{steps} loss {sum(losses[-20:]) / 20:.4f} {time.time() - t0:.0f}s", flush=True)
-    model.save_pretrained(LORA_REAL if real else LORA)
+    model.save_pretrained(LORA_DEV if dev else LORA_REAL if real else LORA)
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     total = sum(p.numel() for p in model.parameters())
-    (OUT / f"lora_train{'_real' if real else ''}.json").write_text(json.dumps({"examples": len(ex), "epochs": EPOCHS, "batch": BS, "steps": step, "lr": 2e-4, "lora_r": 16, "lora_alpha": 32,
+    (OUT / f"lora_train{'_dev' if dev else '_real' if real else ''}.json").write_text(json.dumps({"examples": len(ex), "epochs": EPOCHS, "batch": BS, "steps": step, "lr": 2e-4, "lora_r": 16, "lora_alpha": 32,
         "trainable_params": trainable, "total_params": total, "first_loss": sum(losses[:20]) / 20, "last_loss": sum(losses[-20:]) / 20,
         "loss_curve": [sum(losses[i:i + 20]) / len(losses[i:i + 20]) for i in range(0, len(losses), 20)], "minutes": (time.time() - t0) / 60}, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -300,9 +346,9 @@ def lora_eval(kind):
     tok.padding_side = "left"
     model = AutoModelForCausalLM.from_pretrained(QWEN, dtype=torch.bfloat16, device_map="cuda")
     system = LORA_SYS
-    if kind in ("tuned", "tuned_real"):
+    if kind in ("tuned", "tuned_real", "tuned_dev"):
         from peft import PeftModel
-        model = PeftModel.from_pretrained(model, LORA_REAL if kind == "tuned_real" else LORA)
+        model = PeftModel.from_pretrained(model, {"tuned": LORA, "tuned_real": LORA_REAL, "tuned_dev": LORA_DEV}[kind])
     else:
         system = SYSTEM  # 학습 전 모델에는 종류 설명을 함께 줌 (공정하게)
     model.eval()
@@ -334,7 +380,7 @@ def lora_eval(kind):
 
 
 # ---------------- 결과 ----------------
-NAMES = [("rules_frozen", "낱말 규칙(시험 전 고정)"), ("rules", "낱말 규칙(시험 후 수정)"), ("logreg", "로지스틱 회귀"), ("ollama_zero", "LLM 7B 제로샷"), ("ollama_few", "LLM 7B 퓨샷"), ("qwen15_base", "LLM 1.5B 학습 전"), ("qwen15_tuned", "LLM 1.5B LoRA 학습 후"), ("qwen15_tuned_real", "LLM 1.5B LoRA + 실제 잡담"), ("qwen15_tuned_c90", "LoRA 확신 0.9↑"), ("qwen15_tuned_real_c90", "LoRA+잡담 확신 0.9↑"), ("combo_frozen_lora", "규칙(고정)+LoRA"), ("combo_rules_lora", "규칙(수정)+LoRA")]
+NAMES = [("rules_frozen", "낱말 규칙(시험 전 고정)"), ("rules", "낱말 규칙(시험 후 수정)"), ("logreg", "로지스틱 회귀"), ("ollama_zero", "LLM 7B 제로샷"), ("ollama_few", "LLM 7B 퓨샷"), ("qwen15_base", "LLM 1.5B 학습 전"), ("qwen15_tuned", "LLM 1.5B LoRA 학습 후"), ("qwen15_tuned_real", "LLM 1.5B LoRA + 실제 잡담"), ("qwen15_tuned_c90", "LoRA 확신 0.9↑"), ("qwen15_tuned_real_c90", "LoRA+잡담 확신 0.9↑"), ("combo_frozen_lora", "규칙(고정)+LoRA"), ("combo_rules_lora", "규칙(수정)+LoRA"), ("qwen15_tuned_dev", "LoRA 수정본(실제 해설)"), ("qwen15_tuned_dev_c90", "LoRA 수정본 확신 0.9↑"), ("combo_frozen_dev", "규칙(고정)+LoRA 수정본"), ("combo_rules_dev", "규칙(수정)+LoRA 수정본")]
 
 
 def combine(rule_name, llm_name, out_name):
@@ -355,6 +401,9 @@ def combine(rule_name, llm_name, out_name):
 def report():
     combine("rules_frozen", "qwen15_tuned_c90", "combo_frozen_lora")
     combine("rules", "qwen15_tuned_c90", "combo_rules_lora")
+    if (OUT / "qwen15_tuned_dev_c90.json").exists():
+        combine("rules_frozen", "qwen15_tuned_dev_c90", "combo_frozen_dev")
+        combine("rules", "qwen15_tuned_dev_c90", "combo_rules_dev")
     T, O = truth()
     rows = {}
     for f, name in NAMES:
@@ -386,5 +435,7 @@ if __name__ == "__main__":
         run_ollama(sys.argv[2])
     if a == "lora_train_real":
         lora_train(real=True)
+    if a == "lora_train_dev":
+        lora_train(dev=True)
     if a == "lora_eval":
         lora_eval(sys.argv[2])
