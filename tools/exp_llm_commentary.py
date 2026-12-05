@@ -607,3 +607,61 @@ if __name__ == "__main__" and sys.argv[1] in ("lora_v", "eval_v", "sweep"):
         lora_eval_v(sys.argv[2])
     else:
         sweep(sys.argv[2])
+
+
+def ensemble(names, out):
+    """여러 LoRA의 문장별 답을 투표: 확신 τ 이상인 같은 종류가 k개 이상이면 인정. τ·k는 개발 구간으로 고름"""
+    T, O = truth()
+    raws = [json.loads((OUT / f"v_{n}_raw.json").read_text(encoding="utf-8"))["raw"] for n in names]
+    R = json.loads((OUT / "rules_frozen.json").read_text(encoding="utf-8"))["events"]
+    rows = []
+    for tau in TAUS_V:
+        for kk in range(1, len(names) + 1):
+            L = {}
+            for k in DEV + TEST:
+                lab = []
+                for i in range(len(raws[0][k])):
+                    votes = {}
+                    for r in raws:
+                        y, c = r[k][i]
+                        if y != "none" and c >= tau:
+                            votes[y] = votes.get(y, 0) + 1
+                    y = max(votes, key=votes.get) if votes else "none"
+                    lab.append(y if votes.get(y, 0) >= kk else "none")
+                L[k] = detect(clauses(k), lab)
+            C = combo_events(R, L)
+            rows.append({"tau": tau, "k": kk, **{f"{a}": f1n(counts(x, ks, T, O)) for a, x, ks in (("dev_lora", L, DEV), ("dev_combo", C, DEV), ("test_lora", L, TEST), ("test_combo", C, TEST))}})
+    best = max(rows, key=lambda r: (r["dev_combo"], r["dev_lora"]))
+    (OUT / f"v_{out}_sweep.json").write_text(json.dumps({"names": names, "best": best, "all": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"{out}({'+'.join(names)}): τ={best['tau']} k={best['k']} 개발 LoRA {best['dev_lora']} 규칙+LoRA {best['dev_combo']} || 새 경기(기록만) LoRA {best['test_lora']} 규칙+LoRA {best['test_combo']}")
+
+
+if __name__ == "__main__" and sys.argv[1] == "ens":
+    ensemble(sys.argv[3:], sys.argv[2])
+
+
+def class_select(name, tau):
+    """규칙에 더하는 LoRA 장면을 종류별로 개발 구간에서 따져, 맞은 것이 틀린 것보다 많은 종류만 쓰게 함"""
+    T, O = truth()
+    d = json.loads((OUT / f"v_{name}_raw.json").read_text(encoding="utf-8"))["raw"]
+    R = json.loads((OUT / "rules_frozen.json").read_text(encoding="utf-8"))["events"]
+    L = {k: detect(clauses(k), [y if c >= tau else "none" for y, c in d[k]]) for k in DEV + TEST}
+    C = combo_events(R, L)
+    added = {}
+    for k in DEV:
+        rset = {(e["t"], e["type"]) for e in R[k]}
+        for e in C[k]:
+            if (e["t"], e["type"]) in rset or e["basic"]:
+                continue
+            ok = any(e["type"] in y.split("|") and t - 25 <= e["t"] <= t + 10 for t, y in T[k])
+            a = added.setdefault(e["type"], [0, 0])
+            a[0 if ok else 1] += 1
+    keep = {c for c, (tp, fp) in added.items() if tp > fp}
+    L2 = {k: [e for e in v if e["type"] in keep] for k, v in L.items()}
+    C2 = combo_events(R, L2)
+    print(name, "τ", tau, "개발에서 더해진 장면(맞음,틀림):", added, "→ 쓰는 종류", sorted(keep))
+    print(f"  종류 고른 뒤: 개발 규칙+LoRA {f1n(counts(C2, DEV, T, O))} || 새 경기(기록만) 규칙+LoRA {f1n(counts(C2, TEST, T, O))}")
+
+
+if __name__ == "__main__" and sys.argv[1] == "classsel":
+    class_select(sys.argv[2], float(sys.argv[3]))
