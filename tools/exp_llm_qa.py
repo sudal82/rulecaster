@@ -25,6 +25,20 @@ OUT = ex.OUT
 Q = json.loads((ROOT / "eval_results/qa_questions.json").read_text(encoding="utf-8"))["questions"]
 
 
+def cards_py():
+    """Edge 없이 rules.js·glossary.js에서 카드 id·이름·근거·입문자 설명을 읽음"""
+    out = {}
+    for f in ("rules.js", "glossary.js"):
+        t = (ROOT / "js" / f).read_text(encoding="utf-8")
+        ids = [(m.group(1), m.start()) for m in re.finditer(r"\n  (\w+): \{", t)]
+        for n, (k, st) in enumerate(ids):
+            body = t[st:ids[n + 1][1] if n + 1 < len(ids) else len(t)]
+            g = lambda key: (re.search(key + r':\s*"((?:[^"\\]|\\.)*)"', body) or [None, ""])[1]
+            lst = lambda key: re.findall(r'"([^"]*)"', (re.search(key + r":\s*\[(.*?)\]", body, re.S) or [None, ""])[1])
+            out[k] = {"name": g("name"), "ref": g("ref"), "keywords": lst("keywords"), "ask": lst("ask"), "detail": g("detail")}
+    return out
+
+
 def cards():
     code = "\n".join((ROOT / "js" / f).read_text(encoding="utf-8") for f in ("rules.js", "glossary.js"))
     js = """const C={...RULES,...GLOSSARY};const out={};for(const [k,r] of Object.entries(C)){out[k]={name:r.name,ref:r.ref,keywords:r.keywords||[],ask:r.ask||[],detail:r.detail||(r.beginner||{}).detail||''};}
@@ -32,8 +46,11 @@ document.body.textContent='RESULT'+JSON.stringify(out)+'END';"""
     tmp = Path(tempfile.mkdtemp())
     page = tmp / "p.html"
     page.write_text('<!doctype html><meta charset="utf-8"><body><script>' + code + js + "</script>", encoding="utf-8")
-    r = subprocess.run([sl.EDGE, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={tmp / 'prof'}", "--dump-dom", page.as_uri()], capture_output=True, stdin=subprocess.DEVNULL, timeout=120)
-    return json.loads(re.search(r"RESULT(\{.*\})END", html.unescape(r.stdout.decode("utf-8", "replace")), re.S).group(1))
+    try:
+        r = subprocess.run([sl.EDGE, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={tmp / 'prof'}", "--virtual-time-budget=5000", "--dump-dom", page.as_uri()], capture_output=True, stdin=subprocess.DEVNULL, timeout=120)
+        return json.loads(re.search(r"RESULT(\{.*\})END", html.unescape(r.stdout.decode("utf-8", "replace")), re.S).group(1))
+    except Exception:
+        return cards_py()
 
 
 def keyword(q, C):
@@ -89,11 +106,14 @@ ANS_RAG = "야구 입문자의 질문에 한국어로 2~3문장으로 답한다.
 
 def chat(system, user):
     import urllib.request
-    body = {"model": "qwen2.5vl:7b", "stream": False, "keep_alive": "10m", "options": {"temperature": 0, "num_ctx": 8192},
+    body = {"model": "qwen2.5vl:7b", "stream": False, "keep_alive": "10m", "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 300, "repeat_penalty": 1.15},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     req = urllib.request.Request("http://localhost:11434/api/chat", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=180) as r:
-        return json.loads(r.read())["message"]["content"].strip()
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            return json.loads(r.read())["message"]["content"].strip()
+    except Exception as e:
+        return f"(응답 실패: {type(e).__name__})"
 
 
 def answer():

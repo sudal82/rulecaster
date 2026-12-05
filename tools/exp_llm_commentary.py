@@ -186,7 +186,7 @@ def ollama_batch(system, prev, sents, model="qwen2.5vl:7b"):
 
 
 def run_ollama(kind):
-    system = SYSTEM + (few_shot() if kind == "few" else "")
+    system = SYSTEM + (few_shot() if kind.startswith("few") else "")
     cache_p = OUT / f"ollama_{kind}_labels.json"
     cache = json.loads(cache_p.read_text(encoding="utf-8")) if cache_p.exists() else {}
     ev, secs, n = {}, 0.0, 0
@@ -195,16 +195,23 @@ def run_ollama(kind):
         lab = cache.get(k)
         if lab is None or len(lab) != len(F):
             lab = []
-            for i in range(0, len(F), 8):
-                t0 = time.time()
-                lab += ollama_batch(system, F[i - 1]["text"] if i else "", [s["text"] for s in F[i:i + 8]])
-                secs += time.time() - t0
-                n += len(F[i:i + 8])
+            if kind.endswith("1"):  # 한 문장씩 (묶음이 판단을 흐리는지 확인)
+                for i, s in enumerate(F):
+                    t0 = time.time()
+                    lab.append(ollama(system, user_msg(F[i - 1]["text"] if i else "", s["text"])))
+                    secs += time.time() - t0
+                    n += 1
+            else:
+                for i in range(0, len(F), 8):
+                    t0 = time.time()
+                    lab += ollama_batch(system, F[i - 1]["text"] if i else "", [s["text"] for s in F[i:i + 8]])
+                    secs += time.time() - t0
+                    n += len(F[i:i + 8])
             cache[k] = lab
             cache_p.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
             print(k, len(F), flush=True)
         ev[k] = detect(F, lab)
-    meta = {"method": f"qwen2.5vl 7B {'퓨샷' if kind == 'few' else '제로샷'} (Ollama)"}
+    meta = {"method": f"qwen2.5vl 7B {'퓨샷' if kind.startswith('few') else '제로샷'}{' 한 문장씩' if kind.endswith('1') else ''} (Ollama)"}
     if n:
         meta["sec_per_sentence"] = secs / n
     old = OUT / f"ollama_{kind}.json"
@@ -380,7 +387,7 @@ def lora_eval(kind):
 
 
 # ---------------- 결과 ----------------
-NAMES = [("rules_frozen", "낱말 규칙(시험 전 고정)"), ("rules", "낱말 규칙(시험 후 수정)"), ("logreg", "로지스틱 회귀"), ("ollama_zero", "LLM 7B 제로샷"), ("ollama_few", "LLM 7B 퓨샷"), ("qwen15_base", "LLM 1.5B 학습 전"), ("qwen15_tuned", "LLM 1.5B LoRA 학습 후"), ("qwen15_tuned_real", "LLM 1.5B LoRA + 실제 잡담"), ("qwen15_tuned_c90", "LoRA 확신 0.9↑"), ("qwen15_tuned_real_c90", "LoRA+잡담 확신 0.9↑"), ("combo_frozen_lora", "규칙(고정)+LoRA"), ("combo_rules_lora", "규칙(수정)+LoRA"), ("qwen15_tuned_dev", "LoRA 수정본(실제 해설)"), ("qwen15_tuned_dev_c90", "LoRA 수정본 확신 0.9↑"), ("combo_frozen_dev", "규칙(고정)+LoRA 수정본"), ("combo_rules_dev", "규칙(수정)+LoRA 수정본")]
+NAMES = [("rules_frozen", "낱말 규칙(시험 전 고정)"), ("rules", "낱말 규칙(시험 후 수정)"), ("logreg", "로지스틱 회귀"), ("ollama_zero", "LLM 7B 제로샷"), ("ollama_few", "LLM 7B 퓨샷"), ("ollama_few1", "LLM 7B 퓨샷 한 문장씩"), ("qwen15_base", "LLM 1.5B 학습 전"), ("qwen15_tuned", "LLM 1.5B LoRA 학습 후"), ("qwen15_tuned_real", "LLM 1.5B LoRA + 실제 잡담"), ("qwen15_tuned_c90", "LoRA 확신 0.9↑"), ("qwen15_tuned_real_c90", "LoRA+잡담 확신 0.9↑"), ("combo_frozen_lora", "규칙(고정)+LoRA"), ("combo_rules_lora", "규칙(수정)+LoRA"), ("qwen15_tuned_dev", "LoRA 수정본(실제 해설)"), ("qwen15_tuned_dev_c90", "LoRA 수정본 확신 0.9↑"), ("combo_frozen_dev", "규칙(고정)+LoRA 수정본"), ("combo_rules_dev", "규칙(수정)+LoRA 수정본")]
 
 
 def combine(rule_name, llm_name, out_name):
