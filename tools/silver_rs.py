@@ -67,13 +67,13 @@ def board():
     print("개발 구간 점수판 라벨 (맞음, 틀림):", by)
 
 
-def lora():
+def lora(adapter=None, fout="lora1_raw.json"):
     import torch
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
     tok = AutoTokenizer.from_pretrained(ex.QWEN)
     tok.padding_side = "left"
-    model = PeftModel.from_pretrained(AutoModelForCausalLM.from_pretrained(ex.QWEN, dtype=torch.bfloat16, device_map="cuda"), ex.LORA).eval()
+    model = PeftModel.from_pretrained(AutoModelForCausalLM.from_pretrained(ex.QWEN, dtype=torch.bfloat16, device_map="cuda"), ROOT / f"data_ext/lora_v_{adapter}" if adapter else ex.LORA).eval()
     out = {}
     for k in sorted(p.name for p in RS.iterdir() if p.is_dir() and (p / "turbo.json").exists()):
         F = rs_clauses(k)
@@ -90,12 +90,13 @@ def lora():
                 rows.append([s if s in ex.CLS else next((x for x in ex.CLS if x in s), "none"), round(c, 4)])
         out[k] = rows
         print("lora", k, flush=True)
-    (RS / "lora1_raw.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    (RS / fout).write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
 
 
-def build():
+def build(lfile="lora1_raw.json", out="silver.json", lconf="0.5", minlen="0", far="20"):
+    lconf, minlen, far = float(lconf), int(minlen), float(far)
     ev = json.loads((RS / "board_events.json").read_text(encoding="utf-8"))
-    L = json.loads((RS / "lora1_raw.json").read_text(encoding="utf-8"))
+    L = json.loads((RS / lfile).read_text(encoding="utf-8"))
     R = sl.run_js({"x": {k: rs_raw(k) for k in KEYS}}, "{ml:false}")["x"]
     pos, neg, stat = [], [], {"board_events": 0, "pos_rule": 0, "pos_lora": 0, "neg": 0}
     for k in KEYS:
@@ -110,23 +111,24 @@ def build():
                 why = None
                 if any(r["type"] == e["type"] and abs(r["t"] - F[i]["start"]) < 3 for r in R[k]):
                     why = "pos_rule"
-                elif L[k][i][0] == e["type"] and L[k][i][1] >= 0.5:
+                elif L[k][i][0] == e["type"] and L[k][i][1] >= lconf:
                     why = "pos_lora"
-                if why and i not in used:
+                if why and i not in used and len(F[i]["text"].replace(" ", "")) >= minlen:
                     used.add(i)
                     stat[why] += 1
                     pos.append({"game": k, "prev": F[i - 1]["text"] if i else "", "text": F[i]["text"], "label": e["type"], "why": why})
         ref = [e["t"] for e in ev.get(k, [])] + steps_t
         for i, c in enumerate(F):
-            if i not in used and all(abs(c["start"] - t) > 20 for t in ref):
+            hint = L[k][i][0] != "none" and L[k][i][1] >= 0.5 or any(abs(r["t"] - c["start"]) < 3 for r in R[k])
+            if i not in used and not hint and all(abs(c["start"] - t) > far for t in ref):
                 neg.append({"game": k, "prev": F[i - 1]["text"] if i else "", "text": c["text"], "label": "none"})
         stat["neg"] = len(neg)
     from collections import Counter
     stat["labels"] = Counter(p["label"] for p in pos)
     stat["clauses"] = sum(len(rs_clauses(k)) for k in KEYS)
-    (RS / "silver.json").write_text(json.dumps({"stat": stat, "pos": pos, "neg": neg}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (RS / out).write_text(json.dumps({"stat": stat, "pos": pos, "neg": neg}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(stat)
 
 
 if __name__ == "__main__":
-    {"board": board, "lora": lora, "build": build}[sys.argv[1]]()
+    {"board": board, "lora": lora, "build": build}[sys.argv[1]](*sys.argv[2:])

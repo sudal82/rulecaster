@@ -478,6 +478,17 @@ def synth_v(rng, cfg):
     for x, y in out:
         prev = tc.corrupt(fill(rng.choice(NEG)), rng, 0.06) if rng.random() < 0.7 else ""
         res.append((user_msg(prev, x), y))
+    if cfg.get("silver"):  # 정규시즌 12경기 실제 해설 + 자동 정답(점수판 × 해설 해석). 개발·시험 문장은 없음
+        sv = json.loads((ROOT / "eval_cache/rs" / cfg.get("sfile", "silver.json")).read_text(encoding="utf-8"))
+        rep = int(cfg.get("srep", 3))
+        for it in sv["pos"]:
+            if cfg.get("srule") and it["why"] != "pos_rule":
+                continue
+            res += [(user_msg(it["prev"], it["text"]), it["label"])] * rep
+        neg = list(sv["neg"])
+        rng.shuffle(neg)
+        for it in neg[:int(cfg.get("sneg", 1500))]:
+            res.append((user_msg(it["prev"], it["text"]), "none"))
     rng.shuffle(res)
     return res
 
