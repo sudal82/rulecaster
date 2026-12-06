@@ -27,7 +27,7 @@ const Engine = (() => {
     return need.every((v, i) => !v || c.bases[i]);
   }
 
-  /** 해설이 '지금 삼진이 났다'고 말하는지 — 정확 0.6, 발음 유사 0.5 (반복학습/1회_삼진.md) */
+  /** 해설이 '지금 삼진이 났다'고 말하는지 — 정확 0.6, 발음 유사 0.5 (docs/반복학습/1회_삼진.md) */
   const K_SAID = /(헛?스윙|루킹|[삼3]구|연속)\s*(으로\s*)?삼진|탈?삼진\s*(아웃|처리|으로|입니다|!|\.|$)|\d+\s*번째\s*(탈)?삼진|스트라이크\s*아웃/;
   function strikeoutSaid(text, fuzzy = true) {
     const t = text.replace(/[3삼]\s?(진|전)(?![가-힣])/g, "삼진");
@@ -195,7 +195,7 @@ const Engine = (() => {
       c.conf = c.conf ? combine(c.conf, conf) : conf;
       c[src].push(why);
     };
-    // opts.learned: 손으로 정한 점수 대신 2026 정규시즌 기록에서 배운 확률 (learned.js, 기본 꺼짐 — 학습_결과.md)
+    // opts.learned: 손으로 정한 점수 대신 2026 정규시즌 기록에서 배운 확률 (learned.js, 기본 꺼짐 — docs/시험/학습_결과.md)
     const lp = opts.learned && typeof Learned !== "undefined" ? Learned.probs(prev, cur) : null;
     const rules = diffRules(prev, cur, stt, opts);
     rules.map(([id, conf, why]) => (lp && id in lp ? [id, lp[id], `${why} · 기록 확률`] : [id, conf, why])).forEach(add("ocr"));
@@ -253,7 +253,7 @@ const Engine = (() => {
         }
       }
     }
-    // opts.lr: 점수판 확률 × 해설 우도비 (베이즈, 결합_계획.md). 점수판 후보가 있는 6종만, 옛 결합값을 대체
+    // opts.lr: 점수판 확률 × 해설 우도비 (베이즈, docs/시험/결합_계획.md). 점수판 후보가 있는 6종만, 옛 결합값을 대체
     if (lp && opts.lr) {
       const ev = (id) => {
         const k = kw.find(([x]) => x === id);

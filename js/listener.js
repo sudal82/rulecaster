@@ -49,7 +49,7 @@ const Listener = (() => {
 
     return {
       log,
-      /** 받아쓰기가 정확한 모델(turbo)이면 분류기를 끔 — 오감지만 늘었음 (반복학습/5회_받아쓰기.md) */
+      /** 받아쓰기가 정확한 모델(turbo)이면 분류기를 끔 — 오감지만 늘었음 (docs/반복학습/5회_받아쓰기.md) */
       setMl: (on) => (brainOpts.ml = on),
       state: () => (steps.length ? steps[steps.length - 1].state : null),
       seg(s) {

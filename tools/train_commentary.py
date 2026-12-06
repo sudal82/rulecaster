@@ -1,5 +1,5 @@
 r"""
-해설 문장 → 상황 분류기 (반복학습/4회_해설학습_계획.md). 자모 n-gram 해시 + 로지스틱 회귀
+해설 문장 → 상황 분류기 (docs/반복학습/4회_해설학습_계획.md). 자모 n-gram 해시 + 로지스틱 회귀
   기본 파이썬(sklearn):  python -X utf8 tools\train_commentary.py <평가할 받아쓰기 방식> [학습에 함께 쓸 방식 ...]
 """
 import json

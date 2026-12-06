@@ -51,7 +51,7 @@ def score():
     arms = {"전부(turbo)": {"stt": "turbo", "ml": False}, "해설만(turbo)": {"stt": "turbo", "ml": False, "board": False}, "전부(small)": {"stt": "small"}}
     js = body.replace("__F__", json.dumps(F, ensure_ascii=False)).replace("__S__", json.dumps({"test10": S}, ensure_ascii=False)).replace("__ARMS__", json.dumps(arms, ensure_ascii=False))
     tmp = Path(tempfile.mkdtemp()); page = tmp / "p.html"
-    page.write_text('<!doctype html><meta charset="utf-8"><body><script>' + (code + js).replace("</script", "<\/script") + "</script>", encoding="utf-8")
+    page.write_text('<!doctype html><meta charset="utf-8"><body><script>' + (code + js).replace("</script", "<\\/script") + "</script>", encoding="utf-8")
     r = subprocess.run([sl.EDGE, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={tmp / 'prof'}", "--virtual-time-budget=20000", "--dump-dom", page.as_uri()], capture_output=True, stdin=subprocess.DEVNULL, timeout=120)
     R = json.loads(re.search(r"RESULT(\{.*\})END", html.unescape(r.stdout.decode("utf-8", "replace")), re.S).group(1))
     tr = [[e["t"], e["type"]] for e in g["events"]]

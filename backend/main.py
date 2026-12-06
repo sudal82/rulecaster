@@ -367,36 +367,6 @@ def eval_page():
     return _html_with_version("eval.html")
 
 
-@app.get("/eval_legacy.html")
-def eval_legacy_page():
-    return _html_with_version("eval_legacy.html")  # v3 감지 코드로 같은 데이터를 채점하는 비교 페이지
-
-
-@app.get("/eval_legacy_v4.html")
-def eval_legacy_v4_page():
-    return _html_with_version("eval_legacy_v4.html")  # v4 감지 코드 비교 페이지 (5차 시험: v4 vs v5)
-
-
-@app.get("/eval_legacy_v5.html")
-def eval_legacy_v5_page():
-    return _html_with_version("eval_legacy_v5.html")  # v5 감지 코드 비교 페이지 (6차 시험: v5 vs v6)
-
-
-@app.get("/eval_legacy_v6.html")
-def eval_legacy_v6_page():
-    return _html_with_version("eval_legacy_v6.html")  # v6 감지 코드 비교 페이지 (7차 시험: v6 vs v7)
-
-
-@app.get("/eval_legacy_v7.html")
-def eval_legacy_v7_page():
-    return _html_with_version("eval_legacy_v7.html")  # v7 감지 코드 비교 페이지 (8차 시험: v7 vs v8)
-
-
-@app.get("/eval_legacy_v8.html")
-def eval_legacy_v8_page():
-    return _html_with_version("eval_legacy_v8.html")  # v8 감지 코드 (8차 시험 당시 버전)
-
-
 # ---------------- 정답 점검표 (label_check.html) ----------------
 # 판정은 사람이 하고, 결과는 eval_results/human_check/<별명>.json 에 저장
 EVAL_DIR = FRONTEND_DIR / "eval_results"

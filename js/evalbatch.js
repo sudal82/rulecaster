@@ -43,7 +43,7 @@ const EvalBatch = (() => {
       errors: Object.fromEntries(keys.map((k) => [k, r[k][modes[0]].errors.join(", ")])),
     };
   }
-  /* ---------- 해설 결합 실험 (결합_계획.md) ----------
+  /* ---------- 해설 결합 실험 (docs/시험/결합_계획.md) ----------
    *   await EvalBatch.fusion()      // 경기 하나 빼기: 기존 / 학습+옛 식 / 학습+우도비
    */
   const GAMES = { ks4: ["real", "heldout", "test2", "test3"], ks5: ["test4"], ks3: ["test5"], ks2: ["test6"], ks1: ["test7"], po1: ["test8"] };
@@ -112,7 +112,7 @@ const EvalBatch = (() => {
     return out;
   }
 
-  /** 반복 학습 1회 (반복학습/1회_삼진.md) */
+  /** 반복 학습 1회 (docs/반복학습/1회_삼진.md) */
   const R_ARMS = { v9: {}, R1: { cut: true }, R2: { kg: true }, R3: { sttK: true }, "R1+R2": { cut: true, kg: true }, "R1+R2+R3": { cut: true, kg: true, sttK: true } };
   async function round1(keys, sample = 0, modes = ["F"]) {
     await Api.init();

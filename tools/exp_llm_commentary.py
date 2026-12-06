@@ -448,7 +448,7 @@ if __name__ == "__main__":
         lora_eval(sys.argv[2])
 
 
-# ---------------- 12회 반복: 설정을 바꿔 가며 학습 (반복학습/12회_LLM반복_계획.md) ----------------
+# ---------------- 12회 반복: 설정을 바꿔 가며 학습 (docs/반복학습/12회_LLM반복_계획.md) ----------------
 def synth_v(rng, cfg):
     import commentary_data2 as cd2
     POS = {k: list(v) for k, v in cd.POS.items()}
