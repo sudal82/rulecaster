@@ -213,7 +213,7 @@ class LiveJob(Job):
                     audio = np.concatenate(buf).astype(np.float32) / 32768.0
                     segs, _ = model.transcribe(audio, language="ko", vad_filter=True, beam_size=5, temperature=0.0, condition_on_previous_text=False, log_prob_threshold=None, no_speech_threshold=None)
                     for s in segs:
-                        text = stt_mod.normalize(s.text.strip())
+                        text = stt_mod.clean(stt_mod.normalize(s.text.strip()))
                         if text:
                             self.publish({"type": "stt", "start": t0 + float(s.start), "end": t0 + float(s.end), "text": text})
                 if buf:

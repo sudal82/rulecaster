@@ -52,6 +52,28 @@ def normalize(text: str) -> str:
     return text
 
 
+# 음성 인식이 말을 지어낸 것 거르기 (실시간 받아쓰기용)
+# Whisper는 조용하거나 소리가 뭉개지면 유튜브 자막에서 배운 인사말을 지어내거나 같은 말을 되풀이함
+_MADE_UP = re.compile(r"시청해\s*주셔서|구독(과|하고|\s*부탁)|좋아요(와|\s*부탁)|알림\s*설정|다음\s*(영상|시간)에\s*(서|만나)|"
+                      r"자막\s*(제공|제작|by)|MBC\s*뉴스|KBS\s*뉴스|SBS\s*뉴스|끝까지\s*(봐|시청)|감사합니다\.?\s*$")
+_REPEAT_WORDS = re.compile(r"((?:\S+\s+){0,5}?\S+?)([,.!?]?)(?:\s+\1\2?){2,}(?=\s|$)")  # 1~6어절이 3번 이상 이어짐 ("2, 2, 2," 포함)
+_REPEAT_CHARS = re.compile(r"(\S{1,4}?)\1{3,}")  # 띄어쓰기 없이 같은 글자 묶음이 4번 이상 (하하하하, 음음음음)
+
+
+def clean(text: str) -> str:
+    """지어낸 말이면 ""(버림), 되풀이는 한 번만 남김"""
+    text = _REPEAT_WORDS.sub(r"\1\2", text.strip())
+    text = _REPEAT_CHARS.sub(r"\1", text)
+    body = re.sub(r"[^가-힣A-Za-z0-9]", "", text)
+    if not body:
+        return ""  # 말줄임표·기호뿐
+    if _MADE_UP.search(text) and len(body) <= 20:
+        return ""  # 짧은 인사말 한 문장 (해설 중 "감사합니다"가 길게 섞인 문장은 남김)
+    if len(body) >= 10 and len(set(body)) / len(body) < 0.25:
+        return ""  # 글자 종류가 너무 적음
+    return text
+
+
 def whisper_available() -> bool:
     try:
         import faster_whisper  # noqa: F401  # type: ignore
