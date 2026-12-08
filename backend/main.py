@@ -362,6 +362,11 @@ def listen_page():
     return _html_with_version("listen.html")  # 해설 우선 화면
 
 
+@app.get("/terms.html")
+def terms_page():
+    return _html_with_version("terms.html")  # 실시간 야구 용어 사전 화면
+
+
 @app.get("/eval.html")
 def eval_page():
     return _html_with_version("eval.html")

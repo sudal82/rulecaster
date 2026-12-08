@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>실시간 야구 용어 사전</title>
+  <style>
+    :root { --bg: #0f1b2d; --panel: #16243a; --panel2: #1d2e48; --line: #2c3f5c; --ink: #eef1f5; --muted: #9aa6b6; --hl: #c9d6e8; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif; line-height: 1.5; display: flex; flex-direction: column; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    [hidden] { display: none !important; }
+    header { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+    .brand { font-size: 20px; font-weight: 800; }
+    #msg { color: var(--muted); font-size: 14px; }
+    .src { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+    .b { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 8px 14px; font-weight: 600; }
+    .b.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .b:disabled { opacity: .45; cursor: not-allowed; }
+    .b:focus-visible, input:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
+
+    /* 배치: 좌상 영상 · 우상 문자 해설 · 우하 용어 설명 · 최하단 대화 */
+    main { flex: 1; min-height: 0; display: grid; gap: 14px; padding: 14px 20px 18px; width: 100%; max-width: 1600px; margin: 0 auto;
+      grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
+      grid-template-areas: "video text" "video terms" "chat chat"; }
+    @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 220px 260px auto; grid-template-areas: "video" "text" "terms" "chat"; } }
+    .box { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 12px 16px; min-height: 0; display: flex; flex-direction: column; }
+    .box h2 { margin: 0 0 8px; font-size: 15px; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .scroll { overflow: auto; min-height: 0; flex: 1; }
+
+    #videoBox { grid-area: video; padding: 0; overflow: hidden; background: #08111d; justify-content: center; }
+    #tab { width: 100%; height: 100%; object-fit: contain; display: block; }
+    #ph { color: #56657a; font-size: 18px; text-align: center; }
+
+    #textBox { grid-area: text; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+    .dot.live { background: #e05a5a; animation: pulse 1.4s infinite; }
+    @keyframes pulse { 50% { opacity: .35; } }
+    #lines { list-style: none; margin: 0; padding: 0; }
+    #lines li { padding: 6px 0; border-top: 1px solid var(--line); font-size: 16px; }
+    #lines li:first-child { border-top: 0; }
+    #lines .t { color: var(--muted); font-size: 12px; margin-right: 8px; font-variant-numeric: tabular-nums; }
+    #lines .ing { color: var(--muted); }
+    #lines mark { background: rgba(201, 214, 232, .2); color: inherit; border-bottom: 2px solid var(--hl); border-radius: 3px; padding: 0 2px; cursor: pointer; }
+
+    #termBox { grid-area: terms; }
+    #terms { list-style: none; margin: 0; padding: 0; }
+    .term { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; animation: pop .25s ease-out; }
+    .term.new { border-color: var(--hl); }
+    .term button { all: unset; display: block; width: 100%; cursor: pointer; }
+    .term .w { font-weight: 800; font-size: 17px; }
+    .term .w small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
+    .term .e { font-size: 15px; margin-top: 2px; }
+    .term .m { font-size: 13px; color: var(--muted); margin-top: 6px; border-top: 1px solid var(--line); padding-top: 6px; }
+    @keyframes pop { from { opacity: 0; transform: translateY(-6px); } }
+    @media (prefers-reduced-motion: reduce) { .term, .dot.live { animation: none; } }
+    .empty { color: #6f7f94; font-size: 14px; }
+
+    #chatBox { grid-area: chat; }
+    #chat { max-height: 160px; overflow: auto; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .q, .a { max-width: 80%; padding: 7px 12px; border-radius: 12px; font-size: 15px; white-space: pre-wrap; }
+    .q { align-self: flex-end; background: var(--ink); color: var(--bg); }
+    .a { align-self: flex-start; background: var(--panel2); border: 1px solid var(--line); }
+    .a .s { color: var(--muted); font-size: 12px; display: block; margin-top: 4px; }
+    form { display: flex; gap: 8px; }
+    input { flex: 1; min-width: 0; font: inherit; color: inherit; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">실시간 야구 용어 사전</div>
+    <span id="msg"></span>
+    <div class="src">
+      <button class="b" id="demoBtn">시연 보기</button>
+      <button class="b" id="micBtn">마이크로 듣기</button>
+      <button class="b" id="tabBtn">중계 탭 듣기</button>
+    </div>
+  </header>
+  <main>
+    <section class="box" id="videoBox">
+      <video id="tab" playsinline muted hidden></video>
+      <div id="ph">중계 화면</div>
+    </section>
+    <section class="box" id="textBox">
+      <h2><span class="dot" id="dot"></span>문자 해설</h2>
+      <div class="scroll" id="textScroll"><ul id="lines"></ul><div class="empty" id="textEmpty">해설을 받아쓰면 여기에 한 줄씩 나옴.</div></div>
+    </section>
+    <section class="box" id="termBox">
+      <h2>용어 설명</h2>
+      <div class="scroll"><ul id="terms"></ul><div class="empty" id="termEmpty">해설에 야구 용어가 나오면 여기에 뜻이 뜸. 누르면 자세한 설명과 근거 조항.</div></div>
+    </section>
+    <section class="box" id="chatBox">
+      <h2>질문하기</h2>
+      <div id="chat" aria-live="polite"></div>
+      <form id="qf"><input id="q" placeholder="예: 방금 그 인필드 플라이가 뭐야? / 공이 몸에 맞으면 어떻게 돼?" autocomplete="off" aria-label="질문" /><button class="b">묻기</button></form>
+    </section>
+  </main>
+  <script src="js/terms_data.js"></script>
+  <script src="js/terms_catch.js"></script>
+  <script src="js/live.js"></script>
+  <script src="js/terms_page.js"></script>
+</body>
+</html>

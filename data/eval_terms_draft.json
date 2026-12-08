@@ -1,0 +1,6192 @@
+{
+ "note": "단어 찾기로 자동으로 붙인 초안. 사람 확인 전. 'answer'를 채우면 정답이 됨.",
+ "rows": [
+  {
+   "game": "10차",
+   "idx": 0,
+   "start": 0.1,
+   "end": 3.3,
+   "text": "울격이 전까지 사실 뭐 많은 표본은 아니었다고 하더라도",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 1,
+   "start": 3.3,
+   "end": 6.5,
+   "text": "송찬희 선수가 제임스 네일에게는 6타수 무한타 안타가 없었었는데",
+   "auto": [
+    "hit"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 2,
+   "start": 6.5,
+   "end": 7.9,
+   "text": "어떻게 저걸 안 치지?",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 3,
+   "start": 8.0,
+   "end": 10.0,
+   "text": "이라고 이제 얘기를 하는 것 같아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 4,
+   "start": 10.0,
+   "end": 11.0,
+   "text": "투투!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 5,
+   "start": 11.7,
+   "end": 12.8,
+   "text": "낮은 코스!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 6,
+   "start": 12.8,
+   "end": 14.2,
+   "text": "들어왔습니다!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 7,
+   "start": 14.2,
+   "end": 16.0,
+   "text": "이번엔 제임스네일이 송찬이를 넘어...",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 8,
+   "start": 16.0,
+   "end": 20.7,
+   "text": "섰습니다. 삼진 하나 포함해서 4회 선자범투로 소리하는 제임스 네일입니다.",
+   "auto": [
+    "strikeout"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 9,
+   "start": 23.3,
+   "end": 28.1,
+   "text": "워낙 투자 없습니다. 3번 타락 김도영. 당겼습니다! 와이트쥬업!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 10,
+   "start": 28.5,
+   "end": 29.5,
+   "text": "왼쪽!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 11,
+   "start": 38.0,
+   "end": 41.7,
+   "text": "김도영은 역시 슈퍼센트입니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 12,
+   "start": 41.7,
+   "end": 44.5,
+   "text": "1대1 팽팽히 균형",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 13,
+   "start": 46.1,
+   "end": 49.1,
+   "text": "김도영이 균형을 버릅니다 2대1 합승!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 14,
+   "start": 52.5,
+   "end": 56.7,
+   "text": "방금 전에 이 북한에 몰리는 공들이 좀 온다라고 말씀을 드렸고",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 15,
+   "start": 56.7,
+   "end": 60.4,
+   "text": "김도용 선수는 이 뒤타석 대기타석에서 이 점을 유심히",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 16,
+   "start": 60.5,
+   "end": 68.5,
+   "text": "그래서 스트라이크 존에 형성이 되자마자 벼락같이 배트가 나가면서 일단 홈런을 만들어냈는데",
+   "auto": [
+    "home_run",
+    "strike_zone"
+   ],
+   "check": [
+    "strike_zone"
+   ],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 17,
+   "start": 68.5,
+   "end": 73.6,
+   "text": "3런을 보고 나서 기아 타이거즈 누군지는 말씀을 못 드리는데 모 선수가 그런 얘기를 했거든요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 18,
+   "start": 74.1,
+   "end": 74.8,
+   "text": "도영이가 해주겠죠.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 19,
+   "start": 76.5,
+   "end": 78.8,
+   "text": "얘기를 했거든요. 진짜 해집니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 20,
+   "start": 79.9,
+   "end": 81.9,
+   "text": "정말 이런 게 슈퍼스타인 것 같아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 21,
+   "start": 82.8,
+   "end": 84.0,
+   "text": "기대를 할 때마다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 22,
+   "start": 84.5,
+   "end": 92.5,
+   "text": "125m의 비거리였고 39도의 발사 확도. 발사 확도는 좀 높은 편이었는데 이 타구가 그대로 왼쪽 담장을 넘어갔습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 23,
+   "start": 92.5,
+   "end": 100.5,
+   "text": "시즌 전부터 WBC 국제대회부터 그리고 아시안게임 그리고 중요한 얼마 전에 또 있었던 LG 트위스트와",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 24,
+   "start": 100.5,
+   "end": 106.5,
+   "text": "모든 경기에서 김도용 선수는 우리가 필요한 순간에 홈런을 만들어내는 선수입니다.",
+   "auto": [
+    "home_run"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 25,
+   "start": 106.5,
+   "end": 108.5,
+   "text": "그렇죠.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 26,
+   "start": 109.4,
+   "end": 115.2,
+   "text": "우리가 슈퍼스타로 이야기를 하기도 하고 일단 오른쪽입니다. 우중간 떨어집니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 27,
+   "start": 115.5,
+   "end": 121.9,
+   "text": "2루까지 갈 수 있습니다 일단 한번에 끊긴 했는데 2루까지 2루까지 여유있게 들어갔습니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 28,
+   "start": 121.9,
+   "end": 125.2,
+   "text": "빠른 발에 박혜민 선수가",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 29,
+   "start": 123.5,
+   "end": 125.5,
+   "text": "단숨에 득점권에 치열합니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 30,
+   "start": 125.5,
+   "end": 128.5,
+   "text": "조심스러운 피칭 내용을 보이고 있는 네일 선수입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 31,
+   "start": 129.0,
+   "end": 132.1,
+   "text": "또 실투 하나에 역전이 될 수 있는 그런 상황이기 때문에",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 32,
+   "start": 132.1,
+   "end": 134.6,
+   "text": "네일 선수 입장에서도 조심할 수밖에 없을 것 같아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 33,
+   "start": 135.0,
+   "end": 136.9,
+   "text": "네일에게 통산 홈런 하나가 또 있는",
+   "auto": [
+    "home_run"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 34,
+   "start": 137.0,
+   "end": 142.0,
+   "text": "바깥쪽 3골로 스트라이크까지 가요.",
+   "auto": [
+    "strike"
+   ],
+   "check": [
+    "strike"
+   ],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 35,
+   "start": 142.9,
+   "end": 172.9,
+   "text": "한글자막 by 한효정",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 36,
+   "start": 146.0,
+   "end": 150.0,
+   "text": "그대로 지금 1루를 채우는군요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 37,
+   "start": 150.0,
+   "end": 154.0,
+   "text": "이제 3볼이 되자마자 오스틴 선수를 본인이 걸었다고 했는데",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 38,
+   "start": 154.0,
+   "end": 162.0,
+   "text": "이 장면을 보면서 내일 선수는 참 냉정하다. 감정에 동요되지 않는다는 생각을...",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 39,
+   "start": 162.0,
+   "end": 166.0,
+   "text": "사실 이게 맞거든요, 투수들이 저 상황에서",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 40,
+   "start": 166.0,
+   "end": 171.0,
+   "text": "본인이 어떤 프라이드도 있고 4번 타자를 잡고 싶은 마음이 더 강할텐데 지금은",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 41,
+   "start": 171.0,
+   "end": 173.0,
+   "text": "경기에만 집중하는 모습을 보이고 있습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 42,
+   "start": 175.8,
+   "end": 180.8,
+   "text": "그리고 아마 지금쯤은 더 안 보일 수도 있어요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 43,
+   "start": 182.7,
+   "end": 185.0,
+   "text": "다진 볼, 스윙, 삼진오.",
+   "auto": [
+    "strikeout"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 44,
+   "start": 186.1,
+   "end": 191.8,
+   "text": "김태근 포수도 정말 베테랑인 게 문정윤 선수가 트위퍼에 대응이 아예 안 되거든요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 45,
+   "start": 193.5,
+   "end": 195.6,
+   "text": "수위포로만 삼진을 잡아내고 있습니다.",
+   "auto": [
+    "strikeout"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 46,
+   "start": 196.2,
+   "end": 198.0,
+   "text": "집요하기 노렸는데 통했네요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 47,
+   "start": 199.0,
+   "end": 201.5,
+   "text": "이제는 들어올 타이밍이기 때문에 공격적으로 배...",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 48,
+   "start": 201.5,
+   "end": 209.5,
+   "text": "드럽네요 들어오는 공이였는데 1루 쪽 1루 벗자 1루",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 49,
+   "start": 209.5,
+   "end": 211.5,
+   "text": "1루까지도 아웃습니다",
+   "auto": [
+    "out"
+   ],
+   "check": [
+    "out"
+   ],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 50,
+   "start": 211.5,
+   "end": 213.1,
+   "text": "역시나",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 51,
+   "start": 213.1,
+   "end": 215.1,
+   "text": "제임스 네일의 땅골 유도",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 52,
+   "start": 215.1,
+   "end": 217.4,
+   "text": "그리고 네아진의 단단한 수비와",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 53,
+   "start": 217.5,
+   "end": 219.5,
+   "text": "이렇게 더블플레이를 유도해내",
+   "auto": [
+    "double_play"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 54,
+   "start": 225.0,
+   "end": 228.3,
+   "text": "왼쪽입니다. 자익수. 어! 글로우 맞고!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 55,
+   "start": 229.5,
+   "end": 234.5,
+   "text": "아 이번엔 또 송찬이 선수가",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 56,
+   "start": 234.5,
+   "end": 236.5,
+   "text": "챔피언스 필드가",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 57,
+   "start": 236.0,
+   "end": 239.7,
+   "text": "2시 경기에 해가 외야 쪽으로 이렇게 되거든요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 58,
+   "start": 240.2,
+   "end": 244.0,
+   "text": "지금 같은 부분에 해가 해 때문에 못 잡은 건지 그거는 잘 모르겠어요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 59,
+   "start": 244.0,
+   "end": 249.0,
+   "text": "지금 이렇게 선수들의 그림자를 보시면 바깥쪽으로 되어 있잖아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 60,
+   "start": 249.0,
+   "end": 252.0,
+   "text": "그만큼 해가 떠 있어서 높이 뜨면 안 보입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 61,
+   "start": 252.0,
+   "end": 258.7,
+   "text": "시야에 좀 방해를 받았다는 이야기인데 일단 그러면서 빠른 발에 박재현 선수가 실책으로 출루했습니다.",
+   "auto": [
+    "error"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 62,
+   "start": 259.9,
+   "end": 261.5,
+   "text": "스트라이크",
+   "auto": [
+    "strike"
+   ],
+   "check": [
+    "strike"
+   ],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 63,
+   "start": 263.5,
+   "end": 265.3,
+   "text": "주자 갔습니다. 타격을 했고",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 64,
+   "start": 265.3,
+   "end": 266.3,
+   "text": "3루 쭉!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 65,
+   "start": 266.3,
+   "end": 267.5,
+   "text": "볼이 튀었습니다!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 66,
+   "start": 267.8,
+   "end": 269.8,
+   "text": "3루까지 바라보는 박지원 선수입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 67,
+   "start": 270.2,
+   "end": 272.9,
+   "text": "주자는 3루와 1루 양코너에 위치합니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 68,
+   "start": 273.7,
+   "end": 277.1,
+   "text": "지금 같은 경우는 문복이 형태는 좀 아쉬운 수비가 나왔어요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 69,
+   "start": 277.1,
+   "end": 279.1,
+   "text": "저게...",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 70,
+   "start": 279.0,
+   "end": 283.7,
+   "text": "땅볼이 나면은 지금은 뭔가 무조건 잡아야 되겠다는 생각이 앞선 것 같아요.",
+   "auto": [
+    "grounder"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 71,
+   "start": 283.8,
+   "end": 287.0,
+   "text": "한 손으로 핸들링을 들어가야 오히려 내야수는 공이 적힌.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 72,
+   "start": 287.0,
+   "end": 292.0,
+   "text": "지금은 잡아야겠다는 생각이 강해서 두 손으로 같이 갔거든요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 73,
+   "start": 292.0,
+   "end": 294.0,
+   "text": "그러면 놓칠 확률이 더 높습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "10차",
+   "idx": 74,
+   "start": 294.5,
+   "end": 298.9,
+   "text": "이렇게 된다면 기아 입장에서는 추가점을 올릴 수 있는 확률이 커져 보이는데",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 0,
+   "start": 0.0,
+   "end": 2.5,
+   "text": "케네디 선수 상대로 홈런이 한 번 있었기 때문에",
+   "auto": [
+    "home_run"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 1,
+   "start": 2.5,
+   "end": 5.3,
+   "text": "실책이 나왔던 이번 이닝",
+   "auto": [
+    "inning",
+    "error"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 2,
+   "start": 14.4,
+   "end": 16.4,
+   "text": "아멘",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 3,
+   "start": 32.8,
+   "end": 37.5,
+   "text": "지금은, 글쎄요, 이런 훈련을 제가 잠시에서 많이 못 봤어요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 4,
+   "start": 37.5,
+   "end": 39.5,
+   "text": "이건 진짜 대형업론입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 5,
+   "start": 39.5,
+   "end": 40.5,
+   "text": "저도 그래요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 6,
+   "start": 40.5,
+   "end": 45.5,
+   "text": "그랜드슬램인데 가운데 가장 먼 쪽에 지금 상단에 꽂혔어요.",
+   "auto": [
+    "home_run"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 7,
+   "start": 45.6,
+   "end": 46.3,
+   "text": "대단합니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 8,
+   "start": 55.5,
+   "end": 57.5,
+   "text": "슈퍼스타의 만루 홈런!",
+   "auto": [
+    "home_run"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 9,
+   "start": 61.5,
+   "end": 69.5,
+   "text": "스타의 진면목을 보여준 오늘 경기 케네디 선수에게 극적으로 혼돈 쳤던 장면과 비슷해요",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 10,
+   "start": 69.6,
+   "end": 74.6,
+   "text": "지금은 가장 먼 쪽인데 가운데 지금 상단에 꽂혔어요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 11,
+   "start": 82.2,
+   "end": 85.2,
+   "text": "145미터의 만루홍락",
+   "auto": [
+    "bases_loaded"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 12,
+   "start": 86.6,
+   "end": 91.2,
+   "text": "한중석 최상단까지 날아갔던 김도영의 그랜드 슬램",
+   "auto": [
+    "home_run"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 13,
+   "start": 94.0,
+   "end": 96.8,
+   "text": "박혜민 주장이 선수단 미팅을 한 것 같아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 14,
+   "start": 96.9,
+   "end": 99.5,
+   "text": "그런데 지금 딱 좋은 시점에서 미팅을 한 것 같습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 15,
+   "start": 99.5,
+   "end": 107.5,
+   "text": "사실 경기 초반에 분위기가 급격하게 지금 쏠려 있는 그런 상황인데 이럴 때 사실 선수들이 약간",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 16,
+   "start": 107.5,
+   "end": 111.5,
+   "text": "많이 벙벙한 그런 느낌이 들거든요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 17,
+   "start": 111.5,
+   "end": 112.5,
+   "text": "투투.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 18,
+   "start": 112.5,
+   "end": 114.5,
+   "text": "스윙!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 19,
+   "start": 114.5,
+   "end": 115.5,
+   "text": "스트라이크 업!",
+   "auto": [
+    "strike"
+   ],
+   "check": [
+    "strike"
+   ],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 20,
+   "start": 115.5,
+   "end": 120.1,
+   "text": "실력 외적인, 부담에서 나오는 이런 스윙 같아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 21,
+   "start": 120.1,
+   "end": 120.7,
+   "text": "조급하죠.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 22,
+   "start": 120.7,
+   "end": 121.6,
+   "text": "조급해서.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 23,
+   "start": 121.6,
+   "end": 123.5,
+   "text": "굉장히 불편합니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 24,
+   "start": 125.8,
+   "end": 129.2,
+   "text": "릴루스가 잡았고 직접 베이스 밟습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 25,
+   "start": 129.3,
+   "end": 130.6,
+   "text": "이렇게 삼자범 태이닝.",
+   "auto": [
+    "inning"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 26,
+   "start": 131.6,
+   "end": 136.4,
+   "text": "하와가 만원관 중에도 흔들리지 않는 피칭을 이어가고 있습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 27,
+   "start": 139.4,
+   "end": 142.1,
+   "text": "박혜민 선수 정도만이 돋보이고 있는 상황",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 28,
+   "start": 142.1,
+   "end": 143.9,
+   "text": "다른 선수들이 깨어나야 되는 상황",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 29,
+   "start": 143.9,
+   "end": 146.0,
+   "text": "벤트가 그대로 끌려 나갑니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 30,
+   "start": 146.5,
+   "end": 153.1,
+   "text": "오스틴 선수가 시즌 말미의 붙임을 월드카드 때 상세한 듯 했는데요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 31,
+   "start": 154.5,
+   "end": 161.9,
+   "text": "있는 형국입니다 트윈스 타산의 중심 오스텐디 땅볼이 됩니다 유격수",
+   "auto": [
+    "grounder"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 32,
+   "start": 161.9,
+   "end": 164.4,
+   "text": "뿌리만",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 33,
+   "start": 162.5,
+   "end": 164.5,
+   "text": "투아웃. 의미가 있습니다.",
+   "auto": [
+    "outs"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 34,
+   "start": 164.5,
+   "end": 170.5,
+   "text": "이재현 선수 또 5개의 삼진.",
+   "auto": [
+    "strikeout"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 35,
+   "start": 171.4,
+   "end": 178.4,
+   "text": "포스트 시즌 무대에 더 날아올라야 하는 엘진데 이렇게 무너집니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 36,
+   "start": 178.5,
+   "end": 183.5,
+   "text": "첫 번째 탈삼진, 시라카와가 코트를 이어가고 있습니다.",
+   "auto": [
+    "strikeout"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 37,
+   "start": 186.0,
+   "end": 190.1,
+   "text": "이번 시즌 맞대결 스퀴즈 폰트도 남아있고 기억에",
+   "auto": [
+    "squeeze"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 38,
+   "start": 190.1,
+   "end": 191.0,
+   "text": "이루어졌죠!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 39,
+   "start": 191.0,
+   "end": 193.5,
+   "text": "참치 뒤로 빠집니다!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 40,
+   "start": 193.7,
+   "end": 200.7,
+   "text": "자, 이게 이 안타는 글쎄요, 문선빈 선수 핸들링이 부드럽지 못했어요.",
+   "auto": [
+    "hit"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 41,
+   "start": 204.0,
+   "end": 206.0,
+   "text": "원투에서 스윙 섬진",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 42,
+   "start": 206.0,
+   "end": 208.5,
+   "text": "이윤차는 견고합니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 43,
+   "start": 209.5,
+   "end": 211.5,
+   "text": "연습병기 한타를 만들어가죠",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 44,
+   "start": 211.5,
+   "end": 213.5,
+   "text": "잘 받아챈 타구 좌중간 쪽",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 45,
+   "start": 213.5,
+   "end": 217.4,
+   "text": "좌중간에 떨어",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 46,
+   "start": 218.1,
+   "end": 220.1,
+   "text": "김선빈 다시 돌아갑니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 47,
+   "start": 225.5,
+   "end": 227.5,
+   "text": "처리를 했습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 48,
+   "start": 242.0,
+   "end": 249.5,
+   "text": "이 점수는 조금은 굉장히 무거워 보이죠 이제는.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 49,
+   "start": 249.6,
+   "end": 253.0,
+   "text": "지금은 공교롭게 문접희 선수에게 타고 갔는데",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 50,
+   "start": 253.0,
+   "end": 254.4,
+   "text": "지금 사실 어렵죠.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 51,
+   "start": 254.4,
+   "end": 257.1,
+   "text": "지금 이 타고는 이제 단습이고.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 52,
+   "start": 257.1,
+   "end": 257.5,
+   "text": "저희는",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 53,
+   "start": 257.5,
+   "end": 265.4,
+   "text": "좀 어렵죠 자 우강훈 선수가 올라왔습니다 네 우강훈 선수가 줌",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 54,
+   "start": 265.5,
+   "end": 267.5,
+   "text": "플레이오프 실점이 없습니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 55,
+   "start": 267.5,
+   "end": 272.5,
+   "text": "ABS도 약간의 변화가 생길 예정이기 때문에",
+   "auto": [
+    "abs"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 56,
+   "start": 272.5,
+   "end": 273.5,
+   "text": "그 부분도",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 57,
+   "start": 274.6,
+   "end": 275.6,
+   "text": "같이 등록하고요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 58,
+   "start": 290.2,
+   "end": 297.5,
+   "text": "대단합니다. 오늘 기아의 기세는 LG가 막기에는 굉장히 영구적이다 이렇게 말씀드려야 될 것 같습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 59,
+   "start": 297.5,
+   "end": 303.9,
+   "text": "나성범 선수로 앞서 말씀드렸지만 히팅 포인트가 앞에서 걸리는 게 훨씬 더 결과가 좋습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 60,
+   "start": 305.5,
+   "end": 314.5,
+   "text": "볼 때 좀 빨랐거든요 앞에서 툭 걸렸는데 이게 지금 넘어갔구요 하늘을 지르는 호랑이의 기세",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 61,
+   "start": 319.8,
+   "end": 320.8,
+   "text": "페어볼입니다.",
+   "auto": [
+    "fair"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 62,
+   "start": 320.8,
+   "end": 321.8,
+   "text": "구본혁이 달리...",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 63,
+   "start": 321.5,
+   "end": 325.5,
+   "text": "시작합니다 자꾸 뭐냐 하지만 아 2루까지를 가지 못하는군요",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 64,
+   "start": 325.5,
+   "end": 329.4,
+   "text": "이 전이닝 하고 비슷해 왜냐면 라인 쪽으로",
+   "auto": [
+    "inning"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 65,
+   "start": 329.5,
+   "end": 332.5,
+   "text": "나상범 성구가 있기 때문에 유료에 못 갑니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 66,
+   "start": 345.6,
+   "end": 350.6,
+   "text": "에지 트윈스 박혜민 선수 본인의 역할 또 해주고 있습니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 67,
+   "start": 350.6,
+   "end": 353.6,
+   "text": "공격에 지금 공략에 성공을 하고 있고요",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 68,
+   "start": 353.6,
+   "end": 359.8,
+   "text": "자 바로 바꿉니다 시라 카어를 내리는군요 기대 이상의 호텔하고 뭐 해도 부족한 거 없을 것 같습니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 69,
+   "start": 359.8,
+   "end": 361.6,
+   "text": "맞아요 오늘 뭐 부려",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 70,
+   "start": 361.5,
+   "end": 362.7,
+   "text": "탈삼진 9개인가요?",
+   "auto": [
+    "strikeout"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 71,
+   "start": 363.4,
+   "end": 364.7,
+   "text": "대단한 피칭을 해줬습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 72,
+   "start": 365.3,
+   "end": 367.5,
+   "text": "정혜영 선수가 이번 포스트 시즌의",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 73,
+   "start": 367.5,
+   "end": 368.2,
+   "text": "첫 등판입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 74,
+   "start": 376.8,
+   "end": 377.5,
+   "text": "살리지 못한",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 75,
+   "start": 377.5,
+   "end": 383.5,
+   "text": "오스테인 선수가 1년 내내 타선을 이끌었죠.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 76,
+   "start": 385.5,
+   "end": 393.5,
+   "text": "2루수 이동하면서 1루에 그리고 그 사이에 3루자 구본영은 홈을",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 77,
+   "start": 393.5,
+   "end": 398.6,
+   "text": "잡습니다. 한 점이 올라갑니다. 9대 1회 스코어.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 78,
+   "start": 400.0,
+   "end": 404.7,
+   "text": "좌중간 중견수",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 79,
+   "start": 404.7,
+   "end": 407.3,
+   "text": "잡아내면서 이닝 종료",
+   "auto": [
+    "side_out"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 80,
+   "start": 409.9,
+   "end": 414.5,
+   "text": "이번 시즌 3승이 있고 홀드 5개 4.17의 평균자 직전 보여줬습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 81,
+   "start": 416.5,
+   "end": 418.5,
+   "text": "투골 투어 스트라이크 한준수",
+   "auto": [
+    "strike"
+   ],
+   "check": [
+    "strike"
+   ],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 82,
+   "start": 421.1,
+   "end": 422.1,
+   "text": "오치압!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 83,
+   "start": 422.1,
+   "end": 424.1,
+   "text": "큽니다! 오치압!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 84,
+   "start": 431.5,
+   "end": 439.5,
+   "text": "포유한 한준수 기세를 드높입니다 10번",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 85,
+   "start": 439.5,
+   "end": 444.4,
+   "text": "첫째 득점, 한준수의 솔로포로 10대 1을 만들고 있는 기아 타이거즈입니다.",
+   "auto": [
+    "run"
+   ],
+   "check": [
+    "run"
+   ],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 86,
+   "start": 447.5,
+   "end": 450.8,
+   "text": "기세를 웬만해서는 막기가 지금 쉽지가 않습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 87,
+   "start": 451.5,
+   "end": 452.4,
+   "text": "와 대단합니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 88,
+   "start": 452.5,
+   "end": 454.4,
+   "text": "지금 왜냐면 김명호 선수의 9위가.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 89,
+   "start": 455.5,
+   "end": 457.5,
+   "text": "굉장히 좋았거든요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 90,
+   "start": 457.5,
+   "end": 460.7,
+   "text": "한중수 선수마저 감정을 넘깁니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 91,
+   "start": 463.2,
+   "end": 465.5,
+   "text": "이태양 선수가 올라와 있습니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 92,
+   "start": 465.5,
+   "end": 470.5,
+   "text": "선두 타자 출루가 지금 연속 2위",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 93,
+   "start": 470.5,
+   "end": 471.5,
+   "text": "피닉 나오고 있고요",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 94,
+   "start": 471.5,
+   "end": 472.5,
+   "text": "그렇죠",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 95,
+   "start": 476.2,
+   "end": 478.2,
+   "text": "어 걸쳤나요?",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 96,
+   "start": 478.2,
+   "end": 480.2,
+   "text": "루킹 삼진아웃!",
+   "auto": [
+    "strikeout",
+    "out"
+   ],
+   "check": [
+    "out"
+   ],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 97,
+   "start": 480.2,
+   "end": 484.2,
+   "text": "이 시즌 내내 홍창기 선수를 괴롭혔다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 98,
+   "start": 484.0,
+   "end": 489.0,
+   "text": "참 본인도 스트레스가 많았을 거에요",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 99,
+   "start": 493.5,
+   "end": 497.5,
+   "text": "좌측으로 날린 타고 좌익수 앞에 떨어지는 한타",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 100,
+   "start": 497.5,
+   "end": 500.5,
+   "text": "자 이걸 기다리고 있었어요",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 101,
+   "start": 500.0,
+   "end": 502.0,
+   "text": "승패가 동일이 된 적이 있거든요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 102,
+   "start": 502.0,
+   "end": 504.0,
+   "text": "그래서 7차전까지 가는 경우도 있는데.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 103,
+   "start": 504.0,
+   "end": 506.0,
+   "text": "이 타하군은 중견수 앞에 떨어지는 한타.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 104,
+   "start": 506.0,
+   "end": 508.0,
+   "text": "우리 아래야죠.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 105,
+   "start": 508.0,
+   "end": 510.3,
+   "text": "3루에 멈춥니다. 베이스가 꽉 찹니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 106,
+   "start": 510.7,
+   "end": 512.7,
+   "text": "굳이 무리해서 지금 들어올 필요는 없습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 107,
+   "start": 513.0,
+   "end": 514.2,
+   "text": "주제를 싸야 되니까요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 108,
+   "start": 516.0,
+   "end": 521.8,
+   "text": "선발 마무리로 갔다가 다시 중간 개투로 돌아왔던 이의리 선수고요",
+   "auto": [
+    "pitcher_roles"
+   ],
+   "check": [
+    "pitcher_roles"
+   ],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 109,
+   "start": 521.8,
+   "end": 524.0,
+   "text": "오늘은 이번 감독 경기전에 한번 분위기",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 110,
+   "start": 524.0,
+   "end": 528.0,
+   "text": "정말 절체절명 순간에 이효리가 나왔어요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 111,
+   "start": 528.0,
+   "end": 529.0,
+   "text": "그렇습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 112,
+   "start": 529.0,
+   "end": 531.0,
+   "text": "앞서 정미철 해설 의원이 말씀해 주신 대로",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 113,
+   "start": 531.0,
+   "end": 533.0,
+   "text": "정미철 해설 의원이 말씀해 주신 대로",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 114,
+   "start": 532.0,
+   "end": 536.3,
+   "text": "박혜민 타석의 2-2 카드. 가장 잘 치고 있는 타자 박혜민.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 115,
+   "start": 538.1,
+   "end": 539.2,
+   "text": "이 타고는 1루수.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 116,
+   "start": 540.0,
+   "end": 541.0,
+   "text": "에서 잡았고",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 117,
+   "start": 541.0,
+   "end": 547.5,
+   "text": "와스트로이 투비",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 118,
+   "start": 549.6,
+   "end": 553.3,
+   "text": "말루가 남습니다. 10대 1의 스포어가 유지되고 있습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 119,
+   "start": 557.7,
+   "end": 564.0,
+   "text": "이제 20살의 2년차 투수 박시원 선수로 바뀌어 있습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 120,
+   "start": 571.5,
+   "end": 601.5,
+   "text": "한글자막 by 한효정",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 121,
+   "start": 572.0,
+   "end": 576.3,
+   "text": "끝까지 성큼성큼 바라보면서 뛰고 있는 카스트로.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 122,
+   "start": 576.3,
+   "end": 580.0,
+   "text": "1위에 도착! 10대 1의 스코어이기 때문입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 123,
+   "start": 581.7,
+   "end": 588.0,
+   "text": "볼넷이에요. 힘이 들어가죠. 김호령 선수가 지금 대주자로 나왔네요.",
+   "auto": [
+    "pinch",
+    "walk"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 124,
+   "start": 591.0,
+   "end": 594.9,
+   "text": "3루 수정 그대로 뒤쪽으로 흘러 나갑니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 125,
+   "start": 597.0,
+   "end": 599.0,
+   "text": "말로기패.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "11차",
+   "idx": 126,
+   "start": 599.0,
+   "end": 601.0,
+   "text": "full count.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 0,
+   "start": 0.0,
+   "end": 7.0,
+   "text": "2루심이 가장 먼저 손을 치켜 올리면서 인필드 플라이로 두 번째 아웃카우트.",
+   "auto": [
+    "infield_fly",
+    "out"
+   ],
+   "check": [
+    "out"
+   ],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 1,
+   "start": 8.0,
+   "end": 12.1,
+   "text": "생각하면서 히팅 포인트를 맞춰서 때리기 때문에",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 2,
+   "start": 12.1,
+   "end": 14.2,
+   "text": "오히려 빠른 부분이 낫다는 이야기가 있는데",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 3,
+   "start": 14.2,
+   "end": 15.9,
+   "text": "태원투부가 그런 것을 알고",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 4,
+   "start": 16.0,
+   "end": 19.0,
+   "text": "계속 빠른 볼을 구사를 하고 있습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 5,
+   "start": 19.0,
+   "end": 22.2,
+   "text": "낮게 떨었으면 신호 잡아당긴 타구가 3주간을",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 6,
+   "start": 24.0,
+   "end": 27.0,
+   "text": "아스트로가 3로 돌아 호흡으로 공은 오다 끊깁니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 7,
+   "start": 27.5,
+   "end": 29.1,
+   "text": "한정차 따라 붙는 기어 타이거즈.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 8,
+   "start": 30.9,
+   "end": 31.7,
+   "text": "김태훈의.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 9,
+   "start": 32.0,
+   "end": 40.0,
+   "text": "결국 김선빈 선수도 그렇고 김대훈 선수도 그렇고 빠른 벌이는 다 타이밍이 늦었는데 이 변화는",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 10,
+   "start": 40.0,
+   "end": 48.0,
+   "text": "하주석 9번 타자가 타석에 들어왔습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 11,
+   "start": 48.4,
+   "end": 82.9,
+   "text": "한글자막 by 한효정",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 12,
+   "start": 57.1,
+   "end": 59.7,
+   "text": "1루즈 3루까지 스코어이 레이더",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 13,
+   "start": 59.7,
+   "end": 64.0,
+   "text": "1번 9번 김태근과 하주",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 14,
+   "start": 64.0,
+   "end": 71.0,
+   "text": "석이 연속 적신타를 때려냅니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 15,
+   "start": 72.0,
+   "end": 80.0,
+   "text": "그것이 꼭 그렇게 나타날 때도 있고 그렇지 않을 때도 있는데 이 한주석 선수가 최은태 선수가 엄청 강하거든요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 16,
+   "start": 80.0,
+   "end": 86.0,
+   "text": "그런데 첫 탁 초구를 이것도 지금 변화 거거든요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 17,
+   "start": 86.0,
+   "end": 88.0,
+   "text": "바로 대체를 하네요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 18,
+   "start": 88.1,
+   "end": 91.6,
+   "text": "빠르게 마운드에서 내려오고 있습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 19,
+   "start": 92.3,
+   "end": 95.2,
+   "text": "의외의 선택입니다. 배찬승 선수가 마운드에 올라왔습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 20,
+   "start": 96.3,
+   "end": 100.0,
+   "text": "원태인 선수의 투입 시기를 상당히 많이 고민을 하는 흔적이 보입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 21,
+   "start": 104.0,
+   "end": 112.0,
+   "text": "배찬승 토토에서 변하고 생삼진 배찬승의 포효로 기아의 이후말 공격이 마무리되고",
+   "auto": [
+    "strikeout",
+    "pitcher_roles"
+   ],
+   "check": [
+    "pitcher_roles"
+   ],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 22,
+   "start": 112.0,
+   "end": 115.6,
+   "text": "있습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 23,
+   "start": 115.6,
+   "end": 120.0,
+   "text": "변화구가 실수가 들어오니까 바깥쪽으로 빠른 볼을 하나 유도해 주고 있는.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 24,
+   "start": 120.0,
+   "end": 127.8,
+   "text": "강민호 포수네요. 김어령 선수에게 떨어뜨렸던 그 슬라이드는 다시 한번 구사할 가능성이 매우 높은 거죠.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 25,
+   "start": 128.1,
+   "end": 132.8,
+   "text": "욕구를 밀어내고 오른쪽 멀리",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 26,
+   "start": 132.8,
+   "end": 134.3,
+   "text": "탐정!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 27,
+   "start": 139.9,
+   "end": 144.0,
+   "text": "이번 플레이오프의",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 28,
+   "start": 144.0,
+   "end": 149.0,
+   "text": "첫 홈런, 그리고 포스트 시즌의 4호 홈런, 김도영입니다.",
+   "auto": [
+    "home_run"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 29,
+   "start": 152.0,
+   "end": 160.0,
+   "text": "지는 않습니다만 타석에서 리듬 타이밍 투구의 원심력까지 이용을 해서.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 30,
+   "start": 160.0,
+   "end": 164.0,
+   "text": "빠른 몸을 밀어쳐서 지금 홍보를 만들어내려 있는 김두현 선수입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 31,
+   "start": 164.0,
+   "end": 168.0,
+   "text": "그만큼 타격의 어떤 노력을 안다는 거죠.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 32,
+   "start": 168.0,
+   "end": 176.0,
+   "text": "결국은 리듬과 타이밍이 잘 되면서 그 원심력을 잘 이용한다고 한다면 내가 정말 큰 파워를 가지고 있지 않아도 그것을.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 33,
+   "start": 176.0,
+   "end": 178.0,
+   "text": "홈런을 연결시킬 수 있으니까요.",
+   "auto": [
+    "home_run"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 34,
+   "start": 178.0,
+   "end": 181.0,
+   "text": "밀어서 이렇게 훌쩍 넘긴다는 거는요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 35,
+   "start": 181.0,
+   "end": 184.0,
+   "text": "대단한 기술입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 36,
+   "start": 184.0,
+   "end": 192.0,
+   "text": "이 아니고는 만들어낼 수가 없는 거에요 결국은 김은행 선수에게 투극했던 낮게 떨어지는 슬라이더를 선택해",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 37,
+   "start": 192.0,
+   "end": 197.4,
+   "text": "을 해줄 필요가 있는 상황이었는데 아마도 좀 역방향으로 가려고 했던 것 같아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 38,
+   "start": 197.4,
+   "end": 200.0,
+   "text": "그걸 김도영 선수가 놓치지 않았어요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 39,
+   "start": 203.4,
+   "end": 208.0,
+   "text": "무라카미 코치의 주제하에 선수단 미팅이 진행됩니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 40,
+   "start": 208.0,
+   "end": 216.0,
+   "text": "효과적인 공격이 이루어지지 못하고 있기 때문에 결국은 타이크워치가 미팅을 해서 좋은",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 41,
+   "start": 216.0,
+   "end": 220.0,
+   "text": "한 것 같아요 파이팅도 불을 넣어주고 있고",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 42,
+   "start": 220.0,
+   "end": 223.9,
+   "text": "자꾸 이렇게 반대방향 역방향으로 파구를 보내려고 히팅포인트",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 43,
+   "start": 224.0,
+   "end": 230.0,
+   "text": "역방향 보내면서 첫 번째 안타를 때려냅니다.",
+   "auto": [
+    "hit"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 44,
+   "start": 230.0,
+   "end": 232.0,
+   "text": "결국은 이렇게 해야 맞는 포인트.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 45,
+   "start": 232.0,
+   "end": 239.0,
+   "text": "가 많아지면서 좋은 결과를 얻어낼 수 있다는 겁니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 46,
+   "start": 240.0,
+   "end": 248.0,
+   "text": "강한 부담을 가지고 타격을 하고 있는 전병우 선수입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 47,
+   "start": 248.0,
+   "end": 252.8,
+   "text": "작전을 걸 가능성이 있다고 생각하고 빠져앉았는데요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 48,
+   "start": 252.8,
+   "end": 256.0,
+   "text": "글쎄요. 유주혁 선수가 작전 걸지 않을 것 같은데요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 49,
+   "start": 256.0,
+   "end": 261.2,
+   "text": "타일감이 좋으니까요. 원아웃 상황으로 인해서",
+   "auto": [
+    "outs"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 50,
+   "start": 261.2,
+   "end": 264.0,
+   "text": "70호의 토스를 넘어가고 있는 시라카와",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 51,
+   "start": 264.0,
+   "end": 272.0,
+   "text": "끌어 당긴 타하구입니다 오른쪽 넓게 가는 타하구입니다 담장, 담장 토너럼런 역전 토너류지역",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 52,
+   "start": 276.1,
+   "end": 280.1,
+   "text": "그 몸 쪽에 계측이 들어오는 것을 담장받아",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 53,
+   "start": 280.0,
+   "end": 288.0,
+   "text": "각도로 내버려 보니 유지혁 선수에는 배틀가 정말로 좋은 각도로 나오기 어려운 코스였거든요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 54,
+   "start": 288.9,
+   "end": 291.4,
+   "text": "대단한 타깃감을 보여주고 있습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 55,
+   "start": 296.0,
+   "end": 298.0,
+   "text": "이 점이 모두 홈런이네요.",
+   "auto": [
+    "home_run"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 56,
+   "start": 298.0,
+   "end": 302.0,
+   "text": "디아즈의 토론 그리고 류지혁의 토론 홈런.",
+   "auto": [
+    "home_run"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 57,
+   "start": 302.0,
+   "end": 304.0,
+   "text": "양 팀의 지금.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 58,
+   "start": 304.0,
+   "end": 308.7,
+   "text": "3경기 가운데서는 지금 5회까지 오면서는 가장 좀 엎치락뒤치락하는.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 59,
+   "start": 312.0,
+   "end": 314.0,
+   "text": "신의 효과가 있는 것 같아요",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 60,
+   "start": 316.4,
+   "end": 322.9,
+   "text": "5구째 밀어내 꼬이 타구와 왼쪽으로 좌익수 앞에 떨어집니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 61,
+   "start": 324.9,
+   "end": 327.2,
+   "text": "손동패드 루인디아 세안 탑슬로",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 62,
+   "start": 332.0,
+   "end": 340.0,
+   "text": "이 상황에서 이범호 감독의 선택은 이태양 선수였어요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 63,
+   "start": 340.0,
+   "end": 348.0,
+   "text": "3번 투 스트라이크에서 타자들에게 치고 달리기 각자의 사인을 내면 되게 깝깝하거든요.",
+   "auto": [
+    "strike"
+   ],
+   "check": [
+    "strike"
+   ],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 64,
+   "start": 348.0,
+   "end": 351.5,
+   "text": "스트라이크 볼을 골라내면서 때려야 됩니다.",
+   "auto": [
+    "strike"
+   ],
+   "check": [
+    "strike"
+   ],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 65,
+   "start": 351.5,
+   "end": 353.5,
+   "text": "높은 공 스윙 여부 체크합니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 66,
+   "start": 353.5,
+   "end": 355.5,
+   "text": "돌지 않았습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 67,
+   "start": 356.0,
+   "end": 358.5,
+   "text": "여기서 체크스윙에 대한 판독을 신청하십니다.",
+   "auto": [
+    "video_review"
+   ],
+   "check": [
+    "video_review"
+   ],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 68,
+   "start": 358.5,
+   "end": 361.5,
+   "text": "체크스윙 비디오 판독 요청한 기아 타이거즈입니다.",
+   "auto": [
+    "video_review"
+   ],
+   "check": [
+    "video_review"
+   ],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 69,
+   "start": 361.5,
+   "end": 363.0,
+   "text": "안 돌았네.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 70,
+   "start": 363.0,
+   "end": 364.0,
+   "text": "노스윙입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 71,
+   "start": 364.0,
+   "end": 371.5,
+   "text": "노스윙, 1-4주자 1-2로 삼성의 가을영웅, 김영웅을 타석으로 내보내려 하는데",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 72,
+   "start": 372.0,
+   "end": 376.0,
+   "text": "차트수로 결제할 수밖에 없는군요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 73,
+   "start": 376.0,
+   "end": 380.0,
+   "text": "조상우가 6회 나옵니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 74,
+   "start": 382.2,
+   "end": 384.2,
+   "text": "몸쪽으로 붙은 김태궁 포수.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 75,
+   "start": 388.0,
+   "end": 392.0,
+   "text": "뒤로 만져 그리고 1루 1루에 사웃 평설탕",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 76,
+   "start": 396.0,
+   "end": 398.2,
+   "text": "트로우가 라인을 완벽하게 지켜냈습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 77,
+   "start": 400.8,
+   "end": 402.3,
+   "text": "한 점 차로 경기는 6회말로 갑니다.",
+   "auto": [
+    "inning"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 78,
+   "start": 402.4,
+   "end": 403.7,
+   "text": "광주기아 챔피언스 필드입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 79,
+   "start": 408.0,
+   "end": 416.0,
+   "text": "장성 라이언스는 초강수를 줬습니다. 원테인을 지금 이 시점에 투입합니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 80,
+   "start": 416.0,
+   "end": 418.0,
+   "text": "6,7판을 가겠다는 거죠.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 81,
+   "start": 418.0,
+   "end": 424.0,
+   "text": "한 2주 정도 쉬고 한 20개를 던졌기 때문에 크게 무리가 없을 것 같네요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 82,
+   "start": 424.0,
+   "end": 425.6,
+   "text": "사고가 오른쪽으로",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 83,
+   "start": 432.5,
+   "end": 435.5,
+   "text": "나성범이 충격적인 홈런을 때려냅니다.",
+   "auto": [
+    "home_run"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 84,
+   "start": 441.8,
+   "end": 448.0,
+   "text": "속도를 떨어뜨리는 변화구인데 나선봉 선수가 역시 빠른 볼 높은 곳에 약점이 있지만",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 85,
+   "start": 448.0,
+   "end": 456.0,
+   "text": "이게 낮게 오는 것은 수윙 계절에 올라가는 수윙이니까 거기에 딱 걸려들어서 펀넬을 만들어야 되거든요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 86,
+   "start": 457.6,
+   "end": 459.9,
+   "text": "슈퍼스타 이전에 나스카가 있었습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 87,
+   "start": 461.2,
+   "end": 463.1,
+   "text": "동점컵 4대4",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 88,
+   "start": 471.8,
+   "end": 475.9,
+   "text": "이번엔 변화구를 들어올리면서 센터 쪽에 안타를 때려내고 있는",
+   "auto": [
+    "hit"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 89,
+   "start": 476.0,
+   "end": 484.0,
+   "text": "같은 구정인데 하나는 바깥쪽으로 꽉 차게 흘러나가고 지금은 약간 안쪽이었거든요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 90,
+   "start": 484.6,
+   "end": 491.8,
+   "text": "기습번트 시도 드래그 번트 1루 1루 김규성이 빠르게 1루를 채워 들어왔습니다.",
+   "auto": [
+    "bunt"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 91,
+   "start": 492.8,
+   "end": 500.0,
+   "text": "연결 코너가 정말 깔끔하게 잘 이어되는데요. 김교정 선수는 또 빠르게 잘 들어왔어요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 92,
+   "start": 501.1,
+   "end": 506.1,
+   "text": "1대1 동점을 만들 때 그 슬라이더가 슬퍼",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 93,
+   "start": 506.1,
+   "end": 508.1,
+   "text": "이 중간에 높게 떠오른 가구",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 94,
+   "start": 508.0,
+   "end": 514.2,
+   "text": "우익수 우익수 우중간 완벽하게 달랐고 이재현은 홈으로 들어옵니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 95,
+   "start": 516.0,
+   "end": 519.3,
+   "text": "박승규가 다시 앞서 나가는 적시탄을 때려냅니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 96,
+   "start": 521.3,
+   "end": 522.5,
+   "text": "박승규의 적시로타.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 97,
+   "start": 525.9,
+   "end": 529.9,
+   "text": "박성기 선수가 큰일 많이 해주고 있습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 98,
+   "start": 529.9,
+   "end": 531.9,
+   "text": "완벽한 타이밍으로 때려내기.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 99,
+   "start": 532.0,
+   "end": 540.0,
+   "text": "타구에 힘이 실려가지고 그 수비 변이가 높다는 김오령 선수도 이 타구를 잡을 수가 없죠.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 100,
+   "start": 541.8,
+   "end": 546.0,
+   "text": "1차전에서는 박순규 선수가 조상우에게 뜬금 불러났는데",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 101,
+   "start": 546.0,
+   "end": 547.8,
+   "text": "이제복 코치가",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 102,
+   "start": 548.0,
+   "end": 553.7,
+   "text": "애타게 오라고 했습니다만 박성규 선수가 세리머니를 하느라고 못 봤어요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 103,
+   "start": 556.0,
+   "end": 564.0,
+   "text": "흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐흐�",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 104,
+   "start": 564.1,
+   "end": 569.1,
+   "text": "박성규 선수가 많이 흥분을 했을테도",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 105,
+   "start": 569.1,
+   "end": 572.1,
+   "text": "이일이 선수가 마음대로 올라왔습니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 106,
+   "start": 572.0,
+   "end": 574.2,
+   "text": "경기 퍼스트 시즌 등판에서 1승이 있습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 107,
+   "start": 575.3,
+   "end": 576.6,
+   "text": "3타수 5안타의 구정.",
+   "auto": [
+    "hit"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 108,
+   "start": 580.0,
+   "end": 588.0,
+   "text": "박승규가 3로 돌아 허물어!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 109,
+   "start": 589.1,
+   "end": 593.1,
+   "text": "삼성 라이언스 6대4 점수 차 2점 차.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 110,
+   "start": 593.1,
+   "end": 596.1,
+   "text": "결국 구정 선수가 빠른 타운.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "12차",
+   "idx": 111,
+   "start": 596.0,
+   "end": 600.0,
+   "text": "그런데 김규성 선수가 자본을 만들어냈습니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 0,
+   "start": 5.9,
+   "end": 7.9,
+   "text": "어려운 컨택인데 라인을",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 1,
+   "start": 8.0,
+   "end": 10.0,
+   "text": "벗어납니다, 파울인데요.",
+   "auto": [
+    "foul"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 2,
+   "start": 10.0,
+   "end": 12.0,
+   "text": "글쎄요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 3,
+   "start": 12.0,
+   "end": 16.0,
+   "text": "제가 늘 보아왔던 강민호.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 4,
+   "start": 16.0,
+   "end": 18.6,
+   "text": "선수의 스윙과는 조금 사뭇 많이 다릅니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 5,
+   "start": 18.6,
+   "end": 22.2,
+   "text": "아마 이 부분을 공감하시는 팬 여러분들도 제법 많으실 것 같습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 6,
+   "start": 24.0,
+   "end": 25.0,
+   "text": "오프스윙만 하고 있어요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 7,
+   "start": 25.0,
+   "end": 26.0,
+   "text": "맞아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 8,
+   "start": 28.0,
+   "end": 32.0,
+   "text": "총격다가 맞췄고 그 스윙으로 기회를 이렇게 더 크게 만들...",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 9,
+   "start": 32.0,
+   "end": 34.0,
+   "text": "강민호의 우전을 타",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 10,
+   "start": 34.0,
+   "end": 35.7,
+   "text": "김영훈 3뉴치",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 11,
+   "start": 35.7,
+   "end": 38.7,
+   "text": "주자 1삼도 추가 득점을 향해서",
+   "auto": [
+    "run"
+   ],
+   "check": [
+    "run"
+   ],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 12,
+   "start": 38.7,
+   "end": 40.0,
+   "text": "한 걸음 더 전진하고 있는",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 13,
+   "start": 40.0,
+   "end": 44.1,
+   "text": "참성입니다. 대단합니다. 강민호 선수가 이걸 안 것 같아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 14,
+   "start": 44.9,
+   "end": 48.0,
+   "text": "내일 선수의 스위퍼는 자기 스윙으로 해서는 절대 안 맞는 것 같아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 15,
+   "start": 48.0,
+   "end": 52.6,
+   "text": "그런 걸 알고 있고 그러다 보니까 그냥 툭툭 갖다 맞히는데.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 16,
+   "start": 56.1,
+   "end": 56.7,
+   "text": "투투",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 17,
+   "start": 56.7,
+   "end": 62.1,
+   "text": "내일은 이렇게 류쥑에게 서력을 하고 있습니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 18,
+   "start": 62.1,
+   "end": 64.0,
+   "text": "자 지금 경기 맥을",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 19,
+   "start": 64.0,
+   "end": 68.5,
+   "text": "감안해 왔더라도 스트라이크 아웃이 매우 절실했는데요.",
+   "auto": [
+    "strikeout"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 20,
+   "start": 68.5,
+   "end": 72.0,
+   "text": "정말 강한 유적을 잡아냈습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 21,
+   "start": 73.4,
+   "end": 80.0,
+   "text": "주자 스타트 끊고 때렸습니다. 큰 펌을 쏴 계속 날아갑니다. 이 타구를 이 타구를 중견수 박정관 잡아내리",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 22,
+   "start": 82.9,
+   "end": 88.0,
+   "text": "제법 오랜 시간을 비행했던 이 타구를 끝까지 따라갔던 박정화 담아내면서 실참 없이",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 23,
+   "start": 88.0,
+   "end": 89.0,
+   "text": "이닝을 끝내고 있습니다.",
+   "auto": [
+    "inning"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 24,
+   "start": 100.0,
+   "end": 105.9,
+   "text": "두 번째 타석도 1차전에서 5회 때 그 13구의 승부를 펼친 바가 있었고요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 25,
+   "start": 108.0,
+   "end": 109.0,
+   "text": "쥬어어어어어어어얽",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 26,
+   "start": 116.0,
+   "end": 120.7,
+   "text": "기아타이가 동점을 향해 오늘 처음으로 득점권에 투자가 자리합니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 27,
+   "start": 121.3,
+   "end": 122.3,
+   "text": "슈퍼스타 김도영입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 28,
+   "start": 122.3,
+   "end": 124.3,
+   "text": "자, 김도영 선수가...",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 29,
+   "start": 124.1,
+   "end": 128.5,
+   "text": "결국은 섬두타자 나와서 섬두타자 역할을 완벽하게 해냈고요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 30,
+   "start": 129.3,
+   "end": 129.8,
+   "text": "투애로아.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 31,
+   "start": 133.4,
+   "end": 136.7,
+   "text": "들고 마는 카스레 타고는 파울지어 김여웅이 자리를 잡았습니다.",
+   "auto": [
+    "foul"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 32,
+   "start": 137.2,
+   "end": 139.4,
+   "text": "이렇게 아웃컷 달아 사실 어제부터",
+   "auto": [
+    "out"
+   ],
+   "check": [
+    "out"
+   ],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 33,
+   "start": 140.0,
+   "end": 144.2,
+   "text": "카스트로 선수는 낮은 공에 반응이 굉장히 좋은 타자인데",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 34,
+   "start": 144.2,
+   "end": 146.6,
+   "text": "높은 쪽 구사가 굉장히 잦아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 35,
+   "start": 146.6,
+   "end": 148.0,
+   "text": "그럼에도 불구하고...",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 36,
+   "start": 148.0,
+   "end": 150.0,
+   "text": "자신데도 불구하고 지금 틀지를 못하고 있습니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 37,
+   "start": 152.4,
+   "end": 160.0,
+   "text": "조금 더 깊은 몸쪽을 겨냥했던 페덱의 투구는 결국 나선 몸에 팔에 맞고 말았습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 38,
+   "start": 160.2,
+   "end": 165.5,
+   "text": "몸 쪽 타향도 많고 하이커터가 많으니까 타석에서 조금 물러나 있네요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 39,
+   "start": 165.6,
+   "end": 167.1,
+   "text": "조금 더 공간 확보를 하는 순간이네요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 40,
+   "start": 168.8,
+   "end": 171.4,
+   "text": "높은 물 건드립니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 41,
+   "start": 180.7,
+   "end": 184.0,
+   "text": "기어이 한준수가 해냈습니다. 또 한 번 패득을 공략해 한준수.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 42,
+   "start": 184.0,
+   "end": 186.8,
+   "text": "한준수의 동점적 실탕 승부는 원점으로",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 43,
+   "start": 186.8,
+   "end": 189.7,
+   "text": "지금도 하이존을 사용을 했는데",
+   "auto": [
+    "strike_zone"
+   ],
+   "check": [
+    "strike_zone"
+   ],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 44,
+   "start": 189.7,
+   "end": 192.0,
+   "text": "한준수 선수가 이제 첫 타석 때 그",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 45,
+   "start": 192.2,
+   "end": 196.2,
+   "text": "타석 위치를 약간 조정하게 지금 좋은 결과를 만들어냈고요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 46,
+   "start": 196.2,
+   "end": 199.5,
+   "text": "적중을 했군요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 47,
+   "start": 200.0,
+   "end": 201.6,
+   "text": "선수도 뭐 크게 무리할 필요 없이",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 48,
+   "start": 201.6,
+   "end": 206.9,
+   "text": "이제 홈은 한준수의 동참적 시타",
+   "auto": [
+    "hit"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 49,
+   "start": 206.9,
+   "end": 207.9,
+   "text": "자 이 두트로",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 50,
+   "start": 208.1,
+   "end": 211.3,
+   "text": "정말 역투를 펼치고 또 있고",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 51,
+   "start": 211.3,
+   "end": 215.8,
+   "text": "또 3일 만에 등판 3일 19 등판",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 52,
+   "start": 216.0,
+   "end": 222.0,
+   "text": "이런 걸 감안한다면 정말 취업 짜내고 있는 피칭이긴 하지만요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 53,
+   "start": 222.0,
+   "end": 224.0,
+   "text": "트윈2.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 54,
+   "start": 224.8,
+   "end": 232.0,
+   "text": "탁담은 허락했지만 역전은 허락하지 않으며 이닝을 끝내고",
+   "auto": [
+    "inning"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 55,
+   "start": 232.0,
+   "end": 236.8,
+   "text": "박순규 2번 타자",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 56,
+   "start": 240.0,
+   "end": 243.4,
+   "text": "스위퍼가 결국 박순기의 배틀을 이렇게 끌어냅니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 57,
+   "start": 243.9,
+   "end": 245.3,
+   "text": "워낙 지금 압도적이었습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 58,
+   "start": 246.2,
+   "end": 247.9,
+   "text": "지금까지 릴 선수가 이닝을 먹고",
+   "auto": [
+    "inning"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 59,
+   "start": 248.0,
+   "end": 250.9,
+   "text": "이상 끌어준다면 오늘 양현종 선수는 나오지 않을 가능성도 있겠습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 60,
+   "start": 251.1,
+   "end": 252.9,
+   "text": "전문 불패인 나올 확률이 많죠.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 61,
+   "start": 253.0,
+   "end": 253.8,
+   "text": "스윙 삼진 엇!",
+   "auto": [
+    "strikeout"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 62,
+   "start": 254.6,
+   "end": 255.6,
+   "text": "다섯 개 제탈 삼진!",
+   "auto": [
+    "strikeout"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 63,
+   "start": 256.0,
+   "end": 258.3,
+   "text": "또 타자 연속 3점 후 3점 홈 테이닝",
+   "auto": [
+    "inning"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 64,
+   "start": 258.3,
+   "end": 260.7,
+   "text": "제임스테이 오늘 5회까지 한 임실점",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 65,
+   "start": 260.7,
+   "end": 264.0,
+   "text": "에이스의 면모를 이렇게 확인시켜주고 있습니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 66,
+   "start": 274.2,
+   "end": 279.0,
+   "text": "오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오오",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 67,
+   "start": 280.3,
+   "end": 285.2,
+   "text": "지금 수비가 왜 쉽지 않았냐 사실은 이들 수비를 했어요",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 68,
+   "start": 287.0,
+   "end": 289.8,
+   "text": "위치가 아니고 약간 앞쪽에 당겨진 미들숨이었는데",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 69,
+   "start": 289.8,
+   "end": 291.6,
+   "text": "그러다 보니까 이제 타구 속도도",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 70,
+   "start": 292.0,
+   "end": 293.2,
+   "text": "조금 더 빠른 느낌이 있었는데",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 71,
+   "start": 293.2,
+   "end": 294.3,
+   "text": "이걸 처리를 잘했습니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 72,
+   "start": 294.3,
+   "end": 294.8,
+   "text": "그렇네요",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 73,
+   "start": 294.8,
+   "end": 299.9,
+   "text": "풀카운트에서 당겼어요",
+   "auto": [
+    "full_count"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 74,
+   "start": 300.1,
+   "end": 306.4,
+   "text": "거둬들이고 있는 박재현이 이렇게 1루빈스를 통과하고 있습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 75,
+   "start": 308.0,
+   "end": 310.0,
+   "text": "하지만 주자가 나가고 있는 게아 타이거즈 5회만.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 76,
+   "start": 310.2,
+   "end": 312.3,
+   "text": "다은이 양구의 디아진 선수는 원래 수업을 잘하는데.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 77,
+   "start": 312.5,
+   "end": 312.9,
+   "text": "그럼요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 78,
+   "start": 313.3,
+   "end": 316.0,
+   "text": "자 이렇게 되면 이번 시리즈.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 79,
+   "start": 316.2,
+   "end": 318.1,
+   "text": "이사에 많은 일들이 일어납니다.",
+   "auto": [
+    "outs"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 80,
+   "start": 318.6,
+   "end": 320.6,
+   "text": "이사 이후에 많은 일이 벌어지고 있고.",
+   "auto": [
+    "outs"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 81,
+   "start": 321.0,
+   "end": 323.7,
+   "text": "거기에 타석이 들어와 있는 김도영입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 82,
+   "start": 323.7,
+   "end": 324.7,
+   "text": "박지현 스타트!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 83,
+   "start": 324.7,
+   "end": 325.3,
+   "text": "그리고 때렸어!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 84,
+   "start": 337.0,
+   "end": 345.0,
+   "text": "오늘 약점을 완벽하게 공략해내면서 두 타석을 모두 잠재웠던",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 85,
+   "start": 345.0,
+   "end": 349.6,
+   "text": "크리스 패덱인데, 카스트로가 이번 세 번째 타석은 어떤 공략을 해낼지요?",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 86,
+   "start": 349.6,
+   "end": 353.0,
+   "text": "역전 윙이 놓여져 있는 삼성, 원투!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 87,
+   "start": 356.1,
+   "end": 358.6,
+   "text": "치명적인 실책 속에서 큰 위기에 몰렸지만",
+   "auto": [
+    "error"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 88,
+   "start": 358.6,
+   "end": 361.0,
+   "text": "여전히 삼성은 기아에게 역전을",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 89,
+   "start": 361.3,
+   "end": 362.6,
+   "text": "허락하지 않고 있습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 90,
+   "start": 365.1,
+   "end": 367.7,
+   "text": "기아가 먼저 마운드가 바뀌었습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 91,
+   "start": 367.9,
+   "end": 370.6,
+   "text": "곽도규 선수입니다. 이번 포시즌 4경기 등판하면서",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 92,
+   "start": 370.6,
+   "end": 373.1,
+   "text": "높았는데 이거는 ABS에 찍히니까 어쩔 수 없죠.",
+   "auto": [
+    "abs"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 93,
+   "start": 373.0,
+   "end": 377.8,
+   "text": "오른쪽에 큰 포물선 멀리 멀리 갑니다 계속 갑니다 이탈",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 94,
+   "start": 385.7,
+   "end": 387.7,
+   "text": "최은호 선수 대단하네요",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 95,
+   "start": 387.7,
+   "end": 389.7,
+   "text": "이렇게 다시 한번 오늘",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 96,
+   "start": 389.0,
+   "end": 393.8,
+   "text": "오늘 경기의 흐름을 바꿔놓고 있는 베테랑 최형우의 솔로허가",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 97,
+   "start": 393.8,
+   "end": 397.0,
+   "text": "김방수 선수 상대로",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 98,
+   "start": 397.0,
+   "end": 400.1,
+   "text": "홈런을 쳤죠. 지금 박동규에게 또 홈런을 쳐요.",
+   "auto": [
+    "home_run"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 99,
+   "start": 400.9,
+   "end": 403.5,
+   "text": "최영호에게 좌투수를 붙였을 때",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 100,
+   "start": 403.5,
+   "end": 404.8,
+   "text": "재미를 지금 못 보고 있거든요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 101,
+   "start": 405.2,
+   "end": 407.9,
+   "text": "대단한 체무섭수입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 102,
+   "start": 408.1,
+   "end": 413.0,
+   "text": "퍼스트 신통산 아홉 번째 홈런 포 이번 플레이오프 두 번째 홈런을",
+   "auto": [
+    "home_run"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 103,
+   "start": 413.0,
+   "end": 417.0,
+   "text": "최형우가 이 중요한 길목에서 쏘아 올렸습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 104,
+   "start": 417.0,
+   "end": 421.0,
+   "text": "아 이거는 제가 봤을 때 최형우 선수가 노리고 들어온 것 같아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 105,
+   "start": 426.9,
+   "end": 428.9,
+   "text": "センターちょころちょなっかげ",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 106,
+   "start": 435.3,
+   "end": 437.0,
+   "text": "지금 세이프는 됐지만",
+   "auto": [
+    "safe"
+   ],
+   "check": [
+    "safe"
+   ],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 107,
+   "start": 437.0,
+   "end": 445.0,
+   "text": "대단한 경쟁력을 보였는데 지난 2차전 때도 이동자가 정말 멋진 수비를 한 차례 보여준 바가 있는데 이번에는 사실은 좀 역부족이었죠.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 108,
+   "start": 445.0,
+   "end": 447.2,
+   "text": "투구 수수가 지금 많아지기 때문에",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 109,
+   "start": 447.2,
+   "end": 449.8,
+   "text": "지금 어찌 보면 승보예요",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 110,
+   "start": 449.8,
+   "end": 452.6,
+   "text": "지금 박짜봉 감독은 주사위를 던졌습니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 111,
+   "start": 453.0,
+   "end": 455.0,
+   "text": "아, 잘한다, 잘한다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 112,
+   "start": 467.2,
+   "end": 469.0,
+   "text": "김선민이 그 자리에서 눕고 말아",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 113,
+   "start": 469.0,
+   "end": 475.0,
+   "text": "고맙습니다. 부상을 체크해 봐야 되겠는데요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 114,
+   "start": 475.0,
+   "end": 479.0,
+   "text": "바운드가 된 송구의 그 공이 지금 등 쪽을...",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 115,
+   "start": 479.0,
+   "end": 485.0,
+   "text": "맞고 말았어요 큰 부상이 일단은 김 선빈 선수가 일어났습니다 다행스럽게",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 116,
+   "start": 486.1,
+   "end": 489.3,
+   "text": "정말 영추를 펼친 건 사실인데",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 117,
+   "start": 489.3,
+   "end": 492.1,
+   "text": "이번 인닝 굉장히 기로에 서 있었는데요",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 118,
+   "start": 492.1,
+   "end": 492.9,
+   "text": "기아가",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 119,
+   "start": 493.0,
+   "end": 497.9,
+   "text": "자 말씀드린대로 1, 2, 3차전 모두 등파냈고",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 120,
+   "start": 497.9,
+   "end": 500.1,
+   "text": "3과 3분의 2링을 소화했습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 121,
+   "start": 501.0,
+   "end": 506.0,
+   "text": "2.45 ERA 완벽한 이번 가을을 보내고 있는 이승민입니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 122,
+   "start": 506.0,
+   "end": 509.0,
+   "text": "제가 이제 세이프티 스케줄을 왜 말씀드렸냐면",
+   "auto": [
+    "safe"
+   ],
+   "check": [
+    "safe"
+   ],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 123,
+   "start": 509.0,
+   "end": 513.5,
+   "text": "등을 쥐고 있기 때문에 가능성도 있다는 거죠",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 124,
+   "start": 514.2,
+   "end": 521.5,
+   "text": "이번에는 디아즈가 주자들을 꽁꽁 꺼두고 베이스를 터치하고 있습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 125,
+   "start": 521.5,
+   "end": 525.5,
+   "text": "이거는 삼성 입장에서는 이승민 선수가 땅굴 유도를 했지만",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 126,
+   "start": 525.5,
+   "end": 528.8,
+   "text": "스트라이크 아웃을 잡은 거라 진배 없어요",
+   "auto": [
+    "strikeout"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 127,
+   "start": 528.8,
+   "end": 529.4,
+   "text": "삼진이죠",
+   "auto": [
+    "strikeout"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 128,
+   "start": 530.5,
+   "end": 533.2,
+   "text": "중앙 공기 욕심을 부리면 또 커특이 가능하니까",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 129,
+   "start": 533.2,
+   "end": 534.3,
+   "text": "신중히 가야죠",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 130,
+   "start": 534.3,
+   "end": 535.8,
+   "text": "스파이크 투!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 131,
+   "start": 535.8,
+   "end": 537.5,
+   "text": "오! 맞았어요",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 132,
+   "start": 538.7,
+   "end": 541.8,
+   "text": "다행입니다. 김태근 선수가 큰 부상이 아니었고요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 133,
+   "start": 542.3,
+   "end": 547.8,
+   "text": "오늘 삼성의 마운드가 오늘 두 개째 히트 바이 피치를 허락을 하고 있습니다.",
+   "auto": [
+    "hbp"
+   ],
+   "check": [
+    "hbp"
+   ],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 134,
+   "start": 548.2,
+   "end": 549.5,
+   "text": "김태군이 몸에 맞는 볼.",
+   "auto": [
+    "hbp"
+   ],
+   "check": [
+    "hbp"
+   ],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 135,
+   "start": 550.0,
+   "end": 558.0,
+   "text": "박정웅 선수를 내보낼 것인가 아니면 대타를 이제",
+   "auto": [
+    "pinch"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 136,
+   "start": 558.0,
+   "end": 559.0,
+   "text": "꺼내들 것인가?",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 137,
+   "start": 559.0,
+   "end": 560.0,
+   "text": "네.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 138,
+   "start": 560.0,
+   "end": 563.0,
+   "text": "오늘 이 순간이 어쩌면...",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 139,
+   "start": 563.5,
+   "end": 565.2,
+   "text": "오늘 경기의 하이라이트 구간이 될지도 모르겠습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 140,
+   "start": 565.2,
+   "end": 568.2,
+   "text": "지하에게는 아주 큰 찬스가 지금 왔습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 141,
+   "start": 568.2,
+   "end": 569.0,
+   "text": "그렇습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 142,
+   "start": 569.3,
+   "end": 572.6,
+   "text": "대타 김허령",
+   "auto": [
+    "pinch"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 143,
+   "start": 572.6,
+   "end": 577.0,
+   "text": "머리를 못 갑니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 144,
+   "start": 577.1,
+   "end": 585.0,
+   "text": "다이수 최형우의 머리 위 머리 위 이 타구를 최형우가 잡아내면 절박한 마음으로 쫓아오는 기아를 모합",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 145,
+   "start": 585.3,
+   "end": 591.4,
+   "text": "잠재우고 있는 삼성의 마운드, 여전히 삼성이 2대1, 한 점차의 리드를 이어가고 있습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 146,
+   "start": 593.8,
+   "end": 596.3,
+   "text": "김대윤 선수가 어제 경기를 잘해주고도",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "13차",
+   "idx": 147,
+   "start": 596.3,
+   "end": 599.9,
+   "text": "어제 마지막 타석의 아쉬움, 스스로 자책하는 모습이 인상적이었는데",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 0,
+   "start": 0.0,
+   "end": 2.7,
+   "text": "새로운 교타자의 탄생이라고",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 1,
+   "start": 3.6,
+   "end": 6.0,
+   "text": "넓게 석고쳐 올라갑니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 2,
+   "start": 6.0,
+   "end": 8.0,
+   "text": "좌중간에 떨어집니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 3,
+   "start": 8.4,
+   "end": 9.0,
+   "text": "갈랐습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 4,
+   "start": 9.6,
+   "end": 12.2,
+   "text": "선행주자 위치 3루에서 브레이크를 겁니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 5,
+   "start": 13.0,
+   "end": 14.3,
+   "text": "득점권 주자 2명.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 6,
+   "start": 16.0,
+   "end": 19.0,
+   "text": "이재현 선수 출력 이후에 이재현 선수는 초구입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 7,
+   "start": 24.4,
+   "end": 29.1,
+   "text": "3루 주자 2루 주자 나란히 올러뜨립니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 8,
+   "start": 32.7,
+   "end": 34.7,
+   "text": "스코어 3대0 상승 라이언스",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 9,
+   "start": 34.7,
+   "end": 39.7,
+   "text": "김지찬 선수가 첫 타석에는 바깥쪽을 잘 컨택을 했고",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 10,
+   "start": 40.0,
+   "end": 45.0,
+   "text": "지금은 빠른 공에 절대 늦지 않겠다는 생각을 가지고",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 11,
+   "start": 45.0,
+   "end": 48.8,
+   "text": "히팅 포인트가 상당히 앞쪽에서 형성이 됐어요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 12,
+   "start": 48.8,
+   "end": 53.0,
+   "text": "두 번의 타석만의 멀티히트 게임, 그리고 2타점 적시타.",
+   "auto": [
+    "hit",
+    "rbi"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 13,
+   "start": 53.0,
+   "end": 57.0,
+   "text": "경기 초반 삼성 라이온즈가 3걸음을 달아납니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 14,
+   "start": 57.0,
+   "end": 59.0,
+   "text": "뒵니다 쏩니다!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 15,
+   "start": 59.0,
+   "end": 61.0,
+   "text": "돌을 성공!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 16,
+   "start": 61.0,
+   "end": 64.0,
+   "text": "삼성이 몰아붙이고 있어요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 17,
+   "start": 64.0,
+   "end": 68.0,
+   "text": "지금 김찬 선수가 스타트를 끊을 수도 있겠다는 게...",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 18,
+   "start": 68.5,
+   "end": 72.5,
+   "text": "얼핏 보였는데?",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 19,
+   "start": 73.6,
+   "end": 78.3,
+   "text": "때립니다! 탁 3구 통과 호흡으로!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 20,
+   "start": 80.5,
+   "end": 84.9,
+   "text": "스코어 4대0 삼성라인원즈가 휘몰아챕니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 21,
+   "start": 86.5,
+   "end": 92.5,
+   "text": "결국엔 박성규 선수가 이 페스티볼에 정타를 만들어내네요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 22,
+   "start": 93.0,
+   "end": 99.0,
+   "text": "젊은 선수들이 아주 분위기가 타니까 무섭네요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 23,
+   "start": 101.3,
+   "end": 106.5,
+   "text": "1득점입니다 몸쪽에 반응합니다 밑에 쏙 들어",
+   "auto": [
+    "run"
+   ],
+   "check": [
+    "run"
+   ],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 24,
+   "start": 106.5,
+   "end": 111.5,
+   "text": "도세베이스 커버 늦었어요 세이프!",
+   "auto": [
+    "safe"
+   ],
+   "check": [
+    "safe"
+   ],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 25,
+   "start": 111.5,
+   "end": 113.0,
+   "text": "완벽하게 포구 안 됐어요.",
+   "auto": [
+    "catch"
+   ],
+   "check": [
+    "catch"
+   ],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 26,
+   "start": 113.0,
+   "end": 115.1,
+   "text": "디아즈의 실책이 나왔습니다.",
+   "auto": [
+    "error"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 27,
+   "start": 115.1,
+   "end": 119.5,
+   "text": "사실 많은 전문가들이 삼성 라이언즈의 경고한 수비는",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 28,
+   "start": 119.6,
+   "end": 124.5,
+   "text": "VRG의 역할이 상당히 크다고 할 정도로 수비 잘하는 선수잖아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 29,
+   "start": 126.1,
+   "end": 132.5,
+   "text": "오늘 경기 두 번째 타서 타올리면 30점!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 30,
+   "start": 132.5,
+   "end": 140.5,
+   "text": "선행주자 3루 받고 허브로 타자 주자는 3루",
+   "auto": [
+    "batter_runner"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 31,
+   "start": 144.7,
+   "end": 148.5,
+   "text": "시작합니다 3회 투에 기아 타이거즈 스코스",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 32,
+   "start": 149.3,
+   "end": 156.5,
+   "text": "지금은 박승일 선수가 이 타구에 대해서 조금은 미스가 나왔습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 33,
+   "start": 156.5,
+   "end": 160.5,
+   "text": "이 정도로 뻗어갈 줄 몰랐던 것 같아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 34,
+   "start": 160.5,
+   "end": 164.5,
+   "text": "기아 입장에서는 진짜 빠른 타이밍에 빠른 타이밍.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 35,
+   "start": 164.5,
+   "end": 171.5,
+   "text": "나가는 점수가 나왔습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 36,
+   "start": 171.5,
+   "end": 172.5,
+   "text": "박순규가 이번.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 37,
+   "start": 172.5,
+   "end": 175.2,
+   "text": "침착하게 이동하면서 타구를 잡아 냅니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 38,
+   "start": 177.8,
+   "end": 181.2,
+   "text": "양현종 투수가 팀의 두 번째 투수로 올라왔습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 39,
+   "start": 181.5,
+   "end": 183.4,
+   "text": "올 시즌 정규리그 12승 6패.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 40,
+   "start": 187.3,
+   "end": 193.5,
+   "text": "옆을 뺍니다 내야를 건너갑니다 일단 뭐 정타 여부를 떠나서 타고 방향 자체가",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 41,
+   "start": 193.5,
+   "end": 201.5,
+   "text": "상당히 좋습니다 양현종의 올 씨는 가을이하고 첫 번째 등판입니다 초구를 때렸고 왼쪽 높게 유격수",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 42,
+   "start": 201.5,
+   "end": 205.1,
+   "text": "하주석 전력질주 쫓아갑니다 잡지 못갑니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 43,
+   "start": 206.5,
+   "end": 209.5,
+   "text": "투자 1호와 1로 하주석",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 44,
+   "start": 209.5,
+   "end": 213.5,
+   "text": "박지원 선수 모두 사실 쫓아가기 어려웠던 타구.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 45,
+   "start": 213.5,
+   "end": 215.5,
+   "text": "시간상으로 좀 부족했어요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 46,
+   "start": 215.5,
+   "end": 217.5,
+   "text": "따라가기가.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 47,
+   "start": 218.3,
+   "end": 220.5,
+   "text": "방망이 내리고 때렸습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 48,
+   "start": 220.5,
+   "end": 221.3,
+   "text": "뜹니다!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 49,
+   "start": 221.3,
+   "end": 223.3,
+   "text": "바운드! 바운드!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 50,
+   "start": 223.3,
+   "end": 224.3,
+   "text": "3도 선택!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 51,
+   "start": 225.2,
+   "end": 233.2,
+   "text": "아웃입니다 떴는데 자 이걸 카스루 선수와 양현정 선수의 어떤 콜플레이가 좀 이루어지지 않나요",
+   "auto": [
+    "out"
+   ],
+   "check": [
+    "out"
+   ],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 52,
+   "start": 233.0,
+   "end": 239.0,
+   "text": "양현정 선수의 모습을 보면 이걸 바운드를...",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 53,
+   "start": 239.0,
+   "end": 242.6,
+   "text": "만들어야 되겠다는 생각한 것 같아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 54,
+   "start": 242.6,
+   "end": 244.0,
+   "text": "투앤토.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 55,
+   "start": 246.1,
+   "end": 249.5,
+   "text": "툭하고 건드렸습니다. 땅볼 2루스 김선빈.",
+   "auto": [
+    "grounder"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 56,
+   "start": 250.8,
+   "end": 252.8,
+   "text": "1루로 송구했습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 57,
+   "start": 252.8,
+   "end": 257.8,
+   "text": "엉덩이 빠지면서 건드렸습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 58,
+   "start": 258.0,
+   "end": 262.0,
+   "text": "판노스 전진, 김도영이 자리를 지킵니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 59,
+   "start": 262.0,
+   "end": 266.0,
+   "text": "1루에서 3아웃, 3회말 삼성 라이언즈의 공격이 이렇게 마무리됐습니다.",
+   "auto": [
+    "side_out",
+    "inning",
+    "pitcher_roles"
+   ],
+   "check": [
+    "pitcher_roles"
+   ],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 60,
+   "start": 266.0,
+   "end": 274.0,
+   "text": "지난 이닝 이호연 선수가 대타로 나오면서 이번 이닝 기아 타이거즈 수비.",
+   "auto": [
+    "inning",
+    "pinch"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 61,
+   "start": 274.0,
+   "end": 275.8,
+   "text": "위치가 많이 바뀌었습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 62,
+   "start": 275.8,
+   "end": 280.0,
+   "text": "1루수 밑을 끼웠던 카스트로가 자익스 위치로 중견수 박재현.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 63,
+   "start": 280.0,
+   "end": 284.7,
+   "text": "첫 번째 광주 방문 경기에서 양현종과 만났고요. 안타를 기록했습니다.",
+   "auto": [
+    "hit"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 64,
+   "start": 289.3,
+   "end": 291.3,
+   "text": "다시 높게.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 65,
+   "start": 293.7,
+   "end": 296.4,
+   "text": "좌익수 카스트로가 첫 번째 수비를 마칩니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 66,
+   "start": 299.6,
+   "end": 301.6,
+   "text": "왼쪽으로 타구를 띄었습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 67,
+   "start": 301.6,
+   "end": 307.5,
+   "text": "좌익수 뒤로 물러나면서 김여구의 타구를 전해합니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 68,
+   "start": 308.2,
+   "end": 312.3,
+   "text": "이번 오후에 말까지 호투를 펼치고 있는 기아 타이거즈의 양현종.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 69,
+   "start": 312.6,
+   "end": 314.6,
+   "text": "이제 팀 득점을 기다리고 있습니다.",
+   "auto": [
+    "run"
+   ],
+   "check": [
+    "run"
+   ],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 70,
+   "start": 321.0,
+   "end": 327.5,
+   "text": "4구, 3너스 전진, 한 발이 잡지 못합니다.",
+   "auto": [
+    "walk"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 71,
+   "start": 327.5,
+   "end": 332.5,
+   "text": "1루까지 들어갑니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 72,
+   "start": 332.5,
+   "end": 334.5,
+   "text": "높게.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 73,
+   "start": 334.5,
+   "end": 336.5,
+   "text": "우익수.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 74,
+   "start": 338.7,
+   "end": 341.7,
+   "text": "한참을 기다리면서 이 타구를 추격했습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 75,
+   "start": 343.5,
+   "end": 348.5,
+   "text": "볼도 아니고 그렇다고 약간 쉬운 스트라이크 존도 아니고",
+   "auto": [
+    "strike_zone"
+   ],
+   "check": [
+    "strike_zone"
+   ],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 76,
+   "start": 348.5,
+   "end": 351.5,
+   "text": "A.B.S.A.S.A.S.A.S.A.S.A.S.A.S.A.S.A.S.A.S.A.S.A.S.A.S.A.S.A.S.A.S.A.S.A.S.A.S.A.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 77,
+   "start": 351.5,
+   "end": 355.5,
+   "text": "잘 던지는지 높이가 굉장히 절묘하네요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 78,
+   "start": 359.7,
+   "end": 361.6,
+   "text": "빠른 타고 1, 2강 뚫었습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 79,
+   "start": 363.6,
+   "end": 367.6,
+   "text": "주자 2루와 1루 나성범의 안타",
+   "auto": [
+    "hit"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 80,
+   "start": 367.6,
+   "end": 369.8,
+   "text": "대기타석엔 한준수가 있습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 81,
+   "start": 376.3,
+   "end": 379.5,
+   "text": "날카롱 변하고 들어갑니다!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 82,
+   "start": 379.5,
+   "end": 385.5,
+   "text": "김선빈 선수는 거기서 스트라이크 존에서 떨어질 줄 알았거든요.",
+   "auto": [
+    "strike_zone"
+   ],
+   "check": [
+    "strike_zone"
+   ],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 83,
+   "start": 385.5,
+   "end": 389.5,
+   "text": "근데 그 공이 ABS존을 통과합니다.",
+   "auto": [
+    "abs",
+    "strike_zone"
+   ],
+   "check": [
+    "strike_zone"
+   ],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 84,
+   "start": 389.5,
+   "end": 393.5,
+   "text": "참프라더 선수가 피칭이 정말 영리한 피칭을...",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 85,
+   "start": 393.5,
+   "end": 401.5,
+   "text": "반대로 기아 타이거즈는 한준수의 한 방이 필요한 시점.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 86,
+   "start": 407.9,
+   "end": 409.3,
+   "text": "6이닝 1실점.",
+   "auto": [
+    "inning"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 87,
+   "start": 409.7,
+   "end": 412.1,
+   "text": "아리엘 후라노는 한국 시리즈를 원합니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 88,
+   "start": 412.8,
+   "end": 414.2,
+   "text": "대구 삼성 라이언 스포트입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 89,
+   "start": 422.7,
+   "end": 430.0,
+   "text": "오늘도 무라카비 코치가 미팅을 갔습니다 기아가 이제 흐름을 좀",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 90,
+   "start": 430.0,
+   "end": 438.0,
+   "text": "마운드를 타고 내약까지 벗어납니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 91,
+   "start": 438.0,
+   "end": 443.5,
+   "text": "끌고 간 건데 양효정에 호투가 있었는데 유족 선수는 리드 포기.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 92,
+   "start": 445.0,
+   "end": 448.0,
+   "text": "공격적이예요. 장망이 내리고 범트!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 93,
+   "start": 448.0,
+   "end": 451.0,
+   "text": "양현종 잡고 빙글 돌아서 1루에!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 94,
+   "start": 451.5,
+   "end": 454.4,
+   "text": "던졌습니다 기생번트 성공",
+   "auto": [
+    "bunt"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 95,
+   "start": 454.4,
+   "end": 459.0,
+   "text": "코카고 건드립니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 96,
+   "start": 459.0,
+   "end": 463.0,
+   "text": "윙수 거의 정위치 잡고 쏩니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 97,
+   "start": 463.0,
+   "end": 467.0,
+   "text": "움직이지 못합니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 98,
+   "start": 467.3,
+   "end": 471.1,
+   "text": "오늘의 김지찬 타격하는 모습은 그전과는 다릅니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 99,
+   "start": 472.8,
+   "end": 476.2,
+   "text": "투앤토",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 100,
+   "start": 476.2,
+   "end": 478.2,
+   "text": "낮은 볼을 밀어냈습니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 101,
+   "start": 478.2,
+   "end": 480.2,
+   "text": "저잉수 딜어",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 102,
+   "start": 482.1,
+   "end": 488.0,
+   "text": "선행주자 홈으로 일주합니다!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 103,
+   "start": 488.5,
+   "end": 491.9,
+   "text": "김준찬의 적신타!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 104,
+   "start": 491.9,
+   "end": 496.0,
+   "text": "와, 이거는 정말 큰 실수가 나왔어요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 105,
+   "start": 496.0,
+   "end": 499.1,
+   "text": "삼성 라이언즈가 넉 좀 차로 돌아갑니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 106,
+   "start": 499.1,
+   "end": 502.7,
+   "text": "우선 수비 위치가 상당히 좀 앞쪽에 있었고",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 107,
+   "start": 502.7,
+   "end": 504.0,
+   "text": "첫 스타트가",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 108,
+   "start": 504.0,
+   "end": 512.0,
+   "text": "사실은 탁구를 한번 확인하고 뒤쪽으로 갔어도 되는 상황이었는데 바로 앞쪽으로 한...",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 109,
+   "start": 512.0,
+   "end": 516.0,
+   "text": "10, 4발 정도의 스타트가 걸렸어요",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 110,
+   "start": 516.3,
+   "end": 520.3,
+   "text": "아무래도 오랜만에 또 외야 소비를 낳은 카스루 선수였잖아요.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 111,
+   "start": 520.3,
+   "end": 524.3,
+   "text": "왼쪽 떨어지면서 또 한 번의 족신타!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 112,
+   "start": 524.7,
+   "end": 527.8,
+   "text": "다시 한 걸음 전환합니다! 삼성 라이언스!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 113,
+   "start": 529.2,
+   "end": 530.3,
+   "text": "스코어 6대1!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 114,
+   "start": 530.6,
+   "end": 532.0,
+   "text": "2개의 타점은!",
+   "auto": [
+    "rbi"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 115,
+   "start": 532.0,
+   "end": 535.6,
+   "text": "오늘 경기에서 정말 중요한 타점이 되네요",
+   "auto": [
+    "rbi"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 116,
+   "start": 535.6,
+   "end": 540.0,
+   "text": "삼성 라이온즈가 5점을",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 117,
+   "start": 540.0,
+   "end": 541.0,
+   "text": "달아납니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 118,
+   "start": 544.6,
+   "end": 551.6,
+   "text": "땅포르 업무 두 차례 왼쪽 좌익수 앞에 떨어집니다",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 119,
+   "start": 551.5,
+   "end": 558.8,
+   "text": "김정은 선수 대신에 전병원 선수를 투입했습니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 120,
+   "start": 561.2,
+   "end": 563.2,
+   "text": "성너스 잡고 이루어!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 121,
+   "start": 563.2,
+   "end": 564.2,
+   "text": "그리고!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 122,
+   "start": 567.5,
+   "end": 571.4,
+   "text": "이 타구가 병살까지 이어지네요.",
+   "auto": [
+    "double_play"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 123,
+   "start": 571.4,
+   "end": 572.5,
+   "text": "더블플렉!",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 124,
+   "start": 572.5,
+   "end": 580.5,
+   "text": "확실히 바뀐 야수 쪽으로 타워가 잘 간다 이런 생각을 하고 있는데 사실 더블플레이가 되리라고는",
+   "auto": [
+    "double_play"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 125,
+   "start": 580.5,
+   "end": 587.5,
+   "text": "현재는 93개의 투구수입니다.",
+   "auto": [],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 126,
+   "start": 589.0,
+   "end": 593.0,
+   "text": "멈쩡났게 골라냈습니다. 볼넷!",
+   "auto": [
+    "walk"
+   ],
+   "check": [],
+   "answer": null
+  },
+  {
+   "game": "14차",
+   "idx": 127,
+   "start": 593.2,
+   "end": 600.2,
+   "text": "타석에서도 홈런도 있고 잘 치지만 수비를 진짜 잘해요 이번 플레이오프에서.",
+   "auto": [
+    "home_run"
+   ],
+   "check": [],
+   "answer": null
+  }
+ ]
+}
